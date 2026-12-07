@@ -268,13 +268,10 @@ function BuyModal({
           </div>
 
           {/* Chat link */}
-          <button
-            onClick={() => { onClose(); onChat() }}
-            className="w-full flex items-center gap-2 p-3 rounded-xl border border-border text-sm text-text2"
-          >
+          <Button variant="secondary" fullWidth className="w-full" onClick={() => { onClose(); onChat() }}>
             <Icon name="chat" size={16} color="var(--c-primary)" />
             <span>{t('listing.buy.chat_prompt')}</span>
-          </button>
+          </Button>
 
           {methods.length === 0 && (
             <p className="text-sm text-text3">{t('listing.buy.no_methods')}</p>

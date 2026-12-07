@@ -14,6 +14,7 @@ import Icon from './ui/Icon'
 import ConfirmDialog from './ConfirmDialog'
 import { SHEET_Z_INDEX } from './ui/BottomSheet'
 import Button from './ui/Button'
+import TextField from './ui/TextField'
 
 interface ChatModalProps {
   listingId: string
@@ -324,28 +325,14 @@ export default function ChatModal({
                 {`${isSeller ? t('chat.offer.new.price') : t('chat.offer.propose')} (${t('chat.offer.below', { min: currentAskingPrice })})`}
               </p>
               <div className="flex gap-2">
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  value={offerAmount}
-                  onChange={e => setOfferAmount(e.target.value)}
-                  placeholder={t('chat.offer.up.to', { price: currentAskingPrice - 1 })}
-                  className="flex-1 border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                  autoFocus
-                />
-                <button
-                  onClick={handleSendOffer}
-                  disabled={sending || !offerAmount}
-                  className="px-4 py-2 bg-primary text-white rounded-xl text-sm font-semibold disabled:opacity-50"
-                >
+                <TextField size="md" className="flex-1" inputClassName="text-sm" value={offerAmount} onValueChange={val => setOfferAmount(val)} type="number" inputMode="decimal" placeholder={t('chat.offer.up.to', { price: currentAskingPrice - 1 })} autoFocus />
+                <Button size="sm" onClick={handleSendOffer}
+                  disabled={sending || !offerAmount}>
                   {sending ? <Icon name="progress_activity" size={16} className="animate-spin" /> : t('chat.send')}
-                </button>
-                <button
-                  onClick={() => { setShowOfferInput(false); setOfferAmount('') }}
-                  className="px-3 py-2 border border-border rounded-xl text-sm text-text3"
-                >
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => { setShowOfferInput(false); setOfferAmount('') }}>
                   {t('chat.cancel')}
-                </button>
+                </Button>
               </div>
             </div>
           )}

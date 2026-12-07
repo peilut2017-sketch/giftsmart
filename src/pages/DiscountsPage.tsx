@@ -1,3 +1,4 @@
+import Select from '../components/ui/Select'
 import { GlassTabs } from '../components/liquid-glass'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
@@ -11,6 +12,7 @@ import Icon from '../components/ui/Icon'
 import Button from '../components/ui/Button'
 import BottomSheet from '../components/ui/BottomSheet'
 import { usePageView } from '../hooks/usePageView'
+import TextField from '../components/ui/TextField'
 
 const ALL_TAGS = [
   'מסעדות', 'קפה', 'קניות', 'אופנה', 'סופר', 'בריאות',
@@ -101,32 +103,17 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
 
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">{t('discounts.submit.club')} *</label>
-            <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-              placeholder={t('deals.submit.club.ph')}
-              value={form.club_name}
-              onChange={e => setForm(f => ({ ...f, club_name: e.target.value }))}
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={form.club_name} onValueChange={val => setForm(f => ({ ...f, club_name: val }))} placeholder={t('deals.submit.club.ph')} />
           </div>
 
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">{t('discounts.submit.business')} *</label>
-            <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-              placeholder={t('deals.submit.business.ph')}
-              value={form.business_name}
-              onChange={e => setForm(f => ({ ...f, business_name: e.target.value }))}
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={form.business_name} onValueChange={val => setForm(f => ({ ...f, business_name: val }))} placeholder={t('deals.submit.business.ph')} />
           </div>
 
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">{t('deals.submit.deal_title')} *</label>
-            <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-              placeholder={t('deals.submit.deal_title.ph')}
-              value={form.title}
-              onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={form.title} onValueChange={val => setForm(f => ({ ...f, title: val }))} placeholder={t('deals.submit.deal_title.ph')} />
           </div>
 
           {/* min-w-0 on the flex/grid children throughout this form: form controls
@@ -135,34 +122,19 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
               min-width:auto — so without this they refuse to shrink and push the whole
               sheet wider than the viewport. */}
           <div className="flex gap-2">
-            <select
-              className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
+            <Select
+              className="flex-1! min-w-0 w-auto!"
+              ariaLabel={t('discounts.type.label')}
               value={form.discount_type}
-              onChange={e => setForm(f => ({ ...f, discount_type: e.target.value as typeof form.discount_type }))}
-            >
-              {DISCOUNT_TYPES.map(dt => (
-                <option key={dt.value} value={dt.value}>{t(dt.labelKey)}</option>
-              ))}
-            </select>
+              onChange={v => setForm(f => ({ ...f, discount_type: v as typeof form.discount_type }))}
+              options={DISCOUNT_TYPES.map(dt => ({ value: dt.value, label: t(dt.labelKey) }))}
+            />
             {(form.discount_type === 'percent' || form.discount_type === 'fixed') && (
-              <input
-                type="number" inputMode="decimal" min="0"
-                className="w-24 shrink-0 border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                placeholder={form.discount_type === 'percent' ? '%' : '₪'}
-                value={form.discount_value}
-                onChange={e => setForm(f => ({ ...f, discount_value: e.target.value }))}
-                dir="ltr"
-              />
+              <TextField size="md" className="w-24 shrink-0" inputClassName="text-sm" value={form.discount_value} onValueChange={val => setForm(f => ({ ...f, discount_value: val }))} type="number" inputMode="decimal" min="0" placeholder={form.discount_type === 'percent' ? '%' : '₪'} dir="ltr" />
             )}
           </div>
 
-          <input
-            className="w-full border border-border rounded-xl px-3 py-2.5 text-sm font-mono tracking-widest bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-            placeholder={t('deals.submit.promo.ph')}
-            value={form.promo_code}
-            onChange={e => setForm(f => ({ ...f, promo_code: e.target.value }))}
-            dir="ltr"
-          />
+          <TextField size="md" className="w-full" inputClassName="text-sm font-mono tracking-widest" value={form.promo_code} onValueChange={val => setForm(f => ({ ...f, promo_code: val }))} placeholder={t('deals.submit.promo.ph')} dir="ltr" />
 
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">
@@ -223,19 +195,8 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
                 value={form.description}
                 onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
               />
-              <input
-                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                placeholder={t('deals.submit.link.ph')}
-                value={form.external_link}
-                onChange={e => setForm(f => ({ ...f, external_link: e.target.value }))}
-                dir="ltr"
-              />
-              <input
-                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                placeholder={t('deals.submit.tags.ph')}
-                value={form.tags}
-                onChange={e => setForm(f => ({ ...f, tags: e.target.value }))}
-              />
+              <TextField size="md" className="w-full" inputClassName="text-sm" value={form.external_link} onValueChange={val => setForm(f => ({ ...f, external_link: val }))} placeholder={t('deals.submit.link.ph')} dir="ltr" />
+              <TextField size="md" className="w-full" inputClassName="text-sm" value={form.tags} onValueChange={val => setForm(f => ({ ...f, tags: val }))} placeholder={t('deals.submit.tags.ph')} />
               <div className="grid grid-cols-2 gap-2">
                 <div className="min-w-0">
                   <label className="text-xs text-text3 mb-1 block">{t('discounts.start.date')}</label>

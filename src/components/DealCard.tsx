@@ -265,12 +265,9 @@ function DealDetailSheet({ deal, onClose }: { deal: DiscountDeal; onClose: () =>
                 disabled={!reportReason || reportLoading}>
                 {reportLoading ? '…' : t('deal.report.submit')}
               </Button>
-              <button
-                onClick={() => { setShowReport(false); setReportReason(''); setReportDetails('') }}
-                className="px-4 py-2 text-xs text-text3 bg-bg rounded-xl"
-              >
+              <Button variant="secondary" size="sm" onClick={() => { setShowReport(false); setReportReason(''); setReportDetails('') }}>
                 {t('app.cancel')}
-              </button>
+              </Button>
             </div>
           </div>
         ) : (

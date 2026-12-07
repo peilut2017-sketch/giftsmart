@@ -42,6 +42,7 @@ import { AlertTriangle } from 'lucide-react'
 import { Component, useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useE2EE } from './contexts/E2EEContext'
 import type { ReactNode } from 'react'
+import Button from './components/ui/Button'
 
 const CheckoutPage     = lazy(() => import('./pages/CheckoutPage'))
 const SearchPage       = lazy(() => import('./pages/SearchPage'))
@@ -123,12 +124,9 @@ class ErrorBoundary extends Component<{ children: ReactNode; compact?: boolean }
             <AlertTriangle className="w-10 h-10 text-amber-500" />
             <h2 className="text-base font-bold">משהו השתבש בעמוד הזה</h2>
             <p className="text-xs text-gray-500">{this.state.message}</p>
-            <button
-              className="mt-1 px-6 py-2.5 bg-green-600 text-white rounded-full text-sm font-medium"
-              onClick={() => { window.location.href = '/' }}
-            >
+            <Button size="sm" className="mt-1" onClick={() => { window.location.href = '/' }}>
               חזרה לדף הבית
-            </button>
+            </Button>
           </div>
         )
       }
@@ -137,12 +135,9 @@ class ErrorBoundary extends Component<{ children: ReactNode; compact?: boolean }
           <AlertTriangle className="w-12 h-12 text-amber-500" />
           <h1 className="text-xl font-bold">משהו השתבש</h1>
           <p className="text-sm text-gray-500">{this.state.message}</p>
-          <button
-            className="mt-2 px-6 py-2 bg-green-600 text-white rounded-full text-sm font-medium"
-            onClick={() => window.location.reload()}
-          >
+          <Button size="sm" className="mt-2" onClick={() => window.location.reload()}>
             רענן את הדף
-          </button>
+          </Button>
         </div>
       )
     }
@@ -431,19 +426,16 @@ function GuestBootstrap() {
       <div className="flex-1 min-h-dvh flex flex-col items-center justify-center gap-3 bg-bg p-8 text-center" dir="rtl">
         <p className="text-lg font-bold text-text">{t('guest.offline.title')}</p>
         <p className="text-sm text-text3 max-w-xs">{t('guest.offline.message')}</p>
-        <button onClick={() => { setFailed(false); attempt() }} className="mt-3 px-8 py-3 rounded-2xl bg-primary text-white font-bold">
+        <Button className="mt-3" onClick={() => { setFailed(false); attempt() }}>
           {t('app.retry')}
-        </button>
+        </Button>
         {/* Escape hatch: guest (anonymous) sign-in can fail for reasons a retry
             won't fix (anonymous auth disabled, project paused, auth rate-limit).
             Normal login/registration is a separate path that still works, so offer
             it instead of trapping the user on a retry-only dead end. */}
-        <button
-          onClick={() => { markExplicitSignOut(); window.location.reload() }}
-          className="mt-1 px-8 py-3 rounded-2xl border border-border text-text2 font-semibold"
-        >
+        <Button variant="secondary" className="mt-1" onClick={() => { markExplicitSignOut(); window.location.reload() }}>
           {t('guest.offline.signin')}
-        </button>
+        </Button>
       </div>
     )
   }

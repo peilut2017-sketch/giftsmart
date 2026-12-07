@@ -1,3 +1,4 @@
+import Select from '../../components/ui/Select'
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
@@ -11,6 +12,7 @@ import { SettingsSubHeader, Card, SL, MenuItem } from '../../components/settings
 import { usePageView } from '../../hooks/usePageView'
 import { APP_VERSION } from '../../lib/version'
 import Button from '../../components/ui/Button'
+import TextField from '../../components/ui/TextField'
 // Delete-account / sign-out live in the hub's Danger Zone, not here — About is purely
 // informational (onboarding replay, legal links, admin link).
 
@@ -168,13 +170,19 @@ export default function SettingsAboutPage() {
               {!supportSent ? (
                 <div className="p-4 space-y-3">
                   <div className="flex gap-2">
-                    <input value={supportSubject} onChange={e => setSupportSubject(e.target.value)} placeholder={t('about.subject.placeholder')} className="flex-1 min-w-0 px-3 py-2 border border-border rounded-xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
-                    <select value={supportCategory} onChange={e => setSupportCategory(e.target.value)} className="shrink-0 w-28 px-2 py-2 border border-border rounded-xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30">
-                      <option value="general">{t('about.cat.general')}</option>
-                      <option value="billing">{t('about.cat.billing')}</option>
-                      <option value="bug">{t('about.cat.bug')}</option>
-                      <option value="feature">{t('about.cat.feature')}</option>
-                    </select>
+                    <TextField size="lg" className="flex-1 min-w-0" inputClassName="text-sm" value={supportSubject} onValueChange={val => setSupportSubject(val)} placeholder={t('about.subject.placeholder')} />
+                    <Select
+                      className="shrink-0 w-32!"
+                      ariaLabel={t('about.cat.general')}
+                      value={supportCategory}
+                      onChange={v => setSupportCategory(v)}
+                      options={[
+                        { value: 'general', label: t('about.cat.general') },
+                        { value: 'billing', label: t('about.cat.billing') },
+                        { value: 'bug', label: t('about.cat.bug') },
+                        { value: 'feature', label: t('about.cat.feature') },
+                      ]}
+                    />
                   </div>
                   <textarea value={supportBody} onChange={e => setSupportBody(e.target.value)} placeholder={t('about.body.placeholder')} rows={3} className="w-full px-3 py-2 border border-border rounded-xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none" />
                   <Button size="sm" fullWidth onClick={sendSupportMessage} disabled={sendingSupport}>
@@ -242,8 +250,8 @@ export default function SettingsAboutPage() {
                                 ) : null}
                                 {hasAdminReply && (
                                   <div className="flex gap-1.5 mt-1">
-                                    <input value={replyTexts[m.id] || ''} onChange={e => setReplyTexts(prev => ({ ...prev, [m.id]: e.target.value }))} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendUserReply(m.id) } }} placeholder={t('about.reply.placeholder')} className="flex-1 px-3 py-2 border border-border rounded-xl text-xs bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" />
-                                    <button onClick={() => sendUserReply(m.id)} disabled={sendingUserReply === m.id || !replyTexts[m.id]?.trim()} className="px-3 py-2 bg-primary text-white rounded-xl text-xs disabled:opacity-40 flex items-center gap-1"><Icon name="send" size={12} /></button>
+                                    <TextField size="md" className="flex-1" inputClassName="text-xs" value={replyTexts[m.id] || ''} onValueChange={val => setReplyTexts(prev => ({ ...prev, [m.id]: val }))} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendUserReply(m.id) } }} placeholder={t('about.reply.placeholder')} />
+                                    <Button size="sm" onClick={() => sendUserReply(m.id)} disabled={sendingUserReply === m.id || !replyTexts[m.id]?.trim()}><Icon name="send" size={12} /></Button>
                                   </div>
                                 )}
                               </div>

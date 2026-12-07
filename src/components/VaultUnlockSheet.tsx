@@ -8,6 +8,7 @@ import { hasBiometricWrappedVaultKey, isBiometricSupported, isBiometricEnabled }
 import { isVaultPersistEnabled, setVaultPersistEnabled } from '../lib/vaultKeyStore'
 import Checkbox from './ui/Checkbox'
 import { useT } from '../lib/i18n'
+import TextField from './ui/TextField'
 
 interface Props {
   open: boolean
@@ -167,17 +168,7 @@ export default function VaultUnlockSheet({ open, onClose, onUnlocked, contextLab
               <label htmlFor="vault-recovery" className="block text-sm font-medium text-text2 mb-1.5">
                 {t('vault.unlock.recovery.label')}
               </label>
-              <input
-                id="vault-recovery"
-                type="text"
-                value={phrase}
-                onChange={e => { setPhrase(e.target.value); setError('') }}
-                className="w-full px-4 py-3 border border-border rounded-2xl text-base bg-surface text-text font-mono tracking-wide focus:outline-hidden focus:ring-2 focus:ring-primary/40"
-                dir="ltr"
-                autoCapitalize="characters"
-                autoComplete="off"
-                autoFocus
-              />
+              <TextField size="lg" className="w-full" inputClassName="text-base font-mono tracking-wide" value={phrase} onValueChange={val => { setPhrase(val); setError('') }} id="vault-recovery" type="text" dir="ltr" autoCapitalize="characters" autoComplete="off" autoFocus />
             </div>
 
             {error && <p className="text-sm text-error leading-relaxed" role="alert">{error}</p>}

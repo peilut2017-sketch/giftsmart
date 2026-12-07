@@ -27,6 +27,7 @@ import { useE2EE } from '../contexts/E2EEContext'
 import { isEncryptedField } from '../lib/e2ee'
 import { haptic } from '../lib/haptics'
 import Button from './ui/Button'
+import TextField from './ui/TextField'
 
 // Wizard step ids (add mode only; edit mode renders everything at once)
 const STEP_STORE = 1
@@ -775,9 +776,9 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                       <Button size="sm" className="flex-1" type="button" onClick={applySms} disabled={!smsText.trim()}>
                         {t('form.sms.analyze')}
                       </Button>
-                      <button type="button" onClick={() => { setShowSmsPaste(false); setSmsText('') }} className="px-4 py-2.5 rounded-xl bg-surface border border-border text-text2 text-sm">
+                      <Button variant="secondary" size="sm" type="button" onClick={() => { setShowSmsPaste(false); setSmsText('') }}>
                         {t('app.cancel')}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -940,13 +941,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   {/* inputMode="numeric" so phones open the number pad for DD.MM.YYYY.
                       type stays "text" — a real type="date" here would replace typing
                       with the native picker entirely. */}
-                  <input
-                    id="vf-expiry" type="text" inputMode="numeric"
-                    value={displayDate} onChange={e => handleDateTextChange(e.target.value)}
-                    placeholder="DD.MM.YYYY"
-                    className="flex-1 min-w-0 px-3 py-3 border border-border rounded-2xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/40"
-                    dir="ltr"
-                  />
+                  <TextField size="lg" className="flex-1 min-w-0" inputClassName="text-sm" value={displayDate} onValueChange={val => handleDateTextChange(val)} id="vf-expiry" type="text" inputMode="numeric" placeholder="DD.MM.YYYY" dir="ltr" />
                   {/* Calendar trigger: a REAL <input type="date"> laid transparently over
                       the button, instead of an sr-only input fired via showPicker().
                       iOS Safari implements neither reliably — showPicker() doesn't exist
@@ -1070,8 +1065,8 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                       </button>
                       {showCatInput && (
                         <div className="w-full flex gap-2 mt-1">
-                          <input type="text" value={newCatName} onChange={e => setNewCatName(e.target.value)} placeholder={t('form.categories.new.placeholder')} className="flex-1 min-w-0 px-3 py-2 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/40" />
-                          <button type="button" onClick={handleAddCat} className="px-4 py-2 bg-primary text-white rounded-xl text-sm font-medium">{t('app.add')}</button>
+                          <TextField size="md" className="flex-1 min-w-0" inputClassName="text-base" value={newCatName} onValueChange={val => setNewCatName(val)} type="text" placeholder={t('form.categories.new.placeholder')} />
+                          <Button size="sm" type="button" onClick={handleAddCat}>{t('app.add')}</Button>
                         </div>
                       )}
                     </div>
@@ -1094,9 +1089,9 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   {existingTags.length > 0 && currentTagInput === '' && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {existingTags.filter(tg => !addedTagsList.includes(tg)).slice(0, 8).map(tag => (
-                        <button key={tag} type="button" onClick={() => { const current = tags.trim(); setTags(current ? current + ', ' + tag + ', ' : tag + ', ') }} className="text-xs bg-bg text-text2 px-2 py-0.5 rounded-full hover:opacity-80">
+                        <Button variant="secondary" size="xs" key={tag} type="button" onClick={() => { const current = tags.trim(); setTags(current ? current + ', ' + tag + ', ' : tag + ', ') }}>
                           +{tag}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   )}
@@ -1156,7 +1151,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
             <div className="space-y-2">
               <div className="flex gap-2">
                 {step !== STEP_STORE && (
-                  <button onClick={goBack} className="px-6 py-3.5 rounded-2xl font-bold text-text2 bg-bg">{t('form.back')}</button>
+                  <Button variant="secondary" onClick={goBack}>{t('form.back')}</Button>
                 )}
                 {step === STEP_DETAILS ? (
                   <Button className="flex-1" onClick={() => handleSubmit()} disabled={loading}>

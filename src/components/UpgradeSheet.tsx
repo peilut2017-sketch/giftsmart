@@ -8,6 +8,7 @@ import toast from '../lib/toast'
 import Icon from './ui/Icon'
 import { SHEET_Z_INDEX } from './ui/BottomSheet'
 import Button from './ui/Button'
+import TextField from './ui/TextField'
 
 // Empty (not '#') when unconfigured — the CTA then explains instead of opening a
 // blank tab and silently closing the sheet (invisible revenue loss).
@@ -208,21 +209,11 @@ export default function UpgradeSheet() {
                   <Icon name="sell" size={14} /> {t('upgrade.coupon.have')}
                 </p>
                 <div className="flex gap-2">
-                  <input
-                    value={couponCode}
-                    onChange={e => setCouponCode(e.target.value.toUpperCase())}
-                    placeholder={t('upgrade.coupon.placeholder')}
-                    className="flex-1 px-3 py-2 border border-border rounded-xl text-sm font-mono bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-gold/40 text-left"
-                    dir="ltr"
-                    onKeyDown={e => e.key === 'Enter' && handleRedeemCoupon()}
-                  />
-                  <button
-                    onClick={handleRedeemCoupon}
-                    disabled={couponLoading || !couponCode.trim()}
-                    className="px-4 py-2 bg-gold text-white rounded-xl text-sm font-medium disabled:opacity-40 active:scale-[0.97] transition-transform duration-160 ease-out-strong"
-                  >
+                  <TextField size="md" className="flex-1" inputClassName="text-sm font-mono text-left" value={couponCode} onValueChange={val => setCouponCode(val.toUpperCase())} placeholder={t('upgrade.coupon.placeholder')} dir="ltr" onKeyDown={e => e.key === 'Enter' && handleRedeemCoupon()} />
+                  <Button tone="bg-gold text-white" size="sm" onClick={handleRedeemCoupon}
+                    disabled={couponLoading || !couponCode.trim()}>
                     {couponLoading ? '...' : t('upgrade.coupon.redeem')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}

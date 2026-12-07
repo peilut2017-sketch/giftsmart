@@ -9,6 +9,8 @@ import QRCode from 'qrcode'
 import { useT } from '../lib/i18n'
 import Icon from '../components/ui/Icon'
 import ConfirmDialog from '../components/ConfirmDialog'
+import Button from '../components/ui/Button'
+import TextField from '../components/ui/TextField'
 
 function isSafeUrl(url: string | undefined | null): boolean {
   if (!url) return false
@@ -338,27 +340,16 @@ export default function SharedVoucherPage() {
                       className="flex-1 text-center text-lg font-bold border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                       dir="ltr"
                     />
-                    <button
-                      onClick={() => setConfirmUpdate(true)}
-                      disabled={updating || !usedAmount || isNaN(parseFloat(usedAmount)) || parseFloat(usedAmount) <= 0}
-                      className="px-5 py-2.5 bg-primary text-white rounded-2xl font-semibold text-sm disabled:opacity-50 flex items-center gap-1.5"
-                    >
+                    <Button size="sm" onClick={() => setConfirmUpdate(true)}
+                      disabled={updating || !usedAmount || isNaN(parseFloat(usedAmount)) || parseFloat(usedAmount) <= 0}>
                       {updating
                         ? <Icon name="progress_activity" size={16} className="animate-spin" />
                         : <Icon name="check" size={16} />}
                       {t('shared.update.confirm.cta')}
-                    </button>
+                    </Button>
                   </div>
                   {parseFloat(usedAmount) > 0 && parseFloat(usedAmount) <= voucher.balance && (
-                    <input
-                      type="text"
-                      value={storeUsed}
-                      onChange={e => setStoreUsed(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && setConfirmUpdate(true)}
-                      placeholder={t('shared.update.store.placeholder')}
-                      className="w-full text-sm border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                      dir="rtl"
-                    />
+                    <TextField size="md" className="w-full" inputClassName="text-sm" value={storeUsed} onValueChange={val => setStoreUsed(val)} type="text" onKeyDown={e => e.key === 'Enter' && setConfirmUpdate(true)} placeholder={t('shared.update.store.placeholder')} dir="rtl" />
                   )}
                   {(() => {
                     const amount = parseFloat(usedAmount)

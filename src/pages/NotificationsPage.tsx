@@ -12,6 +12,7 @@ import { usePageView } from '../hooks/usePageView'
 import { useNotificationsFeed, type NotificationItem } from '../hooks/useNotificationsFeed'
 import { FLICK_VELOCITY } from '../lib/motion'
 import PullToRefresh from '../components/PullToRefresh'
+import Button from '../components/ui/Button'
 
 const DISMISS_THRESHOLD = 90
 
@@ -154,9 +155,9 @@ export default function NotificationsPage() {
           <div className="text-center py-20 px-6">
             <Icon name="cloud_off" size={48} color="var(--c-border)" />
             <p className="text-text2 font-medium mt-4">{t('notifications.load.error')}</p>
-            <button onClick={refresh} className="mt-4 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold">
+            <Button size="sm" className="mt-4" onClick={refresh}>
               {t('app.retry')}
-            </button>
+            </Button>
           </div>
         ) : items.length === 0 ? (
           <div className="text-center py-20 px-6">

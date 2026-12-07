@@ -12,6 +12,7 @@ import VaultUnlockSheet from '../../components/VaultUnlockSheet'
 import { SettingsSubHeader, Card, SL, Spinner, Switch } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
 import Button from '../../components/ui/Button'
+import TextField from '../../components/ui/TextField'
 
 export default function SettingsPrivacyPage() {
   usePageView('settings_privacy')
@@ -262,12 +263,9 @@ export default function SettingsPrivacyPage() {
               <p className="text-xs text-text2 leading-relaxed max-w-xs mx-auto">
                 {t('privacy.e2ee.off.desc')}
               </p>
-              <button
-                onClick={() => setShowVaultSetup(true)}
-                className="px-6 py-3 rounded-2xl bg-linear-to-br from-primary-mid to-primary-dark text-white text-sm font-bold shadow-fab"
-              >
+              <Button onClick={() => setShowVaultSetup(true)}>
                 {t('privacy.vault.enable')}
-              </button>
+              </Button>
             </div>
           </Card>
         ) : (
@@ -318,22 +316,13 @@ export default function SettingsPrivacyPage() {
                 // disabling the vault or changing its password below.
                 <div className="mt-3 bg-bg border border-border rounded-xl p-3 space-y-2">
                   <p className="text-xs text-text3">{t('privacy.enter.current.pass')}</p>
-                  <input
-                    type="password"
-                    placeholder={t('privacy.vault.pass.current.placeholder')}
-                    value={regenPass}
-                    onChange={e => setRegenPass(e.target.value)}
-                    className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                    dir="ltr"
-                    autoComplete="current-password"
-                    autoFocus
-                  />
+                  <TextField size="md" className="w-full" inputClassName="text-base" value={regenPass} onValueChange={val => setRegenPass(val)} type="password" placeholder={t('privacy.vault.pass.current.placeholder')} dir="ltr" autoComplete="current-password" autoFocus />
                   <div className="flex gap-2">
                     <Button size="sm" className="flex-1" onClick={handleRegenerateRecovery} disabled={regeneratingKey || !regenPass}>
                       {regeneratingKey && <Spinner size={13} />}
                       {doors?.recovery ? t('privacy.recovery.regen') : t('privacy.recovery.create')}
                     </Button>
-                    <button onClick={() => { setRegenConfirm(false); setRegenPass('') }} className="flex-1 py-2.5 bg-bg text-text2 rounded-xl text-xs">{t('app.cancel')}</button>
+                    <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setRegenConfirm(false); setRegenPass('') }}>{t('app.cancel')}</Button>
                   </div>
                 </div>
               )}
@@ -397,12 +386,12 @@ export default function SettingsPrivacyPage() {
                       <button onClick={() => setShowMigrateSection(true)} className="text-xs font-semibold text-primary">{t('privacy.migrate.now')}</button>
                     ) : (
                       <div className="space-y-2 pt-1">
-                        <input type="password" placeholder={t('privacy.vault.pass.current.placeholder')} value={migrateVaultPass} onChange={e => setMigrateVaultPass(e.target.value)} className="w-full px-3 py-2.5 border border-primary/20 rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" dir="ltr" autoComplete="current-password" />
+                        <TextField size="md" className="w-full" inputClassName="text-base" value={migrateVaultPass} onValueChange={val => setMigrateVaultPass(val)} type="password" placeholder={t('privacy.vault.pass.current.placeholder')} dir="ltr" autoComplete="current-password" />
                         <div className="flex gap-2">
                           <Button size="sm" className="flex-1" onClick={handleMigrateVault} disabled={migrating || !migrateVaultPass}>
                             {migrating ? t('privacy.migrating') : t('privacy.migrate.button')}
                           </Button>
-                          <button onClick={() => { setShowMigrateSection(false); setMigrateVaultPass(''); setMigrateLoginPass('') }} className="flex-1 py-2.5 bg-bg text-text2 rounded-xl text-xs">{t('app.cancel')}</button>
+                          <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setShowMigrateSection(false); setMigrateVaultPass(''); setMigrateLoginPass('') }}>{t('app.cancel')}</Button>
                         </div>
                       </div>
                     )}
@@ -411,10 +400,10 @@ export default function SettingsPrivacyPage() {
 
                 {!isUnifiedVault && (
                   <>
-                    <input type="password" value={vaultOldPass} onChange={e => setVaultOldPass(e.target.value)} placeholder={t('account.pass.current.placeholder')} className="w-full px-4 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" dir="ltr" autoComplete="current-password" name="vault-current-password" />
-                    <input type="password" value={vaultNewPass} onChange={e => setVaultNewPass(e.target.value)} placeholder={t('account.pass.new.placeholder')} className="w-full px-4 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" dir="ltr" autoComplete="new-password" name="vault-new-password" />
-                    <input type="password" value={vaultNewPass2} onChange={e => setVaultNewPass2(e.target.value)} placeholder={t('account.pass.confirm.placeholder')} className="w-full px-4 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" dir="ltr" autoComplete="new-password" name="vault-new-password-confirm" />
-                    <input type="text" value={vaultNewHint} onChange={e => setVaultNewHint(e.target.value)} placeholder={t('privacy.new.hint.placeholder')} className="w-full px-4 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" autoComplete="off" name="vault-new-hint" />
+                    <TextField size="md" className="w-full" inputClassName="text-base" value={vaultOldPass} onValueChange={val => setVaultOldPass(val)} type="password" placeholder={t('account.pass.current.placeholder')} dir="ltr" autoComplete="current-password" name="vault-current-password" />
+                    <TextField size="md" className="w-full" inputClassName="text-base" value={vaultNewPass} onValueChange={val => setVaultNewPass(val)} type="password" placeholder={t('account.pass.new.placeholder')} dir="ltr" autoComplete="new-password" name="vault-new-password" />
+                    <TextField size="md" className="w-full" inputClassName="text-base" value={vaultNewPass2} onValueChange={val => setVaultNewPass2(val)} type="password" placeholder={t('account.pass.confirm.placeholder')} dir="ltr" autoComplete="new-password" name="vault-new-password-confirm" />
+                    <TextField size="md" className="w-full" inputClassName="text-base" value={vaultNewHint} onValueChange={val => setVaultNewHint(val)} type="text" placeholder={t('privacy.new.hint.placeholder')} autoComplete="off" name="vault-new-hint" />
                     <Button size="sm" fullWidth onClick={handleChangeVaultPassphrase} disabled={vaultChanging || !vaultOldPass || !vaultNewPass || !vaultNewPass2}>
                       {vaultChanging ? t('privacy.reencrypting') : t('e2ee.change')}
                     </Button>
@@ -445,12 +434,12 @@ export default function SettingsPrivacyPage() {
                         {t('privacy.encrypt.all.warning.a')}
                         <strong> {t('privacy.encrypt.all.warning.b')}</strong>
                       </p>
-                      <input type="password" placeholder={t('privacy.verify.vault.pass')} value={encryptAllPass} onChange={e => setEncryptAllPass(e.target.value)} className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" dir="ltr" autoComplete="current-password" />
+                      <TextField size="md" className="w-full" inputClassName="text-base" value={encryptAllPass} onValueChange={val => setEncryptAllPass(val)} type="password" placeholder={t('privacy.verify.vault.pass')} dir="ltr" autoComplete="current-password" />
                       <div className="flex gap-2">
                         <Button size="sm" className="flex-1" onClick={handleEncryptAll} disabled={encryptingAll || !encryptAllPass}>
                           {encryptProgress ? t('privacy.encrypting.progress', { done: encryptProgress.done, total: encryptProgress.total }) : encryptingAll ? t('privacy.encrypting') : t('privacy.encrypt.all.button')}
                         </Button>
-                        <button onClick={() => { setEncryptAllConfirm(false); setEncryptAllPass('') }} className="flex-1 py-2.5 bg-bg text-text2 rounded-xl text-xs">{t('app.cancel')}</button>
+                        <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setEncryptAllConfirm(false); setEncryptAllPass('') }}>{t('app.cancel')}</Button>
                       </div>
                     </div>
                   )}
@@ -462,12 +451,12 @@ export default function SettingsPrivacyPage() {
                   ) : (
                     <div className="bg-warning/10 border border-warning/30 rounded-xl p-3 space-y-2">
                       <p className="text-xs text-warning font-medium">{t('privacy.disable.confirm.desc')}</p>
-                      <input type="password" placeholder={t('privacy.vault.pass.current.placeholder')} value={vaultDisablePass} onChange={e => setVaultDisablePass(e.target.value)} className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-warning/40" dir="ltr" autoComplete="current-password" />
+                      <TextField size="md" className="w-full" inputClassName="text-base" value={vaultDisablePass} onValueChange={val => setVaultDisablePass(val)} type="password" placeholder={t('privacy.vault.pass.current.placeholder')} dir="ltr" autoComplete="current-password" />
                       <div className="flex gap-2">
-                        <button onClick={handleDisableVault} disabled={vaultDisabling || !vaultDisablePass} className="flex-1 py-2.5 bg-warning text-white rounded-xl text-xs font-semibold disabled:opacity-50">
+                        <Button tone="bg-warning text-white" size="sm" className="flex-1" onClick={handleDisableVault} disabled={vaultDisabling || !vaultDisablePass}>
                           {vaultDisabling ? t('privacy.decrypting') : t('privacy.remove.encryption')}
-                        </button>
-                        <button onClick={() => { setVaultDisableConfirm(false); setVaultDisablePass('') }} className="flex-1 py-2.5 bg-bg text-text2 rounded-xl text-xs">{t('app.cancel')}</button>
+                        </Button>
+                        <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setVaultDisableConfirm(false); setVaultDisablePass('') }}>{t('app.cancel')}</Button>
                       </div>
                     </div>
                   )}
@@ -487,18 +476,13 @@ export default function SettingsPrivacyPage() {
                           : t('privacy.reset.no.encrypted')}
                       </p>
                       <p className="text-xs text-error">{t('privacy.reset.confirm')} <strong>מחק</strong></p>
-                      <input
-                        type="text" value={resetTyped} onChange={e => setResetTyped(e.target.value)}
-                        placeholder={t('privacy.reset.placeholder')}
-                        className="w-full border border-error/40 rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-error/40"
-                        autoComplete="off"
-                      />
+                      <TextField size="md" className="w-full" inputClassName="text-base" value={resetTyped} onValueChange={val => setResetTyped(val)} type="text" placeholder={t('privacy.reset.placeholder')} autoComplete="off" />
                       <div className="flex gap-2">
                         <Button size="sm" variant="danger" className="flex-1" onClick={() => { resetVault(); toast.success(t('privacy.reset.done')); setVaultResetConfirm(false); setResetTyped(''); setShowVaultSection(false); refreshDoors() }}
                           disabled={resetTyped.trim() !== 'מחק'}>
                           {t('e2ee.reset')}
                         </Button>
-                        <button onClick={() => { setVaultResetConfirm(false); setResetTyped('') }} className="flex-1 py-2.5 bg-bg text-text2 rounded-xl text-xs">{t('app.cancel')}</button>
+                        <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setVaultResetConfirm(false); setResetTyped('') }}>{t('app.cancel')}</Button>
                       </div>
                     </div>
                   )}

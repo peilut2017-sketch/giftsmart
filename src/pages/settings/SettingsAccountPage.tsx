@@ -13,6 +13,7 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import { SettingsSubHeader, Card, Spinner, MenuItem, SL } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
 import Button from '../../components/ui/Button'
+import TextField from '../../components/ui/TextField'
 
 // Phone had zero validation before this — anything, including "123", saved
 // straight through. Only checks shape (digit count after stripping separators),
@@ -228,7 +229,7 @@ export default function SettingsAccountPage() {
                     {savingProfile && <Spinner size={15} color="#fff" />}
                     {t('app.save')}
                   </Button>
-                  <button onClick={() => setEditName(false)} className="flex-1 h-11 rounded-xl bg-bg text-text2 text-sm font-semibold">{t('app.cancel')}</button>
+                  <Button variant="secondary" className="flex-1" onClick={() => setEditName(false)}>{t('app.cancel')}</Button>
                 </div>
               </div>
             )}
@@ -324,16 +325,13 @@ export default function SettingsAccountPage() {
                   {passwordChanging && <Spinner size={16} color="#fff" />}
                   {passwordChanging ? t('account.changing') : isUnifiedVault ? t('account.change.pass.vault') : t('account.change.pass.button')}
                 </Button>
-                <button
-                  onClick={() => {
+                <Button variant="secondary" size="sm" className="flex-1" onClick={() => {
                     setEditPass(false)
                     setCurrentPass(''); setNewPass(''); setNewPass2('')
                     setShowCurrentPass(false); setShowNewPass(false); setShowNewPass2(false); setShowPassStrength(false)
-                  }}
-                  className="flex-1 bg-bg text-text2 py-2.5 rounded-xl text-sm font-medium"
-                >
+                  }}>
                   {t('app.cancel')}
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -410,13 +408,7 @@ export default function SettingsAccountPage() {
           }}
           onCancel={() => setShowDeleteDialog(false)}
         >
-          <input
-            value={deleteConfirmText}
-            onChange={e => setDeleteConfirmText(e.target.value)}
-            placeholder={t('privacy.reset.placeholder')}
-            className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-error/40"
-            dir="rtl"
-          />
+          <TextField size="md" className="w-full" inputClassName="text-base" value={deleteConfirmText} onValueChange={val => setDeleteConfirmText(val)} placeholder={t('privacy.reset.placeholder')} dir="rtl" />
         </ConfirmDialog>
       )}
       </AnimatePresence>

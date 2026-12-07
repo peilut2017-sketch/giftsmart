@@ -144,8 +144,8 @@ export default function SettingsWalletPage() {
               <div className="bg-warning/10 rounded-2xl p-3 space-y-2">
                 <p className="text-sm text-warning">{t('wallet.not.registered.a')} <strong>{pendingInviteEmail}</strong> {t('wallet.not.registered.b')}</p>
                 <div className="flex gap-2">
-                  <button onClick={handleSendNotFoundInvite} className="flex-1 bg-warning text-white py-2 rounded-xl text-sm font-medium">{t('wallet.send.invite')}</button>
-                  <button onClick={() => { setPendingInviteEmail(null); setInviteEmail('') }} className="flex-1 bg-bg text-text2 py-2 rounded-xl text-sm font-medium">{t('app.cancel')}</button>
+                  <Button tone="bg-warning text-white" size="sm" className="flex-1" onClick={handleSendNotFoundInvite}>{t('wallet.send.invite')}</Button>
+                  <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setPendingInviteEmail(null); setInviteEmail('') }}>{t('app.cancel')}</Button>
                 </div>
               </div>
             ) : (
@@ -162,13 +162,10 @@ export default function SettingsWalletPage() {
                     dir="ltr"
                   />
                 </div>
-                <button
-                  onClick={handleInvite}
-                  disabled={inviteLoading || !inviteEmail.trim()}
-                  className="shrink-0 px-4 py-2.5 bg-primary text-white rounded-xl text-sm font-medium disabled:opacity-50 flex items-center gap-1"
-                >
+                <Button size="sm" className="shrink-0" onClick={handleInvite}
+                  disabled={inviteLoading || !inviteEmail.trim()}>
                   {inviteLoading ? <Spinner size={16} color="#fff" /> : t('app.add')}
-                </button>
+                </Button>
               </div>
             )}
           </div>

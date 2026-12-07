@@ -1,3 +1,4 @@
+import SortMenu from '../components/ui/SortMenu'
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -20,6 +21,8 @@ import type { Voucher, DiscountDeal } from '../types'
 import toast from '../lib/toast'
 import PullToRefresh from '../components/PullToRefresh'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
+import Button from '../components/ui/Button'
+import TextField from '../components/ui/TextField'
 
 type SortKey = 'expiry' | 'balance' | 'store' | 'added'
 type FilterTab = 'all' | 'expiring' | 'shared' | 'shared_with_me'
@@ -360,14 +363,7 @@ export default function SearchPage() {
           }}
           onCancel={() => { setArchiveTarget(null); setArchiveReason('') }}
         >
-          <input
-            type="text"
-            value={archiveReason}
-            onChange={e => setArchiveReason(e.target.value)}
-            placeholder={t('archive.reason.placeholder')}
-            className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 mt-1"
-            dir="rtl"
-          />
+          <TextField size="md" className="w-full mt-1" inputClassName="text-sm" value={archiveReason} onValueChange={val => setArchiveReason(val)} type="text" placeholder={t('archive.reason.placeholder')} dir="rtl" />
         </ConfirmDialog>
       )}
       </AnimatePresence>
@@ -429,21 +425,17 @@ export default function SearchPage() {
             >
               <Icon name="storefront" size={17} /> {t('instore.title')}
             </button>
-            <button
-              onClick={() => setIsSelectMode(true)}
-              className="flex items-center gap-1 text-xs px-2.5 py-2 rounded-full font-medium bg-bg text-text2 shrink-0"
+            <Button variant="secondary" size="sm" className="shrink-0" onClick={() => setIsSelectMode(true)}
+              
               aria-label={t('home.select.all')}
-              title={t('home.select.all')}
-            >
+              title={t('home.select.all')}>
               <Icon name="checklist" size={17} />
-            </button>
-            <button
-              onClick={() => setViewMode(v => v === 'grid' ? 'rows' : 'grid')}
-              className="flex items-center gap-1 text-xs px-2.5 py-2 rounded-full font-medium bg-bg text-text2 shrink-0"
-              aria-label={viewMode === 'grid' ? t('search.view.rows') : t('search.view.grid')}
-            >
+            </Button>
+            <Button variant="secondary" size="sm" className="shrink-0" onClick={() => setViewMode(v => v === 'grid' ? 'rows' : 'grid')}
+              
+              aria-label={viewMode === 'grid' ? t('search.view.rows') : t('search.view.grid')}>
               <Icon name={viewMode === 'grid' ? 'view_list' : 'grid_view'} size={17} />
-            </button>
+            </Button>
             <button
               onClick={() => setShowFilters(!showFilters)}
               className={`flex items-center gap-1 text-xs px-3 py-1.5 rounded-full font-medium shrink-0 ${
@@ -457,13 +449,13 @@ export default function SearchPage() {
           </div>
         ) : (
           <div className="flex items-center px-4 py-2 gap-2">
-            <button onClick={toggleSelectAll} className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full font-medium bg-bg text-text2">
+            <Button variant="secondary" size="xs" onClick={toggleSelectAll}>
               <Icon name={selectedIds.size === displayVouchers.length ? 'check_box' : 'check_box_outline_blank'} size={15} />
               {selectedIds.size === displayVouchers.length ? t('home.deselect.all') : t('home.select.all')}
-            </button>
+            </Button>
             <span className="text-xs text-text3">{selectedIds.size} {t('home.selected')}</span>
             <div className="flex-1" />
-            <button onClick={exitSelectMode} className="text-xs px-3 py-1.5 rounded-full bg-bg text-text2 font-medium">{t('app.cancel')}</button>
+            <Button variant="secondary" size="xs" onClick={exitSelectMode}>{t('app.cancel')}</Button>
           </div>
         )}
 
@@ -482,16 +474,18 @@ export default function SearchPage() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-medium text-text2">{t('search.categories')}</span>
               <div className="flex items-center gap-2">
-                <select
+                <SortMenu
                   value={sortKey}
-                  onChange={e => setSortKey(e.target.value as SortKey)}
-                  className="text-xs border border-border rounded-lg px-2 py-1 bg-surface text-text outline-hidden"
-                >
-                  <option value="expiry">{t('search.sort.expiry')}</option>
-                  <option value="balance">{t('search.sort.balance')}</option>
-                  <option value="store">{t('search.sort.store')}</option>
-                  <option value="added">{t('search.sort.added')}</option>
-                </select>
+                  onChange={setSortKey}
+                  ariaLabel={t('sort.menu.aria')}
+                  className="h-10!"
+                  options={[
+                    { key: 'expiry', label: t('search.sort.expiry') },
+                    { key: 'balance', label: t('search.sort.balance') },
+                    { key: 'store', label: t('search.sort.store') },
+                    { key: 'added', label: t('search.sort.added') },
+                  ]}
+                />
                 <button
                   onClick={() => setSortDir(d => d === 'asc' ? 'desc' : 'asc')}
                   aria-label={t(sortDir === 'asc' ? 'search.sort.asc' : 'search.sort.desc')}
@@ -710,15 +704,15 @@ export default function SearchPage() {
         <div className="fixed left-0 right-0 z-40 px-4" style={{ bottom: 'calc(var(--nav-h) + 8px)' }}>
           <div className="rounded-2xl p-3 flex items-center gap-2 shadow-xl" style={{ background: 'var(--c-text)', color: 'var(--c-surface)' }} role="toolbar" aria-label={t('home.selected')}>
             <span className="text-sm font-medium flex-1">{selectedIds.size} {t('home.selected')}</span>
-            <button onClick={() => navigate('/market/bulk', { state: { voucherIds: [...selectedIds] } })} className="flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-xl text-sm font-medium">
+            <Button size="sm" onClick={() => navigate('/market/bulk', { state: { voucherIds: [...selectedIds] } })}>
               <Icon name="sell" size={16} /> {t('checkout.sell')}
-            </button>
+            </Button>
             <button onClick={bulkArchive} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium bg-white/15 text-inherit">
               <Icon name="archive" size={16} /> {t('nav.archive')}
             </button>
-            <button onClick={bulkDelete} className="flex items-center gap-1.5 px-3 py-2 bg-error text-white rounded-xl text-sm font-medium">
+            <Button variant="danger" size="sm" onClick={bulkDelete}>
               <Icon name="delete" size={16} /> {t('app.delete')}
-            </button>
+            </Button>
           </div>
         </div>
       )}

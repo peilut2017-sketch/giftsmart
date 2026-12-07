@@ -1,7 +1,8 @@
+import { GlassButton } from '../components/liquid-glass'
+import { GlassMenu, GlassMenuContent, GlassMenuItem, GlassMenuSeparator, GlassMenuTrigger } from '../components/liquid-glass/glass-menu'
 import { GlassTabs } from '../components/liquid-glass'
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { EASE_OUT } from '../lib/motion'
+import { AnimatePresence, useReducedMotion } from 'framer-motion'
 import { createPortal } from 'react-dom'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useVouchers, type ActivityLogEntry, type VoucherShare, type PendingGift } from '../contexts/VoucherContext'
@@ -25,6 +26,7 @@ import { isEncryptedField } from '../lib/e2ee'
 import { useT } from '../lib/i18n'
 import { haptic } from '../lib/haptics'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
+import TextField from '../components/ui/TextField'
 
 // Share/gift links use the canonical app domain (VITE_APP_URL) rather than
 // window.location.origin — on a preview deploy the origin-based gift link failed
@@ -124,7 +126,6 @@ export default function CheckoutPage() {
   const [archiveReason, setArchiveReason] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [showEditForm, setShowEditForm] = useState(false)
-  const [showMoreMenu, setShowMoreMenu] = useState(false)
   const [activeTab, setActiveTab] = useState<TabKey>('voucher')
   const tabBarRef = useRef<HTMLDivElement>(null)
   const [headerScrolled, setHeaderScrolled] = useState(false)
@@ -609,7 +610,6 @@ export default function CheckoutPage() {
       const nowLocked = !voucher.is_locked
       await updateVoucher(voucher.id, { is_locked: nowLocked, ...(nowLocked ? {} : { lock_reason: null }) })
       toast.success(nowLocked ? t('checkout.locked.now') : t('checkout.unlocked.now'))
-      setShowMoreMenu(false)
       // A real unlock closes the lock gate immediately rather than waiting on
       // refreshVouchers() to land — previously the gate's own "Unlock" button
       // only set local lockConfirmed state without ever calling this real
@@ -881,12 +881,7 @@ export default function CheckoutPage() {
           }}
           onCancel={() => { setConfirmArchive(false); setArchiveReason('') }}
         >
-          <input
-            type="text" value={archiveReason} onChange={e => setArchiveReason(e.target.value)}
-            placeholder={t('archive.reason.placeholder')}
-            className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 mt-1 bg-surface text-text"
-            dir="rtl"
-          />
+          <TextField size="md" className="w-full mt-1" inputClassName="text-sm" value={archiveReason} onValueChange={val => setArchiveReason(val)} type="text" placeholder={t('archive.reason.placeholder')} dir="rtl" />
         </ConfirmDialog>
       )}
       </AnimatePresence>
@@ -947,76 +942,51 @@ export default function CheckoutPage() {
           {/* Inner row mirrors the app column (max-w-2xl) so on desktop the back/menu
               buttons sit at the edges of the content, not the edges of the window. */}
           <div className="max-w-2xl mx-auto h-full flex items-center justify-between px-3">
-            <button onClick={goBack} aria-label={t('checkout.back')} className="w-9 h-9 rounded-xl flex items-center justify-center transition" style={!headerScrolled ? { background: 'rgba(255,255,255,0.22)' } : undefined}>
-              <Icon name="arrow_forward" size={20} color={headerScrolled ? 'var(--c-text)' : '#fff'} className="dir-flip" />
-            </button>
+            <GlassButton
+              aria-label={t('checkout.back')}
+              onClick={goBack}
+              className="w-12 px-0!"
+              icon={<Icon name="arrow_forward" size={20} className="dir-flip" />}
+            />
             <h1 className={`text-base font-bold truncate max-w-[55%] transition-colors ${headerScrolled ? 'text-text' : 'text-white'}`}>{sv?.name || voucher.store_name}</h1>
-            <button
-              onClick={() => setShowMoreMenu(v => !v)}
-              aria-label={t('checkout.menu.title')}
-              aria-expanded={showMoreMenu}
-              aria-haspopup="menu"
-              className="w-9 h-9 rounded-xl flex items-center justify-center transition"
-              style={!headerScrolled ? { background: 'rgba(255,255,255,0.22)' } : undefined}
-            >
-              <Icon name="more_horiz" size={22} color={headerScrolled ? 'var(--c-text)' : '#fff'} />
-            </button>
+            <GlassMenu>
+              <GlassMenuTrigger aria-label={t('checkout.menu.title')} className="w-12 px-0">
+                <Icon name="more_horiz" size={22} />
+              </GlassMenuTrigger>
+              <GlassMenuContent align="start" className="min-w-56">
+                {!isSharedVoucher && !isArchived && (
+                  <GlassMenuItem onSelect={() => setShowEditForm(true)}>
+                    <Icon name="edit" size={20} /> {t('checkout.edit')}
+                  </GlassMenuItem>
+                )}
+                {voucher.is_e2ee && isVaultUnlocked && (
+                  <GlassMenuItem onSelect={() => lockVault()}>
+                    <Icon name="shield" size={20} /> {t('checkout.e2ee.lock.vault.title')}
+                  </GlassMenuItem>
+                )}
+                {!isSharedVoucher && !isArchived && (
+                  <GlassMenuItem disabled={lockToggling} onSelect={() => handleToggleLock()}>
+                    <Icon name={voucher.is_locked ? 'lock_open' : 'lock'} size={20} /> {voucher.is_locked ? t('checkout.menu.unlock') : t('checkout.menu.lock')}
+                  </GlassMenuItem>
+                )}
+                {!isArchived && (
+                  <GlassMenuItem onSelect={() => openArchiveConfirm()}>
+                    <Icon name="archive" size={20} /> {t('checkout.archive')}
+                  </GlassMenuItem>
+                )}
+                {!isSharedVoucher && (
+                  <>
+                    <GlassMenuSeparator />
+                    <GlassMenuItem destructive onSelect={() => setConfirmDelete(true)}>
+                      <Icon name="delete" size={20} /> {t('checkout.delete')}
+                    </GlassMenuItem>
+                  </>
+                )}
+              </GlassMenuContent>
+            </GlassMenu>
           </div>
           </header>
 
-          {/* Anchored more-menu — drops down from the header dots. The previous
-              bottom sheet opened behind the bottom nav and the redeem button. */}
-          <AnimatePresence>
-            {showMoreMenu && (
-              <motion.div
-                className="fixed inset-0 z-40"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                transition={{ duration: 0.15 }}
-                onClick={() => setShowMoreMenu(false)}
-              >
-              <div className="relative max-w-2xl mx-auto h-full">
-                <motion.div
-                  role="menu"
-                  className="absolute w-60 bg-surface rounded-2xl shadow-2xl border border-border overflow-hidden"
-                  style={{ top: 58, left: 10, transformOrigin: 'top left' }}
-                  initial={reduceMotion ? undefined : { scale: 0.95, opacity: 0 }}
-                  animate={reduceMotion ? undefined : { scale: 1, opacity: 1 }}
-                  exit={reduceMotion ? undefined : { scale: 0.95, opacity: 0, transition: { duration: 0.15, ease: EASE_OUT } }}
-                  transition={{ duration: 0.2, ease: EASE_OUT }}
-                  dir="rtl"
-                  onClick={e => e.stopPropagation()}
-                >
-                  <div className="flex flex-col px-4">
-                    {/* שיתוף/מכירה already have their own tab as the one entry point — listing them
-                        here too was a third (and fourth) way into the same place. */}
-                    {!isSharedVoucher && !isArchived && (
-                      <MenuRow icon="edit" label={t('checkout.edit')} onClick={() => { setShowMoreMenu(false); setShowEditForm(true) }} />
-                    )}
-                    {voucher.is_e2ee && isVaultUnlocked && (
-                      <MenuRow icon="shield" label={t('checkout.e2ee.lock.vault.title')} onClick={() => { setShowMoreMenu(false); lockVault() }} />
-                    )}
-                    {!isSharedVoucher && !isArchived && (
-                      <MenuRow
-                        icon={voucher.is_locked ? 'lock_open' : 'lock'}
-                        label={voucher.is_locked ? t('checkout.menu.unlock') : t('checkout.menu.lock')}
-                        onClick={handleToggleLock}
-                        disabled={lockToggling}
-                      />
-                    )}
-                    {!isArchived && (
-                      <MenuRow icon="archive" label={t('checkout.archive')} onClick={() => { setShowMoreMenu(false); openArchiveConfirm() }} />
-                    )}
-                    {!isSharedVoucher && (
-                      <MenuRow icon="delete" label={t('checkout.delete')} danger onClick={() => { setShowMoreMenu(false); setConfirmDelete(true) }} />
-                    )}
-                  </div>
-                </motion.div>
-              </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
           </>,
           document.body,
         )}
@@ -1116,9 +1086,9 @@ export default function CheckoutPage() {
                 : <p className="text-xs text-text3 mb-1">{t('checkout.e2ee.enter.passphrase')}</p>
               }
               {!showVaultUnlock ? (
-                <button onClick={() => setShowVaultUnlock(true)} className="px-5 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium mt-2">
+                <Button tone="bg-indigo-600 text-white" size="sm" className="mt-2" onClick={() => setShowVaultUnlock(true)}>
                   {t('checkout.e2ee.open.vault')}
-                </button>
+                </Button>
               ) : (
                 <form
                   className="max-w-xs mx-auto space-y-2 mt-2"
@@ -1131,20 +1101,15 @@ export default function CheckoutPage() {
                     else { setShowVaultUnlock(false); setVaultPassInput('') }
                   }}
                 >
-                  <input
-                    type="password" value={vaultPassInput} onChange={e => setVaultPassInput(e.target.value)}
-                    placeholder={t('checkout.e2ee.passphrase.placeholder')}
-                    className="w-full px-4 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-300 bg-surface text-text"
-                    dir="ltr" autoFocus autoComplete="current-password" name="vault-password"
-                  />
+                  <TextField size="md" className="w-full" inputClassName="text-sm" value={vaultPassInput} onValueChange={val => setVaultPassInput(val)} type="password" placeholder={t('checkout.e2ee.passphrase.placeholder')} dir="ltr" autoFocus autoComplete="current-password" name="vault-password" />
                   {vaultError && <p className="text-xs text-error">{vaultError}</p>}
                   <div className="flex gap-2">
-                    <button type="submit" disabled={vaultUnlocking || !vaultPassInput} className="flex-1 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold disabled:opacity-50">
+                    <Button tone="bg-indigo-600 text-white" size="sm" className="flex-1" type="submit" disabled={vaultUnlocking || !vaultPassInput}>
                       {vaultUnlocking ? '...' : t('checkout.e2ee.open')}
-                    </button>
-                    <button type="button" onClick={() => { setShowVaultUnlock(false); setVaultPassInput(''); setVaultError('') }} className="flex-1 py-2 bg-bg text-text2 rounded-xl text-sm">
+                    </Button>
+                    <Button variant="secondary" size="sm" className="flex-1" type="button" onClick={() => { setShowVaultUnlock(false); setVaultPassInput(''); setVaultError('') }}>
                       {t('checkout.cancel')}
-                    </button>
+                    </Button>
                   </div>
                 </form>
               )}
@@ -1333,22 +1298,12 @@ export default function CheckoutPage() {
           <div className="bg-surface rounded-card shadow-card p-4 space-y-4">
             <div>
               <p className="text-xs font-medium text-text2 mb-1.5">{t('checkout.store.used.placeholder')}</p>
-              <input
-                type="text" value={customStore} onChange={e => setCustomStore(e.target.value)}
-                placeholder={t('checkout.store.used.placeholder')}
-                className="w-full px-3 py-2.5 border border-border rounded-xl focus:outline-hidden focus:ring-2 focus:ring-primary/30 text-sm bg-surface text-text"
-                dir="rtl"
-              />
+              <TextField size="md" className="w-full" inputClassName="text-sm" value={customStore} onValueChange={val => setCustomStore(val)} type="text" placeholder={t('checkout.store.used.placeholder')} dir="rtl" />
             </div>
 
             <div>
               <p className="text-xs font-medium text-text2 mb-1.5">{t('checkout.usage.amount')}</p>
-              <input
-                type="number" inputMode="decimal" value={customAmount} onChange={e => setCustomAmount(e.target.value)}
-                placeholder={t('checkout.usage.amount.placeholder')}
-                className="w-full px-3 py-2.5 border border-border rounded-xl focus:outline-hidden focus:ring-2 focus:ring-primary/30 bg-surface text-text tabular-nums"
-                style={{ fontSize: '16px' }} dir="ltr"
-              />
+              <TextField size="md" className="w-full" inputClassName="tabular-nums" value={customAmount} onValueChange={val => setCustomAmount(val)} type="number" inputMode="decimal" placeholder={t('checkout.usage.amount.placeholder')} style={{ fontSize: '16px' }} dir="ltr" />
               {(() => {
                 const amount = parseFloat(customAmount)
                 if (isNaN(amount) || amount <= 0) return null
@@ -1435,8 +1390,8 @@ export default function CheckoutPage() {
                     <div className="bg-warning/10 rounded-2xl p-3 space-y-2">
                       <p className="text-sm text-warning">{t('checkout.share.user.not.found.prefix')} <strong>{pendingShareEmail}</strong> {t('checkout.share.user.not.found.suffix')}</p>
                       <div className="flex gap-2">
-                        <button onClick={handleSendVoucherInvite} className="flex-1 bg-warning text-white py-2 rounded-xl text-sm font-medium">{t('checkout.share.send.invite')}</button>
-                        <button onClick={() => { setPendingShareEmail(null); setShareEmail('') }} className="flex-1 bg-bg text-text2 py-2 rounded-xl text-sm font-medium">{t('checkout.cancel')}</button>
+                        <Button tone="bg-warning text-white" size="sm" className="flex-1" onClick={handleSendVoucherInvite}>{t('checkout.share.send.invite')}</Button>
+                        <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setPendingShareEmail(null); setShareEmail('') }}>{t('checkout.cancel')}</Button>
                       </div>
                     </div>
                   )}
@@ -1446,9 +1401,9 @@ export default function CheckoutPage() {
                         <span className="absolute right-3 top-1/2 -translate-y-1/2"><Icon name="person_add" size={16} color="var(--c-text3)" /></span>
                         <input type="email" value={shareEmail} onChange={e => setShareEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleShareWithUser()} placeholder={t('checkout.share.email.placeholder')} className="w-full min-w-0 pr-9 pl-3 py-2.5 border border-border rounded-xl text-base focus:outline-hidden focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
                       </div>
-                      <button onClick={handleShareWithUser} disabled={shareEmailLoading || !shareEmail.trim()} className="shrink-0 px-4 py-2.5 bg-primary text-white rounded-xl text-sm font-medium disabled:opacity-50">
+                      <Button size="sm" className="shrink-0" onClick={handleShareWithUser} disabled={shareEmailLoading || !shareEmail.trim()}>
                         {shareEmailLoading ? <Spinner /> : t('checkout.share')}
-                      </button>
+                      </Button>
                     </div>
                   )}
                   {sharesLoaded && voucherShares.length > 0 && (
@@ -1574,7 +1529,7 @@ export default function CheckoutPage() {
                   <Icon name="payments" size={26} color="var(--c-text3)" />
                 </div>
                 <p className="text-sm font-semibold text-text mb-1">{t('checkout.sell.no.payment')}</p>
-                <button onClick={() => navigate('/settings')} className="mt-3 px-5 py-2 bg-primary text-white rounded-xl text-sm font-medium">{t('checkout.sell.go.settings')}</button>
+                <Button size="sm" className="mt-3" onClick={() => navigate('/settings')}>{t('checkout.sell.go.settings')}</Button>
               </div>
             ) : (
               <div className="space-y-4">
@@ -1584,7 +1539,7 @@ export default function CheckoutPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-text2 mb-1">{t('checkout.sell.price.label')}</label>
-                  <input type="number" inputMode="decimal" value={sellPrice} onChange={e => setSellPrice(e.target.value)} placeholder={t('checkout.sell.price.placeholder')} className="w-full border border-border rounded-xl px-4 py-3 text-base focus:outline-hidden focus:ring-2 focus:ring-primary/40 bg-surface text-text" dir="ltr" />
+                  <TextField size="lg" className="w-full" inputClassName="text-base" value={sellPrice} onValueChange={val => setSellPrice(val)} type="number" inputMode="decimal" placeholder={t('checkout.sell.price.placeholder')} dir="ltr" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-text2 mb-1">{t('checkout.sell.desc.label')}</label>
@@ -1752,11 +1707,3 @@ export default function CheckoutPage() {
   )
 }
 
-function MenuRow({ icon, label, onClick, danger, disabled }: { icon: string; label: string; onClick: () => void; danger?: boolean; disabled?: boolean }) {
-  return (
-    <button onClick={onClick} disabled={disabled} className={`flex items-center gap-3 py-3.5 border-b border-border last:border-0 disabled:opacity-50 ${danger ? 'text-error' : 'text-text'}`}>
-      <Icon name={icon} size={22} color={danger ? 'var(--c-error)' : 'var(--c-text2)'} />
-      <span className="text-[15px] font-medium">{label}</span>
-    </button>
-  )
-}

@@ -1,3 +1,4 @@
+import SortMenu from '../components/ui/SortMenu'
 import { useState, useMemo } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EASE_OUT } from '../lib/motion'
@@ -26,7 +27,6 @@ export default function ArchivePage() {
   usePageView('archive')
   const [search, setSearch] = useState('')
   const [sortKey, setSortKey] = useState<SortKey>('added')
-  const [showSort, setShowSort] = useState(false)
   const [restoringIds, setRestoringIds] = useState<Set<string>>(new Set())
 
   type Confirm = { title: string; message?: string; onConfirm: () => void }
@@ -110,29 +110,13 @@ export default function ArchivePage() {
             <h1 className="text-[22px] font-extrabold text-text">{t('nav.archive')}</h1>
             <div className="text-[13px] text-text3 mt-0.5">{t('archive.subtitle')}</div>
           </div>
-          <button
-            onClick={() => setShowSort(!showSort)}
-            aria-expanded={showSort}
-            className={`flex items-center gap-1 text-xs px-3 py-2 rounded-full font-medium ${showSort ? 'bg-primary-light text-primary' : 'bg-bg text-text3'}`}
-          >
-            <Icon name="tune" size={14} /> {sortLabels[sortKey]}
-          </button>
+          <SortMenu
+            value={sortKey}
+            onChange={setSortKey}
+            ariaLabel={t('sort.menu.aria')}
+            options={(Object.keys(sortLabels) as SortKey[]).map(key => ({ key, label: sortLabels[key] }))}
+          />
         </div>
-
-        {showSort && (
-          <div className="flex flex-wrap gap-2 mb-3">
-            {(Object.keys(sortLabels) as SortKey[]).map(key => (
-              <button
-                key={key}
-                onClick={() => { setSortKey(key); setShowSort(false) }}
-                aria-pressed={sortKey === key}
-                className={`text-xs px-3 py-2 rounded-full font-medium border ${sortKey === key ? 'bg-primary-light text-primary border-primary' : 'bg-bg text-text3 border-transparent'}`}
-              >
-                {sortLabels[key]}
-              </button>
-            ))}
-          </div>
-        )}
 
         <div className="flex items-center gap-2 bg-bg rounded-full px-3.5 mt-3">
           <Icon name="archive" size={16} color="var(--c-text3)" />

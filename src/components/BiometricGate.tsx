@@ -8,6 +8,7 @@ import { useT } from '../lib/i18n'
 import toast from '../lib/toast'
 import Icon from './ui/Icon'
 import Button from './ui/Button'
+import TextField from './ui/TextField'
 
 const SESSION_KEY_V2    = 'gs_e2ee_key_v2'
 const CHECK_KEY         = 'gs_e2ee_chk'
@@ -235,15 +236,7 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
         </p>
 
         <div className="space-y-3 mb-4">
-          <input
-            type="email"
-            placeholder={t('auth.email')}
-            value={fallbackEmail}
-            onChange={e => setFallbackEmail(e.target.value)}
-            className="w-full px-4 py-3 border border-border rounded-2xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-            dir="ltr"
-            autoComplete="email"
-          />
+          <TextField size="lg" className="w-full" inputClassName="text-sm" value={fallbackEmail} onValueChange={val => setFallbackEmail(val)} type="email" placeholder={t('auth.email')} dir="ltr" autoComplete="email" />
           <div className="relative">
             <input
               type={showFallbackPass ? 'text' : 'password'}
@@ -300,13 +293,10 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
       </Button>
 
       {failed && (
-        <button
-          onClick={() => setShowPasswordFallback(true)}
-          className="w-full bg-bg text-text2 py-3 rounded-2xl font-medium text-sm mb-2 flex items-center justify-center gap-2"
-        >
+        <Button variant="secondary" fullWidth className="w-full mb-2" onClick={() => setShowPasswordFallback(true)}>
           <Icon name="key" size={16} />
           {t('gate.use.password.instead')}
-        </button>
+        </Button>
       )}
 
       <button onClick={onSignOut} className="w-full text-sm text-error py-2">

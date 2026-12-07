@@ -100,21 +100,15 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
             </div>
 
             <div className="flex gap-2 mb-4">
-              <button
-                onClick={handleCopy}
-                className="flex-1 flex items-center justify-center gap-1.5 border border-border text-text2 hover:bg-bg py-2.5 rounded-2xl text-sm font-medium transition-colors"
-              >
+              <Button variant="secondary" size="sm" className="flex-1" onClick={handleCopy}>
                 {copied
                   ? <><CheckCircle className="w-4 h-4 text-primary" /> {t('checkout.copied')}</>
                   : <><Copy className="w-4 h-4" /> {t('market.payment.copy')}</>
                 }
-              </button>
-              <button
-                onClick={handleDownload}
-                className="flex-1 flex items-center justify-center gap-1.5 border border-border text-text2 hover:bg-bg py-2.5 rounded-2xl text-sm font-medium transition-colors"
-              >
+              </Button>
+              <Button variant="secondary" size="sm" className="flex-1" onClick={handleDownload}>
                 <Download className="w-4 h-4" /> {t('recovery.download')}
-              </button>
+              </Button>
             </div>
 
             <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-2xl p-3 mb-4 text-right">

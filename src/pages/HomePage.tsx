@@ -20,6 +20,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import PullToRefresh from '../components/PullToRefresh'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
 import Button from '../components/ui/Button'
+import TextField from '../components/ui/TextField'
 
 const RECENT_COUNT = 4
 const TOP_CATEGORIES_COUNT = 8
@@ -196,11 +197,7 @@ export default function HomePage() {
               <span className="text-sm text-text2 flex-1">{t('voucher.calendar.days.label')}</span>
               <div className="flex items-center gap-2">
                 <button type="button" aria-label="-" onClick={() => setCalendarModalDays(d => Math.max(1, d - 1))} className="w-10 h-10 rounded-full bg-border text-text font-bold text-base">−</button>
-                <input
-                  type="number" inputMode="numeric" min={1} max={365} value={calendarModalDays}
-                  onChange={e => setCalendarModalDays(Math.max(1, Math.min(365, parseInt(e.target.value) || 1)))}
-                  className="w-14 text-center text-base font-semibold border border-border rounded-xl py-1.5 bg-surface text-text outline-hidden"
-                />
+                <TextField size="sm" className="w-14" inputClassName="text-center text-base font-semibold" value={String(calendarModalDays)} onValueChange={val => setCalendarModalDays(Math.max(1, Math.min(365, parseInt(val) || 1)))} type="number" inputMode="numeric" min={1} max={365} />
                 <button type="button" aria-label="+" onClick={() => setCalendarModalDays(d => Math.min(365, d + 1))} className="w-10 h-10 rounded-full bg-border text-text font-bold text-base">+</button>
               </div>
             </div>
@@ -208,7 +205,7 @@ export default function HomePage() {
               <Button className="flex-1" onClick={() => openGoogleCalendar(calendarVoucher.id, calendarVoucher.storeName, calendarVoucher.expiryDate, calendarModalDays)}>
                 <Icon name="calendar_month" size={18} /> {t('voucher.calendar.cta')}
               </Button>
-              <button onClick={() => setCalendarVoucher(null)} className="px-5 py-3 bg-bg text-text2 rounded-2xl font-medium text-sm">{t('voucher.calendar.skip')}</button>
+              <Button variant="secondary" onClick={() => setCalendarVoucher(null)}>{t('voucher.calendar.skip')}</Button>
             </div>
           </div>
         </div>
@@ -304,9 +301,9 @@ export default function HomePage() {
           <div className="mb-4 bg-error/10 border border-error/30 rounded-2xl p-4 text-sm">
             <p className="font-semibold text-error mb-1">{t('home.wallet.error')}</p>
             <p className="text-text2 text-xs mb-3">{t('home.wallet.error.hint')}</p>
-            <button onClick={() => refreshVouchers()} className="px-4 py-2 bg-error text-white rounded-xl text-xs font-semibold">
+            <Button variant="danger" size="sm" onClick={() => refreshVouchers()}>
               {t('app.retry')}
-            </button>
+            </Button>
           </div>
         )}
 
@@ -317,12 +314,9 @@ export default function HomePage() {
             <Icon name="redeem" size={56} color="var(--c-border)" />
             <p className="text-text2 font-medium mt-4">{t('home.empty.title')}</p>
             <p className="text-sm text-text3 mt-1 mb-5">{t('home.empty.hint')}</p>
-            <button
-              onClick={() => setShowForm(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-linear-to-br from-primary-mid to-primary-dark text-white font-bold text-sm shadow-fab active:scale-[0.98] transition-transform"
-            >
+            <Button onClick={() => setShowForm(true)}>
               <Icon name="add" size={20} /> {t('home.empty.cta')}
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-3">

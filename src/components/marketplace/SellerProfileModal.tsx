@@ -6,6 +6,7 @@ import Button from '../ui/Button'
 import BottomSheet from '../ui/BottomSheet'
 import toast from '../../lib/toast'
 import type { SellerProfileRow } from './shared'
+import TextField from '../ui/TextField'
 
 function SellerProfileModal({
   existing,
@@ -91,36 +92,19 @@ function SellerProfileModal({
         <div className="space-y-3">
           <div>
             <label className="text-xs text-text3 mb-1 block">{t('seller.profile.full_name')}</label>
-            <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text disabled:bg-bg"
-              value={fullName} onChange={e => setFullName(e.target.value)} disabled={readOnly}
-              placeholder={t('seller.profile.full_name')}
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={fullName} onValueChange={val => setFullName(val)} disabled={readOnly} placeholder={t('seller.profile.full_name')} />
           </div>
           <div>
             <label className="text-xs text-text3 mb-1 block">{t('seller.profile.phone')}</label>
-            <input
-              type="tel" className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text disabled:bg-bg"
-              value={phone} onChange={e => setPhone(e.target.value)} disabled={readOnly}
-              placeholder="05X-XXXXXXX"
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={phone} onValueChange={val => setPhone(val)} type="tel" disabled={readOnly} placeholder="05X-XXXXXXX" />
           </div>
           <div>
             <label className="text-xs text-text3 mb-1 block">{t('seller.profile.email')}</label>
-            <input
-              type="email" className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text disabled:bg-bg"
-              value={email} onChange={e => setEmail(e.target.value)} disabled={readOnly}
-              placeholder="user@example.com"
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={email} onValueChange={val => setEmail(val)} type="email" disabled={readOnly} placeholder="user@example.com" />
           </div>
           <div>
             <label className="text-xs text-text3 mb-1 block">{t('seller.profile.id_number')}</label>
-            <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text disabled:bg-bg"
-              value={idNumber} onChange={e => setIdNumber(e.target.value)} disabled={readOnly}
-              placeholder="XXXXXXXXX"
-              maxLength={9}
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={idNumber} onValueChange={val => setIdNumber(val)} disabled={readOnly} placeholder="XXXXXXXXX" maxLength={9} />
           </div>
         </div>
       </div>
