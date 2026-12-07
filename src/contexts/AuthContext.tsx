@@ -128,7 +128,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false)
       })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    // NOTE: supabase-js runs this callback INSIDE its auth lock and awaits it. Awaiting
+    // another supabase call here (fetchProfile → getSession → same lock) deadlocks until
+    // the library force-releases the lock ~5 s later — which is what held the splash
+    // screen on every cold start. So the callback only sets state synchronously and
+    // defers every network call to the next macrotask, after the lock is released.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (_event === 'PASSWORD_RECOVERY') {
         setPasswordRecovery(true)
         return
@@ -138,13 +143,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(session)
       setUser(session?.user ?? null)
       if (session?.user) {
-        identifyUser(session.user.id, session.user.email)
-        const cached = readCachedProfile(session.user.id)
+        const sessionUser = session.user
+        identifyUser(sessionUser.id, sessionUser.email)
+        const cached = readCachedProfile(sessionUser.id)
         if (cached) setProfile(cached)
-        await fetchProfile(session.user.id)
-        // A registered sign-in with a parked merge ticket = a guest logged into
-        // an existing account. Claim the ticket so the guest vouchers join it.
-        if (!session.user.is_anonymous) await claimPendingMergeTicket(session.user.id)
+        setTimeout(() => {
+          void (async () => {
+            await fetchProfile(sessionUser.id)
+            // A registered sign-in with a parked merge ticket = a guest logged into
+            // an existing account. Claim the ticket so the guest vouchers join it.
+            if (!sessionUser.is_anonymous) await claimPendingMergeTicket(sessionUser.id)
+          })()
+        }, 0)
       } else {
         resetPostHog()
         setProfile(null)

@@ -519,7 +519,12 @@ function AppRoutes() {
       setBiometricSyncChecking(true)
       ;(async () => {
         try {
-          const restored = await syncBiometricFromSupabase()
+          // Cap the wait: this holds the splash screen, and a slow network must not
+          // keep the logo up for seconds just to learn about a synced passkey.
+          const restored = await Promise.race([
+            syncBiometricFromSupabase(),
+            new Promise<boolean>(resolve => setTimeout(() => resolve(false), 1500)),
+          ])
           if (restored) applyBiometricLock()
         } finally {
           setBiometricSyncChecking(false)
