@@ -4,7 +4,7 @@ import { BACKDROP_FADE, SHEET_SPRING } from '../lib/motion'
 import { useSubscription } from '../contexts/SubscriptionContext'
 import { supabase } from '../lib/supabase'
 import { useT } from '../lib/i18n'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import Icon from './ui/Icon'
 import { SHEET_Z_INDEX } from './ui/BottomSheet'
 
@@ -133,7 +133,7 @@ export default function UpgradeSheet() {
         >
           {timeSuccess ? successContent : (<>
           {/* Header */}
-          <div className="relative bg-gradient-to-br from-gold-mid to-gold rounded-t-[28px] px-6 pt-6 pb-8 text-white text-center">
+          <div className="relative bg-linear-to-br from-gold-mid to-gold rounded-t-[28px] px-6 pt-6 pb-8 text-white text-center">
             <button
               onClick={closeUpgradeSheet}
               className="absolute top-4 left-4 p-1.5 rounded-full bg-white/20"
@@ -174,7 +174,7 @@ export default function UpgradeSheet() {
           <div className="px-6 py-5 space-y-3">
             {FEATURES.map((f, i) => (
               <div key={i} className="flex items-center gap-3">
-                <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-gold-light flex items-center justify-center">
+                <div className="shrink-0 w-9 h-9 rounded-xl bg-gold-light flex items-center justify-center">
                   <Icon name={f.icon} size={18} color="var(--c-gold)" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -192,7 +192,7 @@ export default function UpgradeSheet() {
                 href={stripeLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block w-full bg-gradient-to-r from-gold-mid to-gold text-white text-center font-bold text-lg py-4 rounded-2xl shadow-fab active:scale-[0.97] transition-transform duration-[160ms] ease-out-strong"
+                className="block w-full bg-linear-to-r from-gold-mid to-gold text-white text-center font-bold text-lg py-4 rounded-2xl shadow-fab active:scale-[0.97] transition-transform duration-160 ease-out-strong"
                 onClick={() => { openedStripe.current = true; closeUpgradeSheet() }}
               >
                 {ctaLabel}
@@ -214,14 +214,14 @@ export default function UpgradeSheet() {
                     value={couponCode}
                     onChange={e => setCouponCode(e.target.value.toUpperCase())}
                     placeholder={t('upgrade.coupon.placeholder')}
-                    className="flex-1 px-3 py-2 border border-border rounded-xl text-sm font-mono bg-surface text-text focus:outline-none focus:ring-2 focus:ring-gold/40 text-left"
+                    className="flex-1 px-3 py-2 border border-border rounded-xl text-sm font-mono bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-gold/40 text-left"
                     dir="ltr"
                     onKeyDown={e => e.key === 'Enter' && handleRedeemCoupon()}
                   />
                   <button
                     onClick={handleRedeemCoupon}
                     disabled={couponLoading || !couponCode.trim()}
-                    className="px-4 py-2 bg-gold text-white rounded-xl text-sm font-medium disabled:opacity-40 active:scale-[0.97] transition-transform duration-[160ms] ease-out-strong"
+                    className="px-4 py-2 bg-gold text-white rounded-xl text-sm font-medium disabled:opacity-40 active:scale-[0.97] transition-transform duration-160 ease-out-strong"
                   >
                     {couponLoading ? '...' : t('upgrade.coupon.redeem')}
                   </button>

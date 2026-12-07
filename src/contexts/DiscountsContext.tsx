@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
 import type { DiscountClub, DiscountDeal } from '../types'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 
 const CACHE_TTL_MS = 5 * 60_000 // 5 minutes
 

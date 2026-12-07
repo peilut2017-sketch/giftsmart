@@ -3,7 +3,8 @@ import { AnimatePresence } from 'framer-motion'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import AnimatedRoutes from './components/AnimatedRoutes'
-import toast, { Toaster } from 'react-hot-toast'
+import toast, { appToaster } from './lib/toast'
+import { GlassToaster } from './components/liquid-glass/glass-toast'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { isAppMode, hasExplicitSignOut, markExplicitSignOut } from './lib/appMode'
 import { VoucherProvider, useVouchers } from './contexts/VoucherContext'
@@ -12,7 +13,7 @@ import { MarketplaceProvider } from './contexts/MarketplaceContext'
 import { DiscountsProvider } from './contexts/DiscountsContext'
 import { E2EEProvider } from './contexts/E2EEContext'
 import { ThemeProvider } from './contexts/ThemeContext'
-import { LocaleProvider, useLocale, useT } from './lib/i18n'
+import { LocaleProvider, useT } from './lib/i18n'
 import { useExpiryNotifications } from './hooks/useNotifications'
 import { refreshPushSubscription } from './lib/push'
 import { supabase } from './lib/supabase'
@@ -668,25 +669,17 @@ function AppRoutes() {
 
 
 function ToasterWithLocale() {
-  const { dir } = useLocale()
+  const { t } = useT()
+  // Liquid Glass toasts: one region for the whole app, fed by src/lib/toast.ts.
   return (
-    <Toaster
-      position="top-center"
-      toastOptions={{
-        duration: 2500,
-        style: {
-          fontFamily: 'Heebo, sans-serif',
-          direction: dir,
-          borderRadius: '16px',
-          fontSize: '14px',
-          fontWeight: '500',
-          // Theme-aware: react-hot-toast defaults to a white card, which was a
-          // bright rectangle in dark mode. These tokens follow the app theme.
-          background: 'var(--c-surface)',
-          color: 'var(--c-text)',
-          border: '1px solid var(--c-border)',
-        },
-      }}
+    <GlassToaster
+      toaster={appToaster}
+      side="top"
+      align="center"
+      maxVisible={3}
+      aria-label={t('toast.region')}
+      title={t('toast.region')}
+      labels={{ less: t('toast.less'), clear: t('toast.clear') }}
     />
   )
 }

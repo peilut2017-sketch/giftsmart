@@ -119,7 +119,7 @@ export default function AccessibilityWidget() {
         aria-label={open ? 'סגור תפריט נגישות' : 'פתח תפריט נגישות'}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className={`w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-[transform,background-color,color,border-color] duration-[160ms] ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
+        className={`w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-[transform,background-color,color,border-color] duration-160 ease-out-strong active:scale-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
           anyActive
             ? 'bg-blue-600 text-white'
             : 'bg-white text-gray-700 border border-gray-200'
@@ -215,7 +215,7 @@ export default function AccessibilityWidget() {
                     aria-label={label}
                   >
                     <span
-                      className={`absolute top-0.5 start-0.5 w-4 h-4 rounded-full shadow transition-transform ${prefs[key] ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`}
+                      className={`absolute top-0.5 inset-s-0.5 w-4 h-4 rounded-full shadow-sm transition-transform ${prefs[key] ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`}
                       style={{ background: '#fff' }}
                     />
                   </button>

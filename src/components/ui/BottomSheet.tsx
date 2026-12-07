@@ -104,7 +104,7 @@ export default function BottomSheet({
                   <button
                     onClick={onClose}
                     aria-label="סגור"
-                    className="w-9 h-9 rounded-full flex items-center justify-center bg-bg text-text2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    className="w-9 h-9 rounded-full flex items-center justify-center bg-bg text-text2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
                   >
                     <Icon name="close" size={20} />
                   </button>

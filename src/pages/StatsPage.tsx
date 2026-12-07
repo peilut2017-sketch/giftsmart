@@ -9,7 +9,7 @@ import { formatCurrency, getExpiryStatus, csvCell } from '../utils/helpers'
 import Icon from '../components/ui/Icon'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 import { usePageView } from '../hooks/usePageView'
 
@@ -366,7 +366,7 @@ export default function StatsPage() {
               <span className="text-sm font-bold text-text">{stats.utilized}%</span>
             </div>
             <div className="h-3 bg-bg rounded-full overflow-hidden">
-              <div className="h-full w-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full origin-right" style={{ transform: `scaleX(${Math.min(100, stats.utilized) / 100})`, transition: 'transform 200ms var(--ease-out)' }} />
+              <div className="h-full w-full bg-linear-to-r from-blue-400 to-blue-600 rounded-full origin-right" style={{ transform: `scaleX(${Math.min(100, stats.utilized) / 100})`, transition: 'transform 200ms var(--ease-out)' }} />
             </div>
             <div className="flex justify-between text-xs text-text3 mt-1">
               <span>{t('stats.original')} {formatCurrency(stats.allOriginal)}</span>
@@ -443,7 +443,7 @@ export default function StatsPage() {
                       <span className="text-sm font-semibold text-text">{formatCurrency(store.balance)}</span>
                     </div>
                     <div className="h-2 bg-bg rounded-full overflow-hidden mr-6">
-                      <div className="h-full w-full rounded-full bg-gradient-to-r from-primary-mid to-primary-dark origin-right" style={{ transform: `scaleX(${Math.min(100, pct) / 100})`, transition: 'transform 200ms var(--ease-out)' }} />
+                      <div className="h-full w-full rounded-full bg-linear-to-r from-primary-mid to-primary-dark origin-right" style={{ transform: `scaleX(${Math.min(100, pct) / 100})`, transition: 'transform 200ms var(--ease-out)' }} />
                     </div>
                   </div>
                 )

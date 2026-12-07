@@ -4,7 +4,7 @@ import { useT } from '../../lib/i18n'
 import type { MarketplacePurchase } from '../../types'
 import Button from '../ui/Button'
 import BottomSheet from '../ui/BottomSheet'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import StarRating from './StarRating'
 
 // ─── Rate Modal ───────────────────────────────────────────────────────────────
@@ -46,7 +46,7 @@ function RateModal({ purchase, onClose }: { purchase: MarketplacePurchase; onClo
         </p>
         <StarRating value={rating} onChange={setRating} />
         <textarea
-          className="w-full border border-border rounded-xl p-3 text-sm bg-surface text-text resize-none h-24 focus:outline-none focus:ring-2 focus:ring-primary/30"
+          className="w-full border border-border rounded-xl p-3 text-sm bg-surface text-text resize-none h-24 focus:outline-hidden focus:ring-2 focus:ring-primary/30"
           placeholder={t('market.rate.comment.placeholder')}
           value={comment}
           onChange={e => setComment(e.target.value)}

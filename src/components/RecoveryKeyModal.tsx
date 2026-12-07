@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ShieldCheck, Copy, CheckCircle, AlertTriangle, Download } from 'lucide-react'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 
 interface Props {
@@ -75,10 +75,10 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/60 z-110 flex items-center justify-center p-4">
       <div className="bg-surface w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center max-h-[92dvh] overflow-y-auto modal-scroll">
 
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl shadow-lg mb-4">
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-linear-to-br from-amber-400 to-orange-500 rounded-2xl shadow-lg mb-4">
           <ShieldCheck className="w-8 h-8 text-white" />
         </div>
 
@@ -117,7 +117,7 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
             </div>
 
             <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-2xl p-3 mb-4 text-right">
-              <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <p className="text-xs text-amber-800 leading-relaxed">
                 {t('recovery.warning')}
               </p>
@@ -125,7 +125,7 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
 
             <button
               onClick={() => setStep('verify')}
-              className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md transition-colors duration-150"
+              className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md transition-colors duration-150"
             >
               {t('recovery.saved.continue')}
             </button>
@@ -145,7 +145,7 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
                     value={checks[i] || ''}
                     onChange={e => { setChecks(c => ({ ...c, [i]: e.target.value })); setVerifyError(false) }}
                     maxLength={4}
-                    className={`w-16 text-center py-1.5 border rounded-lg bg-surface text-text font-bold uppercase focus:outline-none focus:ring-2 focus:ring-primary/40 ${verifyError ? 'border-error' : 'border-border'}`}
+                    className={`w-16 text-center py-1.5 border rounded-lg bg-surface text-text font-bold uppercase focus:outline-hidden focus:ring-2 focus:ring-primary/40 ${verifyError ? 'border-error' : 'border-border'}`}
                     autoCapitalize="characters"
                     autoFocus={i === verifyIndices[0]}
                     aria-label={t('recovery.group.n', { n: i + 1 })}
@@ -163,7 +163,7 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
             <button
               onClick={handleVerify}
               disabled={verifyIndices.some(i => (checks[i] || '').length < 4)}
-              className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md disabled:opacity-40 transition-opacity duration-150 mb-2"
+              className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md disabled:opacity-40 transition-opacity duration-150 mb-2"
             >
               {t('app.done')}
             </button>

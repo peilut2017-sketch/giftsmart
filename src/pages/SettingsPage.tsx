@@ -67,7 +67,7 @@ export default function SettingsPage() {
           <h1 className="text-lg font-extrabold text-text">{t('settings.title')}</h1>
           <button
             onClick={() => setSearchOpen(v => !v)}
-            className="absolute start-4 w-11 h-11 rounded-full flex items-center justify-center bg-surface shadow-card"
+            className="absolute inset-s-4 w-11 h-11 rounded-full flex items-center justify-center bg-surface shadow-card"
             aria-label={t('hub.search.aria')}
             aria-expanded={searchOpen}
           >
@@ -84,7 +84,7 @@ export default function SettingsPage() {
                 type="text" value={search} onChange={e => setSearch(e.target.value)}
                 placeholder={t('hub.search.placeholder')}
                 autoFocus
-                className="w-full ps-10 pe-3 py-2.5 border border-border rounded-2xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full ps-10 pe-3 py-2.5 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               />
             </div>
           </div>

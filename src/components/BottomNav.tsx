@@ -223,7 +223,7 @@ export default function BottomNav() {
         onClick={() => { if (!justDragged.current) { tapHaptic(); navigate(item.path) } }}
         aria-label={item.label}
         aria-current={active ? 'page' : undefined}
-        className="relative flex flex-col items-center justify-center gap-0.5 py-2.5 px-[18px] min-w-[44px] transition-[opacity,transform] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+        className="relative flex flex-col items-center justify-center gap-0.5 py-2.5 px-[18px] min-w-[44px] transition-[opacity,transform] active:scale-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
         style={{ zIndex: 1, opacity: active ? 1 : 0.7 }}
       >
         <Icon
@@ -299,7 +299,7 @@ export default function BottomNav() {
           data-guide="fab"
           onClick={() => { tapHaptic(); window.dispatchEvent(new CustomEvent('gs-open-add-voucher')) }}
           aria-label={t('form.add.voucher')}
-          className="absolute left-1/2 -translate-x-1/2 -top-[6px] w-[52px] h-[52px] rounded-[18px] flex items-center justify-center text-white bg-gradient-to-br from-primary-mid to-primary-dark shadow-fab transition-transform active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+          className="absolute left-1/2 -translate-x-1/2 top-[-6px] w-[52px] h-[52px] rounded-[18px] flex items-center justify-center text-white bg-linear-to-br from-primary-mid to-primary-dark shadow-fab transition-transform active:scale-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
           style={{ zIndex: 2 }}
         >
           <Icon name="add" size={28} />

@@ -39,7 +39,7 @@ export default function WelcomeModal({ userId }: Props) {
       {visible && (
     <motion.div
       data-welcome-modal
-      className="fixed inset-0 bg-black/60 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 bg-black/60 z-80 flex items-end sm:items-center justify-center p-0 sm:p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -53,7 +53,7 @@ export default function WelcomeModal({ userId }: Props) {
         transition={reduceMotion ? { duration: 0.15 } : SHEET_SPRING}
       >
         {/* Header */}
-        <div className="relative p-6 pb-4 text-center bg-gradient-to-br from-green-50 to-emerald-50 rounded-t-3xl sm:rounded-t-3xl">
+        <div className="relative p-6 pb-4 text-center bg-linear-to-br from-green-50 to-emerald-50 rounded-t-3xl sm:rounded-t-3xl">
           <button
             onClick={dismiss}
             className="absolute top-4 left-4 p-2 rounded-full hover:bg-white/60 transition-colors"
@@ -69,7 +69,7 @@ export default function WelcomeModal({ userId }: Props) {
         <div className="overflow-y-auto flex-1 p-4 space-y-3">
           {FEATURES.map((f, i) => (
             <div key={i} className="flex items-start gap-3 p-3 bg-gray-50 rounded-2xl">
-              <f.icon className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: 'var(--c-primary)' }} />
+              <f.icon className="w-5 h-5 mt-0.5 shrink-0" style={{ color: 'var(--c-primary)' }} />
               <div>
                 <p className="text-sm font-semibold text-gray-800">{f.title}</p>
                 <p className="text-xs text-gray-500 mt-0.5">{f.desc}</p>
@@ -79,7 +79,7 @@ export default function WelcomeModal({ userId }: Props) {
 
           {/* Security note */}
           <div className="flex items-start gap-3 p-4 bg-green-50 border border-green-100 rounded-2xl">
-            <Shield className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+            <Shield className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-semibold text-green-800">הנתונים שלך מאובטחים לחלוטין</p>
               <p className="text-xs text-green-700 mt-0.5">
@@ -93,7 +93,7 @@ export default function WelcomeModal({ userId }: Props) {
         <div className="p-4 border-t safe-area-bottom">
           <button
             onClick={dismiss}
-            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3.5 rounded-2xl font-semibold shadow-md flex items-center justify-center gap-2"
+            className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3.5 rounded-2xl font-semibold shadow-md flex items-center justify-center gap-2"
           >
             <Rocket className="w-4 h-4" />
             בואו נתחיל!

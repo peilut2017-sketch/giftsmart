@@ -13,7 +13,7 @@ import ChatModal from '../components/ChatModal'
 import Icon from '../components/ui/Icon'
 import Button from '../components/ui/Button'
 import BottomSheet from '../components/ui/BottomSheet'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 
 // ─── Payment link builder ─────────────────────────────────────────────────────
 function buildPaymentLink(method: PaymentMethod, amount: number, description: string): string | null {
@@ -117,7 +117,7 @@ function ReportModal({
           ))}
         </div>
         <textarea
-          className="w-full border border-border rounded-xl p-3 text-sm bg-surface text-text resize-none h-20 focus:outline-none focus:ring-2 focus:ring-error/30"
+          className="w-full border border-border rounded-xl p-3 text-sm bg-surface text-text resize-none h-20 focus:outline-hidden focus:ring-2 focus:ring-error/30"
           placeholder={t('listing.report.details_placeholder')}
           value={details}
           onChange={e => setDetails(e.target.value)}
@@ -198,7 +198,7 @@ function BuyModal({
         <Button onClick={() => setStep(2)} variant="secondary" className="flex-1">
           {t('listing.buy3.back')}
         </Button>
-        <Button onClick={handleConfirm} disabled={sending} loading={sending} className="flex-[2]">
+        <Button onClick={handleConfirm} disabled={sending} loading={sending} className="flex-2">
           {t('listing.buy3.yes_sent')}
         </Button>
       </div>
@@ -556,7 +556,7 @@ export default function ListingDetailPage() {
         <div className="bg-surface rounded-card shadow-card p-4">
           <p className="text-xs text-text3 font-medium mb-3">{t('listing.about_seller')}</p>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary-mid to-primary-dark rounded-full flex items-center justify-center text-white font-bold">
+            <div className="w-10 h-10 bg-linear-to-br from-primary-mid to-primary-dark rounded-full flex items-center justify-center text-white font-bold">
               {(listing.seller_name || listing.seller_email || '?')[0].toUpperCase()}
             </div>
             <div className="flex-1">

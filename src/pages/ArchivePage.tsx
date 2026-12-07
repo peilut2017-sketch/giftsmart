@@ -5,7 +5,7 @@ import { useVouchers } from '../contexts/VoucherContext'
 import { useNavigate } from 'react-router-dom'
 import { formatCurrency, formatDate, getStoreInitials, voucherMatchesQuery } from '../utils/helpers'
 import Icon from '../components/ui/Icon'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import PullToRefresh from '../components/PullToRefresh'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -139,7 +139,7 @@ export default function ArchivePage() {
           <input
             type="search" value={search} onChange={e => setSearch(e.target.value)}
             placeholder={t('archive.search.placeholder')}
-            className="flex-1 h-10 bg-transparent border-none outline-none text-base text-text"
+            className="flex-1 h-10 bg-transparent border-none outline-hidden text-base text-text"
           />
         </div>
       </div>
@@ -176,7 +176,7 @@ export default function ArchivePage() {
                 transition={{ duration: 0.18, ease: EASE_OUT }}
                 className="flex overflow-hidden rounded-card shadow-card bg-surface"
               >
-                <div className="w-1.5 flex-shrink-0 bg-text3" />
+                <div className="w-1.5 shrink-0 bg-text3" />
                 <div className="flex items-center flex-1 gap-3 py-3 pe-2.5 ps-3">
                   {/* Own <button>, not a role="button" on the whole row — the row also
                       holds the restore/delete buttons, and nesting a real button inside
@@ -184,9 +184,9 @@ export default function ArchivePage() {
                   <button
                     type="button"
                     onClick={() => goTo(`/checkout/${v.id}`, { id: `v:${v.id}` })}
-                    className="flex items-center flex-1 min-w-0 gap-3 text-start rounded-lg -m-1 p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    className="flex items-center flex-1 min-w-0 gap-3 text-start rounded-lg -m-1 p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
                   >
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-bg text-text3 font-extrabold">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-bg text-text3 font-extrabold">
                       {getStoreInitials(v.store_name)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -211,7 +211,7 @@ export default function ArchivePage() {
                       {v.expiry_date && <div className="text-[11px] text-text3 mt-0.5">{t('archive.expiry.prefix')}: {formatDate(v.expiry_date)}</div>}
                     </div>
                   </button>
-                  <div className="flex items-center gap-2.5 flex-shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0">
                     <div className="text-sm font-bold text-text3">{formatCurrency(v.balance)}</div>
                     <button
                       onClick={e => { e.stopPropagation(); handleRestore(v.id) }}

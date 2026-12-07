@@ -6,6 +6,7 @@ import { useE2EE } from '../contexts/E2EEContext'
 import { useAuth } from '../contexts/AuthContext'
 import { hasBiometricWrappedVaultKey, isBiometricSupported, isBiometricEnabled } from '../lib/passkey'
 import { isVaultPersistEnabled, setVaultPersistEnabled } from '../lib/vaultKeyStore'
+import Checkbox from './ui/Checkbox'
 import { useT } from '../lib/i18n'
 
 interface Props {
@@ -121,7 +122,7 @@ export default function VaultUnlockSheet({ open, onClose, onUnlocked, contextLab
           <button
             onClick={handleBiometric}
             disabled={bioBusy}
-            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-gradient-to-br from-primary-mid to-primary-dark text-white font-bold text-[15px] shadow-fab active:scale-[0.98] transition-transform disabled:opacity-60"
+            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-linear-to-br from-primary-mid to-primary-dark text-white font-bold text-[15px] shadow-fab active:scale-[0.98] transition-transform disabled:opacity-60"
           >
             <Icon name="fingerprint" size={22} />
             {bioBusy ? t('vault.unlock.bio.waiting') : t('vault.unlock.bio.button')}
@@ -140,7 +141,7 @@ export default function VaultUnlockSheet({ open, onClose, onUnlocked, contextLab
                   type={showPass ? 'text' : 'password'}
                   value={password}
                   onChange={e => { setPassword(e.target.value); setError('') }}
-                  className="w-full ps-4 pe-11 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full ps-4 pe-11 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/40"
                   dir="ltr"
                   autoComplete="current-password"
                   autoFocus={!biometricAvailable}
@@ -149,7 +150,7 @@ export default function VaultUnlockSheet({ open, onClose, onUnlocked, contextLab
                   type="button"
                   onClick={() => setShowPass(v => !v)}
                   aria-label={showPass ? t('auth.hide.password') : t('auth.show.password')}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 text-text3 p-1"
+                  className="absolute inset-e-3 top-1/2 -translate-y-1/2 text-text3 p-1"
                 >
                   <Icon name={showPass ? 'visibility_off' : 'visibility'} size={18} />
                 </button>
@@ -174,7 +175,7 @@ export default function VaultUnlockSheet({ open, onClose, onUnlocked, contextLab
                 type="text"
                 value={phrase}
                 onChange={e => { setPhrase(e.target.value); setError('') }}
-                className="w-full px-4 py-3 border border-border rounded-2xl text-base bg-surface text-text font-mono tracking-wide focus:outline-none focus:ring-2 focus:ring-primary/40"
+                className="w-full px-4 py-3 border border-border rounded-2xl text-base bg-surface text-text font-mono tracking-wide focus:outline-hidden focus:ring-2 focus:ring-primary/40"
                 dir="ltr"
                 autoCapitalize="characters"
                 autoComplete="off"
@@ -203,15 +204,9 @@ export default function VaultUnlockSheet({ open, onClose, onUnlocked, contextLab
             </button>
           )}
 
-          <label className="flex items-center gap-2 text-sm text-text2 py-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={stayUnlocked}
-              onChange={e => persistPref(e.target.checked)}
-              className="w-4 h-4 accent-[var(--c-primary)]"
-            />
-            {t('vault.unlock.stay')}
-          </label>
+          <Checkbox checked={stayUnlocked} onChange={v => persistPref(v)}>
+{t('vault.unlock.stay')}
+</Checkbox>
         </div>
 
         {onSkip && (

@@ -8,7 +8,7 @@ import Icon from '../components/ui/Icon'
 import Button from '../components/ui/Button'
 import MarketplaceAccessGate from '../components/marketplace/MarketplaceAccessGate'
 import type { Voucher } from '../types'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 
 interface VoucherEntry {
   voucher: Voucher
@@ -248,7 +248,7 @@ export default function BulkListPage() {
                           value={entry.price}
                           onChange={e => setPrice(v.id, e.target.value)}
                           placeholder={`${t('bulk.price.up.to')} ₪${v.balance}`}
-                          className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                          className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                         />
                       </div>
                       <div>
@@ -258,7 +258,7 @@ export default function BulkListPage() {
                           value={entry.description}
                           onChange={e => setDescription(v.id, e.target.value)}
                           placeholder={t('bulk.description.placeholder')}
-                          className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                          className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                         />
                       </div>
                     </div>

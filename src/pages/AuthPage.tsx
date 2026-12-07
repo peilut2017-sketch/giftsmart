@@ -3,12 +3,13 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { isAppMode, clearExplicitSignOut } from '../lib/appMode'
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, ShieldCheck, Fingerprint } from 'lucide-react'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { isBiometricEnabled, getBiometricEmail, verifyBiometricForVaultUnlock } from '../lib/passkey'
 import VaultUnlockSheet from '../components/VaultUnlockSheet'
 import { exportVaultKey } from '../lib/e2ee'
 import { attemptVaultUnlockAtLogin } from '../lib/vaultBundle'
 import { supabase } from '../lib/supabase'
+import Checkbox from '../components/ui/Checkbox'
 import { useT } from '../lib/i18n'
 import { APP_VERSION } from '../lib/version'
 
@@ -264,7 +265,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
             <img src="/logo.png" alt="GiftSmart" className="w-24 h-24 object-contain mx-auto" />
           </div>
           <div className="bg-white rounded-3xl shadow-xl p-8 text-center">
-            <div className={`inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5 shadow-lg bg-gradient-to-br from-green-400 to-emerald-600`}>
+            <div className={`inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5 shadow-lg bg-linear-to-br from-green-400 to-emerald-600`}>
               {biometricLoading
                 ? <div className="w-10 h-10 border-4 border-white/30 border-t-white rounded-full animate-spin" />
                 : <Fingerprint className="w-10 h-10 text-white" />}
@@ -279,7 +280,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
             <button
               onClick={handleBiometricLogin}
               disabled={biometricLoading}
-              className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md disabled:opacity-50 mb-3"
+              className="w-full flex items-center justify-center gap-2 bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md disabled:opacity-50 mb-3"
             >
               {biometricLoading
                 ? <div className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
@@ -340,7 +341,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
               </p>
               {mode === 'newPassword' && (
                 <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-2xl p-3 mt-3 text-right">
-                  <ShieldCheck className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                   <p className="text-xs text-amber-800 leading-relaxed">{t('auth.reset.vault.warning')}</p>
                 </div>
               )}
@@ -351,7 +352,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
               <button
                 onClick={() => { setMode('login'); setLoginStep('email'); setEmail(''); setPassword('') }}
                 className={`flex-1 py-2 text-sm font-medium rounded-xl transition-colors duration-150 ${
-                  mode === 'login' ? 'bg-white shadow text-green-600' : 'text-gray-500'
+                  mode === 'login' ? 'bg-white shadow-sm text-green-600' : 'text-gray-500'
                 }`}
               >
                 {t('auth.login.tab')}
@@ -359,7 +360,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
               <button
                 onClick={() => { setMode('register'); setPendingConfirmEmail(null) }}
                 className={`flex-1 py-2 text-sm font-medium rounded-xl transition-colors duration-150 ${
-                  mode === 'register' ? 'bg-white shadow text-green-600' : 'text-gray-500'
+                  mode === 'register' ? 'bg-white shadow-sm text-green-600' : 'text-gray-500'
                 }`}
               >
                 {t('auth.register.tab')}
@@ -415,7 +416,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
                   aria-label={t('auth.email.placeholder')}
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  className="w-full pr-10 pl-4 py-3 border border-gray-200 rounded-2xl text-base focus:outline-none focus:ring-2 focus:ring-green-300"
+                  className="w-full pr-10 pl-4 py-3 border border-gray-200 rounded-2xl text-base focus:outline-hidden focus:ring-2 focus:ring-green-300"
                   autoComplete="email"
                   autoFocus
                   dir="ltr"
@@ -423,7 +424,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
               </div>
               <button
                 type="submit"
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md hover:shadow-lg transition-colors duration-150"
+                className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md hover:shadow-lg transition-colors duration-150"
               >
                 {t('auth.continue')}
               </button>
@@ -439,7 +440,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
                 onClick={() => { setLoginStep('email'); setPassword('') }}
                 className="flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 transition-colors w-full"
               >
-                <ArrowRight className="w-4 h-4 flex-shrink-0" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
                 <span className="font-mono text-xs truncate" dir="ltr">{email}</span>
               </button>
 
@@ -453,7 +454,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
                     aria-label={t('auth.password.placeholder')}
                     value={password}
                     onChange={e => setPassword(e.target.value)}
-                    className="w-full pr-10 pl-10 py-3 border border-gray-200 rounded-2xl text-base focus:outline-none focus:ring-2 focus:ring-green-300"
+                    className="w-full pr-10 pl-10 py-3 border border-gray-200 rounded-2xl text-base focus:outline-hidden focus:ring-2 focus:ring-green-300"
                     autoComplete="current-password"
                     autoFocus
                     dir="ltr"
@@ -472,7 +473,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md hover:shadow-lg transition-[transform,opacity] duration-[160ms] ease-out-strong disabled:opacity-70 active:scale-[0.97]"
+                className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md hover:shadow-lg transition-[transform,opacity] duration-160 ease-out-strong disabled:opacity-70 active:scale-[0.97]"
               >
                 {loading ? '...' : t('auth.login.tab')}
               </button>
@@ -512,7 +513,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
                     aria-label={t('auth.name.placeholder')}
                     value={name}
                     onChange={e => setName(e.target.value)}
-                    className="w-full pr-10 pl-4 py-3 border border-gray-200 rounded-2xl text-base focus:outline-none focus:ring-2 focus:ring-green-300"
+                    className="w-full pr-10 pl-4 py-3 border border-gray-200 rounded-2xl text-base focus:outline-hidden focus:ring-2 focus:ring-green-300"
                   />
                 </div>
               )}
@@ -527,7 +528,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
                     aria-label={t('auth.email.placeholder')}
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    className="w-full pr-10 pl-4 py-3 border border-gray-200 rounded-2xl text-base focus:outline-none focus:ring-2 focus:ring-green-300"
+                    className="w-full pr-10 pl-4 py-3 border border-gray-200 rounded-2xl text-base focus:outline-hidden focus:ring-2 focus:ring-green-300"
                     autoComplete="email"
                     dir="ltr"
                   />
@@ -546,7 +547,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
                         aria-label={mode === 'newPassword' ? t('auth.password.new.placeholder') : t('auth.password.placeholder')}
                         value={password}
                         onChange={e => { setPassword(e.target.value); if (isRegisterOrNew) setShowStrength(true) }}
-                        className="w-full pr-10 pl-10 py-3 border border-gray-200 rounded-2xl text-base focus:outline-none focus:ring-2 focus:ring-green-300"
+                        className="w-full pr-10 pl-10 py-3 border border-gray-200 rounded-2xl text-base focus:outline-hidden focus:ring-2 focus:ring-green-300"
                         autoComplete="new-password"
                         dir="ltr"
                       />
@@ -597,7 +598,7 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
                         placeholder={t('auth.password.confirm.placeholder')}
                         value={password2}
                         onChange={e => setPassword2(e.target.value)}
-                        className="w-full pr-10 pl-4 py-3 border border-gray-200 rounded-2xl text-base focus:outline-none focus:ring-2 focus:ring-green-300"
+                        className="w-full pr-10 pl-4 py-3 border border-gray-200 rounded-2xl text-base focus:outline-hidden focus:ring-2 focus:ring-green-300"
                         autoComplete="new-password"
                         dir="ltr"
                       />
@@ -607,14 +608,8 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
               )}
 
                       {mode === 'register' && (
-                <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={privacyAccepted}
-                    onChange={e => setPrivacyAccepted(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-green-600 flex-shrink-0"
-                  />
-                  <span className="text-xs text-gray-500 leading-relaxed">
+                <Checkbox checked={privacyAccepted} onChange={v => setPrivacyAccepted(v)}>
+<span className="text-xs text-gray-500 leading-relaxed">
                     {t('auth.privacy.agree')}
                     <a
                       href="/terms"
@@ -637,13 +632,13 @@ export default function AuthPage({ initialMode = 'login' }: { initialMode?: Mode
                     </a>
                     {t('auth.privacy.age')}
                   </span>
-                </label>
+</Checkbox>
               )}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md hover:shadow-lg transition-[transform,opacity] duration-[160ms] ease-out-strong disabled:opacity-70 active:scale-[0.97]"
+                className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md hover:shadow-lg transition-[transform,opacity] duration-160 ease-out-strong disabled:opacity-70 active:scale-[0.97]"
               >
                 {loading ? '...' : mode === 'register' ? t('auth.register.tab') : mode === 'forgot' ? t('auth.send.link') : t('auth.update.password')}
               </button>

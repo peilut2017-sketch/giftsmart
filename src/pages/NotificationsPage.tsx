@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, useMotionValue, useTransform, animate, type PanInfo } from 'framer-motion'
 import { formatDistanceToNow } from 'date-fns'
 import { he } from 'date-fns/locale'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 import Icon from '../components/ui/Icon'
 import DealCard from '../components/DealCard'
@@ -130,20 +130,10 @@ export default function NotificationsPage() {
 
   function handleDismiss(id: string) {
     dismiss(id)
-    toast(
-      tst => (
-        <span>
-          {t('notifications.dismissed')}{' '}
-          <button
-            onClick={() => { undoDismiss(id); toast.dismiss(tst.id) }}
-            className="font-bold underline ms-1"
-          >
-            {t('archive.undo')}
-          </button>
-        </span>
-      ),
-      { duration: 5000 },
-    )
+    toast(t('notifications.dismissed'), {
+      duration: 5000,
+      action: { label: t('archive.undo'), onAction: () => undoDismiss(id) },
+    })
   }
 
   return (

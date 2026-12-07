@@ -39,7 +39,7 @@ function SwipeDemo() {
         className="absolute inset-0 flex items-center px-3 gap-2.5"
         style={{ background: 'var(--c-surface)', animation: 'swipe-card-demo 3.2s ease-in-out infinite' }}
       >
-        <div className="w-7 h-7 rounded-lg flex-shrink-0" style={{ background: 'var(--c-primary-light)' }} />
+        <div className="w-7 h-7 rounded-lg shrink-0" style={{ background: 'var(--c-primary-light)' }} />
         <div className="flex-1 min-w-0">
           <div className="h-2 rounded-full w-20 mb-1" style={{ background: 'var(--c-bg)' }} />
           <div className="h-1.5 rounded-full w-12" style={{ background: 'var(--c-bg)' }} />
@@ -300,7 +300,7 @@ export default function OnboardingGuide() {
             </h3>
             <button
               onClick={dismiss}
-              className="p-1.5 rounded-full hover:bg-gray-100 flex-shrink-0"
+              className="p-1.5 rounded-full hover:bg-gray-100 shrink-0"
               aria-label="סגור מדריך"
             >
               <X className="w-4 h-4" style={{ color: 'var(--c-text3)' }} />
@@ -344,7 +344,7 @@ export default function OnboardingGuide() {
             {/* Next / Done */}
             <button
               onClick={next}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-semibold text-white transition-transform duration-[160ms] ease-out-strong active:scale-[0.97]"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-semibold text-white transition-transform duration-160 ease-out-strong active:scale-[0.97]"
               style={{ background: 'var(--c-primary)' }}
             >
               {isLast ? 'סיום' : 'הבא'}

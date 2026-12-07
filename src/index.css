@@ -8,9 +8,67 @@
    stale/broken font fetch forever. Inline SVGs bundled through Vite have no such
    runtime dependency. */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* `dark:` follows the in-app theme switch (data-theme), same as the Liquid Glass engine. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme inline {
+  --font-sans: Heebo, system-ui, sans-serif;
+
+  --color-primary: var(--c-primary);
+  --color-primary-light: var(--c-primary-light);
+  --color-primary-mid: var(--c-primary-mid);
+  --color-primary-dark: var(--c-primary-dark);
+
+  --color-gold: var(--c-gold);
+  --color-gold-light: var(--c-gold-light);
+  --color-gold-mid: var(--c-gold-mid);
+
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-border: var(--c-border);
+
+  --color-text-2: var(--c-text2);
+  --color-text-3: var(--c-text3);
+  --color-text: var(--c-text);
+
+  --color-success: var(--c-success);
+  --color-warning: var(--c-warning);
+  --color-error: var(--c-error);
+
+  --color-urgent: var(--c-urgent);
+  --color-urgent-bg: var(--c-urgent-bg);
+
+  --radius-card: var(--r-card);
+  --radius-btn: var(--r-btn);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-fab: var(--shadow-fab);
+  --shadow-nav: var(--shadow-nav);
+
+  --ease-out-strong: var(--ease-out);
+  --ease-in-out-strong: var(--ease-in-out);
+  --ease-drawer: var(--ease-drawer);
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 /* ── Design System Tokens ─────────────────────────────────────── */
 :root {
@@ -32,14 +90,31 @@
   --c-success:       #117f3a;
   --c-urgent:        #de1313;
   --c-urgent-bg:     #fef2f2;
-  --r-card:          18px;
-  --r-btn:           12px;
+  --r-card:          24px;
+  --r-btn:           999px;
+  /* ── Liquid Glass material tokens ───────────────────────────────
+     One recipe for every frosted surface that is NOT drawn by the WebGL engine
+     (sheets' scrims, fallbacks, native fields, headers): a lit rim, a soft inner
+     edge, a diffuse shadow. Keep these in sync with the engine's own look. */
+  --glass-fill:        rgba(255,255,255,.62);
+  --glass-fill-strong: rgba(255,255,255,.82);
+  --glass-rim:         rgba(255,255,255,.7);
+  --glass-edge:        inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(15,28,26,.05);
+  --glass-shadow:      0 10px 30px rgba(15,28,26,.10), 0 1px 3px rgba(15,28,26,.06);
+  --glass-blur:        blur(22px) saturate(180%);
+  --glass-tint:        rgb(255 255 255 / .6);
+  --field-border:      rgba(15,28,26,.12);
+  --field-inner:       rgba(15,28,26,.06);
+  --field-lip:         rgba(255,255,255,.85);
+  --ambient-a:         rgba(34,197,94,.20);
+  --ambient-b:         rgba(224,154,18,.14);
+  --ambient-c:         rgba(20,184,166,.16);
   /* Motion tokens — the only easing curves in the app. Framer Motion mirrors live in
      src/lib/motion.ts; keep both in sync. */
   --ease-out:    cubic-bezier(0.23, 1, 0.32, 1);   /* entrances/exits, press feedback */
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);  /* movement between on-screen positions */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);   /* iOS-like drawer/sheet curve */
-  --shadow-card:     0 1px 3px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.07);
+  --shadow-card:     0 0 0 1px rgba(15,28,26,0.04), 0 1px 2px rgba(15,28,26,0.04), 0 8px 24px rgba(15,28,26,0.07), inset 0 1px 0 rgba(255,255,255,0.9);
   --shadow-fab:      0 4px 20px rgba(22,163,74,0.40);
   --shadow-nav:      0 -1px 0 rgba(0,0,0,0.06);
   --nav-card-margin: 16px;
@@ -90,7 +165,19 @@
   --c-success:       #3fb950;
   --c-urgent:        #f85149;
   --c-urgent-bg:     #1a0a0a;
-  --shadow-card:     0 1px 3px rgba(0,0,0,0.3), 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-card:     0 0 0 1px rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.07);
+  --glass-fill:        rgba(30,36,44,.6);
+  --glass-fill-strong: rgba(24,29,36,.82);
+  --glass-rim:         rgba(255,255,255,.14);
+  --glass-edge:        inset 0 1px 0 rgba(255,255,255,.16), inset 0 -1px 0 rgba(0,0,0,.35);
+  --glass-shadow:      0 14px 40px rgba(0,0,0,.5), 0 1px 3px rgba(0,0,0,.3);
+  --glass-tint:        rgb(20 24 30 / .55);
+  --field-border:      rgba(255,255,255,.14);
+  --field-inner:       rgba(0,0,0,.35);
+  --field-lip:         rgba(255,255,255,.05);
+  --ambient-a:         rgba(34,197,94,.16);
+  --ambient-b:         rgba(245,158,11,.09);
+  --ambient-c:         rgba(20,184,166,.12);
   --shadow-fab:      0 4px 20px rgba(34,197,94,0.35);
   --shadow-nav:      0 -1px 0 rgba(255,255,255,0.06);
   --nav-tint:         min(1, calc(0.42 + var(--nav-glass-opacity) * 1.1));
@@ -145,11 +232,10 @@
 [data-theme="dark"] input,
 [data-theme="dark"] textarea,
 [data-theme="dark"] select {
-  background-color: #0d1117 !important;
+  background-color: rgba(13, 17, 23, 0.55) !important;
   color: #e6edf3 !important;
-  border-color: #30363d !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
-[data-theme="dark"] .glass { background: rgba(22, 27, 34, 0.88) !important; }
 [data-theme="dark"] .gs-skeleton {
   background: linear-gradient(90deg, #21262d 25%, #2d333b 50%, #21262d 75%) !important;
 }
@@ -246,6 +332,13 @@ body {
      right-aligned text, icons and chevrons on the wrong side. index.html ships
      dir="rtl" for the first paint and LocaleProvider updates it per locale. */
   background-color: var(--c-bg);
+  /* Something for the glass to bend: soft colour washes behind the page. Plain
+     gradients on the body itself (the glass engine can't see pseudo-elements). */
+  background-image:
+    radial-gradient(60rem 40rem at 105% -8%, var(--ambient-a), transparent 60%),
+    radial-gradient(48rem 36rem at -10% 38%, var(--ambient-b), transparent 62%),
+    radial-gradient(52rem 38rem at 85% 108%, var(--ambient-c), transparent 60%);
+  background-attachment: fixed;
   color: var(--c-text);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -381,8 +474,11 @@ body {
 
 /* ── Glass effect ─────────────────────────────────────────────── */
 .glass {
-  backdrop-filter: blur(12px);
-  background: rgba(255,255,255,0.85);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  background: var(--glass-fill-strong);
+  box-shadow: var(--glass-edge), var(--glass-shadow);
+  border: 1px solid var(--glass-rim);
 }
 
 /* ── Bottom nav ───────────────────────────────────────────────── */
@@ -502,13 +598,32 @@ body {
 .expiry-warning { background: linear-gradient(135deg, #fef3c7, #fde68a); }
 .expiry-danger  { background: linear-gradient(135deg, #fee2e2, #fecaca); }
 
-/* Toast */
-.Toaster > div { font-family: 'Heebo', sans-serif !important; }
-
 input, select, textarea {
   font-family: 'Heebo', sans-serif;
   font-size: 16px !important;
 }
+
+/* ── Liquid Glass form fields ─────────────────────────────────────
+   Every boxed native field (the ones carrying a Tailwind `border`) becomes a frosted,
+   softly recessed pane with a lit rim and a brand-coloured focus halo. Borderless /
+   transparent fields embedded in a composite widget are deliberately left alone, and so
+   is the native input inside a WebGL <GlassInput> (it sits in a [data-glass-host]). */
+:is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden]), textarea, select)[class~="border"]:not([data-glass-host] *) {
+  background-color: var(--glass-fill-strong);
+  border-color: var(--field-border);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 2px var(--field-inner), 0 1px 0 var(--field-lip);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+  backdrop-filter: blur(10px) saturate(160%);
+  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+:is(input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=color],[type=hidden]), textarea, select)[class~="border"]:not([data-glass-host] *):focus {
+  outline: none;
+  border-color: var(--c-primary);
+  box-shadow: inset 0 1px 2px var(--field-inner), 0 0 0 4px color-mix(in srgb, var(--c-primary) 22%, transparent);
+}
+:is(input, textarea, select)::placeholder { color: var(--c-text3); opacity: .8; }
+input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(--c-primary); }
 
 html, body {
   overflow-x: hidden;

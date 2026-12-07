@@ -3,7 +3,7 @@ import { useMarketplace } from '../../contexts/MarketplaceContext'
 import { useT } from '../../lib/i18n'
 import Button from '../ui/Button'
 import BottomSheet from '../ui/BottomSheet'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 
 // ─── Report Modal ─────────────────────────────────────────────────────────────
 function ReportModal({
@@ -71,7 +71,7 @@ function ReportModal({
           ))}
         </div>
         <textarea
-          className="w-full border border-border rounded-xl p-3 text-sm bg-surface text-text resize-none h-20 focus:outline-none focus:ring-2 focus:ring-error/30"
+          className="w-full border border-border rounded-xl p-3 text-sm bg-surface text-text resize-none h-20 focus:outline-hidden focus:ring-2 focus:ring-error/30"
           placeholder={t('market.report.details.placeholder')}
           value={details}
           onChange={e => setDetails(e.target.value)}

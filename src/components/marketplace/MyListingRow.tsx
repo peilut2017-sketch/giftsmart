@@ -95,7 +95,7 @@ function MyListingRow({
             value={newPriceInput}
             onChange={e => setNewPriceInput(e.target.value)}
             placeholder={`${t('market.listing.current.price')}: ₪${listing.asking_price}`}
-            className="flex-1 border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="flex-1 border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
             autoFocus
           />
           <button

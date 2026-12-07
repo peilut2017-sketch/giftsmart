@@ -4,7 +4,7 @@ import { EASE_OUT } from '../lib/motion'
 import JsBarcode from 'jsbarcode'
 import QRCodeLib from 'qrcode'
 import type { Voucher, SuperVoucher } from '../types'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useE2EE } from '../contexts/E2EEContext'
 import { isEncryptedField } from '../lib/e2ee'
 import { getDaysUntilExpiry, formatDate, formatCurrency, voucherMatchesQuery, catalogCaveatKey } from '../utils/helpers'
@@ -192,7 +192,7 @@ export default function InStoreMode({ vouchers, superVouchers, onUpdate, onNavig
     // instant swap. The SearchPage call site wraps this in <AnimatePresence> so the
     // exit plays too.
     <motion.div
-      className="fixed inset-0 z-[70] flex flex-col bg-bg"
+      className="fixed inset-0 z-70 flex flex-col bg-bg"
       dir="rtl" role="dialog" aria-modal="true" aria-label={t('instore.title')}
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, transform: 'translateY(16px)' }}
       animate={reduceMotion ? { opacity: 1 } : { opacity: 1, transform: 'translateY(0px)', transitionEnd: { transform: 'none' } }}
@@ -243,7 +243,7 @@ export default function InStoreMode({ vouchers, superVouchers, onUpdate, onNavig
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder={t('instore.search')}
-              className="flex-1 min-w-0 bg-transparent text-base focus:outline-none placeholder:text-white/60"
+              className="flex-1 min-w-0 bg-transparent text-base focus:outline-hidden placeholder:text-white/60"
               style={{ color: '#fff' }}
             />
             {search && (
@@ -259,7 +259,7 @@ export default function InStoreMode({ vouchers, superVouchers, onUpdate, onNavig
               value={storeUsed}
               onChange={e => setStoreUsed(e.target.value)}
               placeholder={t('instore.store.used.placeholder')}
-              className="flex-1 min-w-0 bg-transparent text-base focus:outline-none placeholder:text-white/60"
+              className="flex-1 min-w-0 bg-transparent text-base focus:outline-hidden placeholder:text-white/60"
               style={{ color: '#fff' }}
             />
           </div>
@@ -409,7 +409,7 @@ function VoucherRow({ voucher: v, payment, barcodeOpen, onPaymentChange, onFill,
             min={0}
             max={v.balance}
             aria-label={t('instore.amount.aria')}
-            className="w-20 px-2 py-2.5 border border-border rounded-xl text-base text-center bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:opacity-40"
+            className="w-20 px-2 py-2.5 border border-border rounded-xl text-base text-center bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30 disabled:opacity-40"
             dir="ltr"
           />
           <button

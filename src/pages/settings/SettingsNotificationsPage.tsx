@@ -7,7 +7,7 @@ import { formatDate, getDaysUntilExpiry } from '../../utils/helpers'
 import { sendExpiryReminderEmail } from '../../lib/emailService'
 import { getNotifChannels, saveNotifChannels, type NotifChannels } from '../../hooks/useNotifications'
 import { subscribeToPush, unsubscribeFromPush } from '../../lib/push'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import { useT } from '../../lib/i18n'
 import Icon from '../../components/ui/Icon'
 import ConfirmDialog from '../../components/ConfirmDialog'
@@ -283,7 +283,7 @@ export default function SettingsNotificationsPage() {
                   onChange={e => handleDaysInputChange(e.target.value)}
                   onBlur={() => saveReminderDays(parseInt(daysInput) || reminderDays)}
                   aria-label={t('notifset.reminder.days.aria')}
-                  className="w-16 text-center px-2 py-2 border border-border rounded-xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-16 text-center px-2 py-2 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 />
                 <span className="text-sm text-text3">{t('notifset.days')}</span>
               </div>

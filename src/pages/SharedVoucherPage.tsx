@@ -3,7 +3,7 @@ import { AnimatePresence } from 'framer-motion'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { formatCurrency, formatDate, getExpiryStatus, getExpiryLabel, isAlphanumeric } from '../utils/helpers'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
 import { useT } from '../lib/i18n'
@@ -166,30 +166,22 @@ export default function SharedVoucherPage() {
     setStoreUsed('')
     setShowUpdateForm(false)
 
-    toast(
-      (toastItem) => (
-        <span className="flex items-center gap-2">
-          <span>{t('shared.toast.balance_updated', { from: formatCurrency(oldBalance), to: formatCurrency(newBalance) })}</span>
-          <button
-            onClick={async () => {
-              toast.dismiss(toastItem.id)
-              const { data: undoData } = await supabase.rpc('update_voucher_balance_by_token', {
-                p_token: token,
-                p_new_balance: oldBalance,
-              })
-              if (undoData?.success) {
-                setVoucher(v => v ? { ...v, balance: oldBalance } : v)
-                toast.success(t('shared.toast.undone'))
-              }
-            }}
-            className="text-primary font-semibold underline text-sm"
-          >
-            {t('shared.btn.cancel')}
-          </button>
-        </span>
-      ),
-      { duration: 5000 }
-    )
+    toast(t('shared.toast.balance_updated', { from: formatCurrency(oldBalance), to: formatCurrency(newBalance) }), {
+      duration: 5000,
+      action: {
+        label: t('shared.btn.cancel'),
+        onAction: async () => {
+          const { data: undoData } = await supabase.rpc('update_voucher_balance_by_token', {
+            p_token: token,
+            p_new_balance: oldBalance,
+          })
+          if (undoData?.success) {
+            setVoucher(v => v ? { ...v, balance: oldBalance } : v)
+            toast.success(t('shared.toast.undone'))
+          }
+        },
+      },
+    })
   }
 
   const expiryStatus = voucher ? getExpiryStatus(voucher.expiry_date ?? undefined) : 'none'
@@ -201,7 +193,7 @@ export default function SharedVoucherPage() {
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, var(--c-primary-light), var(--c-bg) 60%)' }}>
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-primary-mid to-primary-dark rounded-2xl shadow-fab mb-3">
+        <div className="inline-flex items-center justify-center w-14 h-14 bg-linear-to-br from-primary-mid to-primary-dark rounded-2xl shadow-fab mb-3">
           <Icon name="account_balance_wallet" size={28} color="#fff" />
         </div>
         <h1 className="text-lg font-bold text-text2">{t('shared.heading')}</h1>
@@ -343,7 +335,7 @@ export default function SharedVoucherPage() {
                       onChange={e => setUsedAmount(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && setConfirmUpdate(true)}
                       placeholder={t('shared.update.amount.placeholder')}
-                      className="flex-1 text-center text-lg font-bold border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="flex-1 text-center text-lg font-bold border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                       dir="ltr"
                     />
                     <button
@@ -364,7 +356,7 @@ export default function SharedVoucherPage() {
                       onChange={e => setStoreUsed(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && setConfirmUpdate(true)}
                       placeholder={t('shared.update.store.placeholder')}
-                      className="w-full text-sm border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="w-full text-sm border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                       dir="rtl"
                     />
                   )}

@@ -25,7 +25,7 @@ export default function AccessibilityPage() {
       <div className="p-4 pb-28 max-w-2xl mx-auto space-y-6">
 
         {/* Intro */}
-        <div className="bg-white rounded-3xl shadow-sm p-5">
+        <div className="bg-white rounded-3xl shadow-xs p-5">
           <h2 className="text-base font-bold text-gray-800 mb-2">אודות הנגישות באתר GiftSmart</h2>
           <p className="text-sm text-gray-600 leading-relaxed">
             GiftSmart מחויבת לנגישות שירותי האינטרנט לאנשים עם מוגבלויות.
@@ -38,7 +38,7 @@ export default function AccessibilityPage() {
         </div>
 
         {/* What was done */}
-        <div className="bg-white rounded-3xl shadow-sm p-5">
+        <div className="bg-white rounded-3xl shadow-xs p-5">
           <h2 className="text-base font-bold text-gray-800 mb-3">התאמות שבוצעו</h2>
           <ul className="space-y-2.5" role="list">
             {[
@@ -55,7 +55,7 @@ export default function AccessibilityPage() {
               'סמנטיקה של nav, h1, main ו-aria-live לאזורים דינמיים',
             ].map(item => (
               <li key={item} className="flex items-start gap-2.5 text-sm text-gray-700">
-                <Check className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" aria-hidden="true" />
                 <span>{item}</span>
               </li>
             ))}
@@ -63,11 +63,11 @@ export default function AccessibilityPage() {
         </div>
 
         {/* Known issues */}
-        <div className="bg-white rounded-3xl shadow-sm p-5">
+        <div className="bg-white rounded-3xl shadow-xs p-5">
           <h2 className="text-base font-bold text-gray-800 mb-3">אזורים שטרם הונגשו במלואם</h2>
           <ul className="space-y-4" role="list">
             <li className="flex items-start gap-2.5 text-sm text-gray-700">
-              <AlertCircle className="w-4 h-4 text-orange-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 text-orange-400 mt-0.5 shrink-0" aria-hidden="true" />
               <div>
                 <strong>סורק QR/ברקוד במצלמה:</strong>
                 <p className="mt-1 text-gray-600 leading-relaxed">
@@ -78,18 +78,18 @@ export default function AccessibilityPage() {
               </div>
             </li>
             <li className="flex items-start gap-2.5 text-sm text-gray-700">
-              <AlertCircle className="w-4 h-4 text-orange-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 text-orange-400 mt-0.5 shrink-0" aria-hidden="true" />
               <span><strong>ניגודיות טקסט אפור קטן (text-gray-400):</strong> חלק מטקסטי העזר האפורים עשויים להיות מתחת ליחס 4.5:1 — בבדיקה ותיקון.</span>
             </li>
             <li className="flex items-start gap-2.5 text-sm text-gray-700">
-              <AlertCircle className="w-4 h-4 text-orange-400 mt-0.5 flex-shrink-0" aria-hidden="true" />
+              <AlertCircle className="w-4 h-4 text-orange-400 mt-0.5 shrink-0" aria-hidden="true" />
               <span><strong>תרשימי סטטיסטיקות:</strong> גרפים ותרשימים טרם כוללים תיאור טקסטואלי חלופי מלא.</span>
             </li>
           </ul>
         </div>
 
         {/* Conformance */}
-        <div className="bg-white rounded-3xl shadow-sm p-5">
+        <div className="bg-white rounded-3xl shadow-xs p-5">
           <h2 className="text-base font-bold text-gray-800 mb-2">רמת התאימות</h2>
           <div className="flex items-center gap-2 mb-2">
             <Info className="w-4 h-4 text-blue-500" aria-hidden="true" />
@@ -103,7 +103,7 @@ export default function AccessibilityPage() {
         </div>
 
         {/* Accessibility coordinator */}
-        <div className="bg-white rounded-3xl shadow-sm p-5">
+        <div className="bg-white rounded-3xl shadow-xs p-5">
           <h2 className="text-base font-bold text-gray-800 mb-3">רכז נגישות</h2>
           <p className="text-sm text-gray-600 mb-3">
             נתקלת בבעיית נגישות? פנה אלינו:

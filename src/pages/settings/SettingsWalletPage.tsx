@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useVouchers } from '../../contexts/VoucherContext'
 import { useDiscounts } from '../../contexts/DiscountsContext'
 import { supabase } from '../../lib/supabase'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import { useT } from '../../lib/i18n'
 import Icon from '../../components/ui/Icon'
 import ConfirmDialog from '../../components/ConfirmDialog'
@@ -157,7 +157,7 @@ export default function SettingsWalletPage() {
                     onChange={e => setInviteEmail(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleInvite()}
                     placeholder={t('wallet.invite.placeholder')}
-                    className="w-full min-w-0 pr-9 pl-3 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="w-full min-w-0 pr-9 pl-3 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                     dir="ltr"
                   />
                 </div>

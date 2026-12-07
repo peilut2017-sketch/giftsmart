@@ -17,7 +17,7 @@ import Icon from '../components/ui/Icon'
 import { usePageView } from '../hooks/usePageView'
 import { useUndoableDelete } from '../hooks/useUndoableDelete'
 import type { Voucher, DiscountDeal } from '../types'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import PullToRefresh from '../components/PullToRefresh'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
 
@@ -365,7 +365,7 @@ export default function SearchPage() {
             value={archiveReason}
             onChange={e => setArchiveReason(e.target.value)}
             placeholder={t('archive.reason.placeholder')}
-            className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 mt-1"
+            className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 mt-1"
             dir="rtl"
           />
         </ConfirmDialog>
@@ -391,7 +391,7 @@ export default function SearchPage() {
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder={t('search.placeholder')}
-              className="flex-1 h-11 border-none bg-transparent text-base text-text outline-none"
+              className="flex-1 h-11 border-none bg-transparent text-base text-text outline-hidden"
               dir="rtl"
             />
             {search && (
@@ -412,7 +412,7 @@ export default function SearchPage() {
               <button
                 key={key}
                 onClick={() => setFilterTab(key)}
-                className={`text-xs px-3 py-1.5 rounded-full font-medium whitespace-nowrap flex-shrink-0 transition ${
+                className={`text-xs px-3 py-1.5 rounded-full font-medium whitespace-nowrap shrink-0 transition ${
                   filterTab === key ? 'bg-primary-light text-primary-dark' : 'bg-bg text-text2'
                 }`}
               >
@@ -424,14 +424,14 @@ export default function SearchPage() {
                 so it must actually read that, not be an unlabeled icon. */}
             <button
               onClick={() => setShowInStoreMode(true)}
-              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-full font-semibold bg-primary-light text-primary-dark flex-shrink-0"
+              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-full font-semibold bg-primary-light text-primary-dark shrink-0"
               title={t('instore.title')}
             >
               <Icon name="storefront" size={17} /> {t('instore.title')}
             </button>
             <button
               onClick={() => setIsSelectMode(true)}
-              className="flex items-center gap-1 text-xs px-2.5 py-2 rounded-full font-medium bg-bg text-text2 flex-shrink-0"
+              className="flex items-center gap-1 text-xs px-2.5 py-2 rounded-full font-medium bg-bg text-text2 shrink-0"
               aria-label={t('home.select.all')}
               title={t('home.select.all')}
             >
@@ -439,14 +439,14 @@ export default function SearchPage() {
             </button>
             <button
               onClick={() => setViewMode(v => v === 'grid' ? 'rows' : 'grid')}
-              className="flex items-center gap-1 text-xs px-2.5 py-2 rounded-full font-medium bg-bg text-text2 flex-shrink-0"
+              className="flex items-center gap-1 text-xs px-2.5 py-2 rounded-full font-medium bg-bg text-text2 shrink-0"
               aria-label={viewMode === 'grid' ? t('search.view.rows') : t('search.view.grid')}
             >
               <Icon name={viewMode === 'grid' ? 'view_list' : 'grid_view'} size={17} />
             </button>
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-1 text-xs px-3 py-1.5 rounded-full font-medium flex-shrink-0 ${
+              className={`flex items-center gap-1 text-xs px-3 py-1.5 rounded-full font-medium shrink-0 ${
                 showFilters || filterCats.length > 0 ? 'bg-primary-light text-primary-dark' : 'bg-bg text-text2'
               }`}
             >
@@ -485,7 +485,7 @@ export default function SearchPage() {
                 <select
                   value={sortKey}
                   onChange={e => setSortKey(e.target.value as SortKey)}
-                  className="text-xs border border-border rounded-lg px-2 py-1 bg-surface text-text outline-none"
+                  className="text-xs border border-border rounded-lg px-2 py-1 bg-surface text-text outline-hidden"
                 >
                   <option value="expiry">{t('search.sort.expiry')}</option>
                   <option value="balance">{t('search.sort.balance')}</option>
@@ -627,14 +627,14 @@ export default function SearchPage() {
                 <div className="flex flex-col gap-2">
                   {searchedArchived.map(v => (
                     <button key={v.id} data-vt-id={`v:${v.id}`} onClick={() => goTo(`/checkout/${v.id}`, { id: `v:${v.id}` })} className="flex items-center gap-3 text-right w-full opacity-60 bg-surface rounded-card shadow-card p-3">
-                      <div className="w-9 h-9 rounded-xl bg-bg flex items-center justify-center flex-shrink-0 text-text2 font-bold text-sm">
+                      <div className="w-9 h-9 rounded-xl bg-bg flex items-center justify-center shrink-0 text-text2 font-bold text-sm">
                         {(v.store_name || '?')[0].toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-sm truncate text-text">{v.store_name}</p>
                         {v.categories?.[0] && <p className="text-xs truncate text-text3">{v.categories[0]}</p>}
                       </div>
-                      <div className="text-left flex-shrink-0">
+                      <div className="text-left shrink-0">
                         <div className="text-sm font-bold text-text2">{formatCurrency(v.balance)}</div>
                         {v.expiry_date && <div className="text-xs text-text3">{formatDate(v.expiry_date)}</div>}
                       </div>
@@ -653,14 +653,14 @@ export default function SearchPage() {
                 <div className="flex flex-col gap-2">
                   {searchedListings.map(l => (
                     <button key={l.id} data-vt-id={`l:${l.id}`} onClick={() => goTo(`/market/listing/${l.id}`, { id: `l:${l.id}` })} className="flex items-center gap-3 text-right w-full bg-surface rounded-card shadow-card p-3">
-                      <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0 text-blue-600 font-bold text-sm">
+                      <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center shrink-0 text-blue-600 font-bold text-sm">
                         {(l.store_name || '?')[0].toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-sm truncate text-text">{l.store_name}</p>
                         {l.description && <p className="text-xs truncate text-text3">{l.description}</p>}
                       </div>
-                      <div className="text-left flex-shrink-0">
+                      <div className="text-left shrink-0">
                         <div className="text-sm font-bold text-blue-600">{formatCurrency(l.asking_price)}</div>
                         {l.expiry_date && <div className="text-xs text-text3">{formatDate(l.expiry_date)}</div>}
                       </div>
@@ -679,14 +679,14 @@ export default function SearchPage() {
                 <div className="flex flex-col gap-2">
                   {searchedDeals.map(deal => (
                     <button key={deal.deal_id} onClick={() => navigate('/discounts', { state: { dealId: deal.deal_id } })} className="flex items-center gap-3 text-right w-full bg-surface rounded-card shadow-card p-3">
-                      <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-sm font-bold" style={{ background: '#8b5cf622', color: '#8b5cf6' }}>
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-sm font-bold" style={{ background: '#8b5cf622', color: '#8b5cf6' }}>
                         {(deal.business_name || '?')[0].toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-semibold text-sm truncate text-text">{deal.business_name}</p>
                         <p className="text-xs truncate text-text3">{deal.club_name} · {deal.title}</p>
                       </div>
-                      <div className="flex-shrink-0">
+                      <div className="shrink-0">
                         {deal.discount_type === 'percent' && deal.discount_value ? (
                           <span className="text-xs font-bold bg-purple-100 text-purple-700 px-2 py-1 rounded-full">{deal.discount_value}%</span>
                         ) : deal.discount_type === 'fixed' && deal.discount_value ? (

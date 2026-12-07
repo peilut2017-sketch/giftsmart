@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { useMarketplace } from '../contexts/MarketplaceContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useVouchers } from '../contexts/VoucherContext'
+import Checkbox from '../components/ui/Checkbox'
 import { useT } from '../lib/i18n'
 import type { MarketplaceListing, MarketplacePurchase, WatchlistItem, PaymentMethod } from '../types'
 import { PAYMENT_METHOD_LABELS } from '../types'
@@ -11,7 +12,7 @@ import { supabase } from '../lib/supabase'
 import ChatModal from '../components/ChatModal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Icon from '../components/ui/Icon'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import PullToRefresh from '../components/PullToRefresh'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
 import { usePageView } from '../hooks/usePageView'
@@ -342,7 +343,7 @@ export default function MarketplacePage() {
             <Icon name="search" size={16} color="var(--c-text3)" />
             <input
               type="text"
-              className="flex-1 h-10 border-none bg-transparent text-[15px] text-text outline-none"
+              className="flex-1 h-10 border-none bg-transparent text-[15px] text-text outline-hidden"
               placeholder={t('market.search.by.store')}
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -495,7 +496,7 @@ export default function MarketplacePage() {
                       <select
                         value={newPaymentType}
                         onChange={e => setNewPaymentType(e.target.value as PaymentMethod['type'])}
-                        className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                       >
                         {(Object.entries(PAYMENT_METHOD_LABELS) as [PaymentMethod['type'], string][]).map(([type, label]) => (
                           <option key={type} value={type}>{label}</option>
@@ -506,7 +507,7 @@ export default function MarketplacePage() {
                         value={newPaymentValue}
                         onChange={e => setNewPaymentValue(e.target.value)}
                         placeholder={newPaymentType === 'paypal' ? t('market.payment.paypal.placeholder') : t('market.payment.phone.placeholder')}
-                        className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                         dir="ltr"
                       />
                       <div className="flex gap-2">
@@ -611,30 +612,24 @@ export default function MarketplacePage() {
                   placeholder={t('market.watch.store.placeholder')}
                   value={watchForm.store_name}
                   onChange={e => setWatchForm(f => ({ ...f, store_name: e.target.value }))}
-                  className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 />
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-text2 shrink-0">{t('market.watch.min.discount')}:</label>
                   <input
                     type="number" inputMode="numeric" min={0} max={99} value={watchForm.min_discount_pct}
                     onChange={e => setWatchForm(f => ({ ...f, min_discount_pct: parseInt(e.target.value) || 0 }))}
-                    className="w-20 border border-border rounded-xl px-3 py-1.5 text-sm text-center bg-surface text-text focus:outline-none"
+                    className="w-20 border border-border rounded-xl px-3 py-1.5 text-sm text-center bg-surface text-text focus:outline-hidden"
                   />
                   <span className="text-xs text-text3">%</span>
                 </div>
                 <div className="flex gap-4">
-                  <label className="flex items-center gap-1.5 text-xs text-text2 cursor-pointer">
-                    <input type="checkbox" checked={watchForm.notify_push}
-                      onChange={e => setWatchForm(f => ({ ...f, notify_push: e.target.checked }))}
-                      className="rounded" />
-                    {t('market.watch.notify.push')}
-                  </label>
-                  <label className="flex items-center gap-1.5 text-xs text-text2 cursor-pointer">
-                    <input type="checkbox" checked={watchForm.notify_email}
-                      onChange={e => setWatchForm(f => ({ ...f, notify_email: e.target.checked }))}
-                      className="rounded" />
-                    {t('market.watch.notify.email')}
-                  </label>
+                  <Checkbox checked={watchForm.notify_push} onChange={v => setWatchForm(f => ({ ...f, notify_push: v }))}>
+{t('market.watch.notify.push')}
+</Checkbox>
+                  <Checkbox checked={watchForm.notify_email} onChange={v => setWatchForm(f => ({ ...f, notify_email: v }))}>
+{t('market.watch.notify.email')}
+</Checkbox>
                 </div>
                 <div className="flex gap-2">
                   <button onClick={addWatchItem} disabled={savingWatch}

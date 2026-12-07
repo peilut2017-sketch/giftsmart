@@ -15,7 +15,7 @@ import { supabase } from '../lib/supabase'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
 import VoucherForm from '../components/VoucherForm'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Icon from '../components/ui/Icon'
 import Button from '../components/ui/Button'
@@ -69,7 +69,7 @@ function InfoRow({ label, value, onCopy, onOpen, extra, ltr }: { label: string; 
         <div className="text-xs text-text3">{label}</div>
         <div className="text-sm font-medium text-text truncate" dir={ltr ? 'ltr' : undefined}>{value}</div>
       </div>
-      <div className="flex items-center gap-1 flex-shrink-0">
+      <div className="flex items-center gap-1 shrink-0">
         {extra}
         {onOpen && (
           <button onClick={onOpen} className="p-2 text-blue-500 hover:bg-blue-50 rounded-lg"><Icon name="open_in_new" size={16} /></button>
@@ -883,7 +883,7 @@ export default function CheckoutPage() {
           <input
             type="text" value={archiveReason} onChange={e => setArchiveReason(e.target.value)}
             placeholder={t('archive.reason.placeholder')}
-            className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 mt-1 bg-surface text-text"
+            className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 mt-1 bg-surface text-text"
             dir="rtl"
           />
         </ConfirmDialog>
@@ -940,7 +940,7 @@ export default function CheckoutPage() {
         {createPortal(
           <>
           <header
-            className={`fixed top-0 inset-x-0 z-30 transition-colors duration-200 ${headerScrolled ? 'bg-surface/95 backdrop-blur-xl shadow-sm border-b border-border' : ''}`}
+            className={`fixed top-0 inset-x-0 z-30 transition-colors duration-200 ${headerScrolled ? 'bg-surface/95 backdrop-blur-xl shadow-xs border-b border-border' : ''}`}
             style={{ height: 64 }}
           >
           {/* Inner row mirrors the app column (max-w-2xl) so on desktop the back/menu
@@ -1035,7 +1035,7 @@ export default function CheckoutPage() {
           )}
 
           <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-[18px] flex items-center justify-center text-white flex-shrink-0" style={{ background: 'rgba(255,255,255,0.25)', fontSize: 24, fontWeight: 900 }}>
+            <div className="w-16 h-16 rounded-[18px] flex items-center justify-center text-white shrink-0" style={{ background: 'rgba(255,255,255,0.25)', fontSize: 24, fontWeight: 900 }}>
               {getStoreInitials(sv?.name || voucher.store_name)}
             </div>
             <div className="min-w-0">
@@ -1083,7 +1083,7 @@ export default function CheckoutPage() {
         <button
           onClick={scrollToCard}
           aria-label={t('checkout.mini.scan.tap')}
-          className="fixed inset-x-0 flex items-center justify-center bg-surface/95 backdrop-blur-xl border-b border-border shadow-sm"
+          className="fixed inset-x-0 flex items-center justify-center bg-surface/95 backdrop-blur-xl border-b border-border shadow-xs"
           style={{ top: 64, height: isAlpha ? 64 : 40, zIndex: 25 }}
         >
           {/* 56px QR needs the taller strip — in the 40px one it hung out of the bottom */}
@@ -1133,7 +1133,7 @@ export default function CheckoutPage() {
                   <input
                     type="password" value={vaultPassInput} onChange={e => setVaultPassInput(e.target.value)}
                     placeholder={t('checkout.e2ee.passphrase.placeholder')}
-                    className="w-full px-4 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-surface text-text"
+                    className="w-full px-4 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-300 bg-surface text-text"
                     dir="ltr" autoFocus autoComplete="current-password" name="vault-password"
                   />
                   {vaultError && <p className="text-xs text-error">{vaultError}</p>}
@@ -1244,7 +1244,7 @@ export default function CheckoutPage() {
         {/* ── Segment tabs ── */}
         <div ref={tabBarRef} className="grid relative bg-bg rounded-2xl p-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}>
           <div
-            className="absolute rounded-xl bg-surface shadow-sm"
+            className="absolute rounded-xl bg-surface shadow-xs"
             style={{
               top: 4, bottom: 4,
               width: `calc(${100 / tabs.length}% - 4px)`,
@@ -1335,7 +1335,7 @@ export default function CheckoutPage() {
               <input
                 type="text" value={customStore} onChange={e => setCustomStore(e.target.value)}
                 placeholder={t('checkout.store.used.placeholder')}
-                className="w-full px-3 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 text-sm bg-surface text-text"
+                className="w-full px-3 py-2.5 border border-border rounded-xl focus:outline-hidden focus:ring-2 focus:ring-primary/30 text-sm bg-surface text-text"
                 dir="rtl"
               />
             </div>
@@ -1345,7 +1345,7 @@ export default function CheckoutPage() {
               <input
                 type="number" inputMode="decimal" value={customAmount} onChange={e => setCustomAmount(e.target.value)}
                 placeholder={t('checkout.usage.amount.placeholder')}
-                className="w-full px-3 py-2.5 border border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/30 bg-surface text-text tabular-nums"
+                className="w-full px-3 py-2.5 border border-border rounded-xl focus:outline-hidden focus:ring-2 focus:ring-primary/30 bg-surface text-text tabular-nums"
                 style={{ fontSize: '16px' }} dir="ltr"
               />
               {(() => {
@@ -1372,7 +1372,7 @@ export default function CheckoutPage() {
             {/* Link card */}
             <div className="bg-surface rounded-card shadow-card p-4">
               <button onClick={() => { const next = shareTab === 'link' ? null : 'link'; setShareTab(next); if (next && shareTokens.length === 0 && !shareLoading) openShareModal() }} className="w-full flex items-center gap-3 text-right">
-                <div className="w-10 h-10 rounded-xl bg-primary-light flex items-center justify-center flex-shrink-0"><Icon name="link" size={18} color="var(--c-primary-dark)" /></div>
+                <div className="w-10 h-10 rounded-xl bg-primary-light flex items-center justify-center shrink-0"><Icon name="link" size={18} color="var(--c-primary-dark)" /></div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-text">{t('checkout.share.tab.link')}</div>
                   <div className="text-xs text-text3">{t('checkout.share.link.desc')}</div>
@@ -1421,7 +1421,7 @@ export default function CheckoutPage() {
             {/* User card */}
             <div className="bg-surface rounded-card shadow-card p-4">
               <button onClick={() => { const next = shareTab === 'user' ? null : 'user'; setShareTab(next); if (next && !sharesLoaded) openShareModal() }} className="w-full flex items-center gap-3 text-right">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0"><Icon name="group" size={18} color="#3b82f6" /></div>
+                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0"><Icon name="group" size={18} color="#3b82f6" /></div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-text">{t('checkout.share.tab.user')}</div>
                   <div className="text-xs text-text3">{t('checkout.share.user.desc')}</div>
@@ -1443,7 +1443,7 @@ export default function CheckoutPage() {
                     <div className="flex gap-2">
                       <div className="relative flex-1 min-w-0">
                         <span className="absolute right-3 top-1/2 -translate-y-1/2"><Icon name="person_add" size={16} color="var(--c-text3)" /></span>
-                        <input type="email" value={shareEmail} onChange={e => setShareEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleShareWithUser()} placeholder={t('checkout.share.email.placeholder')} className="w-full min-w-0 pr-9 pl-3 py-2.5 border border-border rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
+                        <input type="email" value={shareEmail} onChange={e => setShareEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleShareWithUser()} placeholder={t('checkout.share.email.placeholder')} className="w-full min-w-0 pr-9 pl-3 py-2.5 border border-border rounded-xl text-base focus:outline-hidden focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
                       </div>
                       <button onClick={handleShareWithUser} disabled={shareEmailLoading || !shareEmail.trim()} className="shrink-0 px-4 py-2.5 bg-primary text-white rounded-xl text-sm font-medium disabled:opacity-50">
                         {shareEmailLoading ? <Spinner /> : t('checkout.share')}
@@ -1468,7 +1468,7 @@ export default function CheckoutPage() {
             {/* Gift card */}
             <div className="bg-surface rounded-card shadow-card p-4">
               <button onClick={() => { const next = shareTab === 'gift' ? null : 'gift'; setShareTab(next); if (next) loadPendingGifts() }} className="w-full flex items-center gap-3 text-right">
-                <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center flex-shrink-0"><Icon name="redeem" size={18} color="#e11d48" /></div>
+                <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0"><Icon name="redeem" size={18} color="#e11d48" /></div>
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-text">{t('checkout.share.tab.gift')}</div>
                   <div className="text-xs text-text3">{t('checkout.gift.desc')}</div>
@@ -1478,27 +1478,27 @@ export default function CheckoutPage() {
               {shareTab === 'gift' && (
                 <div className="mt-4 space-y-4">
                   <div className="flex bg-bg rounded-2xl p-1">
-                    <button onClick={() => { setGiftMode('link'); setGiftLink(null) }} className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-xl transition ${giftMode === 'link' ? 'bg-surface shadow text-primary' : 'text-text3'}`}>
+                    <button onClick={() => { setGiftMode('link'); setGiftLink(null) }} className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-xl transition ${giftMode === 'link' ? 'bg-surface shadow-sm text-primary' : 'text-text3'}`}>
                       <Icon name="link" size={14} /> {t('checkout.gift.create.link')}
                     </button>
-                    <button onClick={() => { setGiftMode('email'); setGiftLink(null) }} className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-xl transition ${giftMode === 'email' ? 'bg-surface shadow text-primary' : 'text-text3'}`}>
+                    <button onClick={() => { setGiftMode('email'); setGiftLink(null) }} className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-xl transition ${giftMode === 'email' ? 'bg-surface shadow-sm text-primary' : 'text-text3'}`}>
                       <Icon name="mail" size={14} /> {t('checkout.gift.send.email')}
                     </button>
                   </div>
                   {giftMode === 'email' && (
                     <div className="relative">
                       <span className="absolute right-3 top-1/2 -translate-y-1/2"><Icon name="mail" size={16} color="var(--c-text3)" /></span>
-                      <input type="email" value={giftEmail} onChange={e => setGiftEmail(e.target.value)} placeholder={t('checkout.gift.recipient.email')} className="w-full pr-9 pl-3 py-2.5 border border-border rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
+                      <input type="email" value={giftEmail} onChange={e => setGiftEmail(e.target.value)} placeholder={t('checkout.gift.recipient.email')} className="w-full pr-9 pl-3 py-2.5 border border-border rounded-xl text-base focus:outline-hidden focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
                     </div>
                   )}
-                  <textarea value={giftMessage} onChange={e => setGiftMessage(e.target.value)} placeholder={t('checkout.gift.message.placeholder')} rows={2} className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none bg-surface text-text" dir="rtl" />
+                  <textarea value={giftMessage} onChange={e => setGiftMessage(e.target.value)} placeholder={t('checkout.gift.message.placeholder')} rows={2} className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none bg-surface text-text" dir="rtl" />
                   {giftMode === 'email' && (
                     <button onClick={() => setGiftScheduled(s => !s)} className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium transition border ${giftScheduled ? 'bg-primary-light border-primary text-primary-dark' : 'bg-bg border-border text-text2'}`}>
                       <Icon name="event" size={14} /> {t('checkout.gift.schedule')}
                     </button>
                   )}
                   {giftMode === 'email' && giftScheduled && (
-                    <input type="datetime-local" value={giftDate} onChange={e => setGiftDate(e.target.value)} min={new Date().toISOString().slice(0, 16)} className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
+                    <input type="datetime-local" value={giftDate} onChange={e => setGiftDate(e.target.value)} min={new Date().toISOString().slice(0, 16)} className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
                   )}
                   <Button variant="primary" fullWidth loading={giftSending} disabled={giftMode === 'email' && (!giftEmail.trim() || (giftScheduled && !giftDate))} onClick={handleSendGift}>
                     <Icon name={giftMode === 'link' ? 'link' : 'redeem'} size={18} />
@@ -1509,7 +1509,7 @@ export default function CheckoutPage() {
                       <p className="text-xs font-medium text-primary-dark flex items-center gap-1"><Icon name="redeem" size={14} /> {t('checkout.gift.link.label')}:</p>
                       <div className="flex items-center gap-2">
                         <p className="text-xs text-primary-dark font-mono break-all flex-1">{giftLink}</p>
-                        <button onClick={() => copyToClipboard(giftLink)} aria-label={t('checkout.share.copy.link')} title={t('checkout.share.copy.link')} className="flex-shrink-0 p-2 bg-primary/10 hover:bg-primary/20 rounded-xl"><Icon name="content_copy" size={16} color="var(--c-primary-dark)" /></button>
+                        <button onClick={() => copyToClipboard(giftLink)} aria-label={t('checkout.share.copy.link')} title={t('checkout.share.copy.link')} className="shrink-0 p-2 bg-primary/10 hover:bg-primary/20 rounded-xl"><Icon name="content_copy" size={16} color="var(--c-primary-dark)" /></button>
                       </div>
                     </div>
                   )}
@@ -1580,11 +1580,11 @@ export default function CheckoutPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-text2 mb-1">{t('checkout.sell.price.label')}</label>
-                  <input type="number" inputMode="decimal" value={sellPrice} onChange={e => setSellPrice(e.target.value)} placeholder={t('checkout.sell.price.placeholder')} className="w-full border border-border rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-primary/40 bg-surface text-text" dir="ltr" />
+                  <input type="number" inputMode="decimal" value={sellPrice} onChange={e => setSellPrice(e.target.value)} placeholder={t('checkout.sell.price.placeholder')} className="w-full border border-border rounded-xl px-4 py-3 text-base focus:outline-hidden focus:ring-2 focus:ring-primary/40 bg-surface text-text" dir="ltr" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-text2 mb-1">{t('checkout.sell.desc.label')}</label>
-                  <textarea value={sellDescription} onChange={e => setSellDescription(e.target.value)} placeholder={t('checkout.sell.desc.placeholder')} className="w-full border border-border rounded-xl px-4 py-3 text-sm resize-none h-20 focus:outline-none focus:ring-2 focus:ring-primary/40 bg-surface text-text" />
+                  <textarea value={sellDescription} onChange={e => setSellDescription(e.target.value)} placeholder={t('checkout.sell.desc.placeholder')} className="w-full border border-border rounded-xl px-4 py-3 text-sm resize-none h-20 focus:outline-hidden focus:ring-2 focus:ring-primary/40 bg-surface text-text" />
                 </div>
                 {sellPrice && !isNaN(parseFloat(sellPrice)) && parseFloat(sellPrice) > 0 && (
                   <p className="text-xs text-text2">{t('checkout.sell.price.label')}: <span className="font-semibold text-text">{formatCurrency(parseFloat(sellPrice))}</span></p>
@@ -1711,13 +1711,13 @@ export default function CheckoutPage() {
 
                     return (
                       <div key={entry.id} className="flex items-start gap-3 relative">
-                        <div className={`w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 z-10 ${dotColor}`}>
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 z-10 ${dotColor}`}>
                           <Icon name={iconName} size={14} />
                         </div>
                         <div className="flex-1 min-w-0 pt-0.5">
                           <div className="flex items-baseline justify-between gap-2">
                             <span className="text-sm font-medium text-text">{label}</span>
-                            <span className="text-xs text-text3 flex-shrink-0">{dateStr} {timeStr}</span>
+                            <span className="text-xs text-text3 shrink-0">{dateStr} {timeStr}</span>
                           </div>
                           {detail && <p className="text-xs text-text2 mt-0.5">{detail}</p>}
                         </div>
@@ -1736,7 +1736,7 @@ export default function CheckoutPage() {
         <button
           onClick={fab.onClick}
           disabled={fab.disabled || fab.loading}
-          className="checkout-fab flex items-center justify-center gap-2 font-bold text-white bg-gradient-to-br from-primary-mid to-primary-dark active:scale-[0.97] transition-transform disabled:opacity-50"
+          className="checkout-fab flex items-center justify-center gap-2 font-bold text-white bg-linear-to-br from-primary-mid to-primary-dark active:scale-[0.97] transition-transform disabled:opacity-50"
         >
           {fab.loading ? <Spinner /> : <Icon name={fab.icon} size={20} />}
           {fab.label}

@@ -8,7 +8,7 @@ import type { MarketplaceMessage } from '../types'
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 import { useKeyboardInset } from '../hooks/useKeyboardInset'
 import { useModalHistory } from '../hooks/useModalHistory'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 import Icon from './ui/Icon'
 import ConfirmDialog from './ConfirmDialog'
@@ -272,7 +272,7 @@ export default function ChatModal({
         >
           {/* ── Header ── */}
           <div className="flex items-center gap-3 px-5 py-4 border-b border-border shrink-0">
-            <div className="w-9 h-9 bg-gradient-to-br from-primary-mid to-primary-dark rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
+            <div className="w-9 h-9 bg-linear-to-br from-primary-mid to-primary-dark rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
               {otherDisplayName[0]?.toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
@@ -329,7 +329,7 @@ export default function ChatModal({
                   value={offerAmount}
                   onChange={e => setOfferAmount(e.target.value)}
                   placeholder={t('chat.offer.up.to', { price: currentAskingPrice - 1 })}
-                  className="flex-1 border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="flex-1 border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                   autoFocus
                 />
                 <button
@@ -369,7 +369,7 @@ export default function ChatModal({
                 onKeyDown={handleKeyDown}
                 placeholder={t('chat.input.placeholder')}
                 rows={1}
-                className="flex-1 border border-border rounded-2xl px-4 py-2.5 text-base bg-bg text-text resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 max-h-24 overflow-y-auto leading-6"
+                className="flex-1 border border-border rounded-2xl px-4 py-2.5 text-base bg-bg text-text resize-none focus:outline-hidden focus:ring-2 focus:ring-primary/30 max-h-24 overflow-y-auto leading-6"
                 style={{ minHeight: '44px' }}
               />
               <button

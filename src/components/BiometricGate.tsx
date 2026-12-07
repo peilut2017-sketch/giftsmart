@@ -5,7 +5,7 @@ import { attemptVaultUnlockAtLogin } from '../lib/vaultBundle'
 import { useAuth } from '../contexts/AuthContext'
 import { supabase } from '../lib/supabase'
 import { useT } from '../lib/i18n'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import Icon from './ui/Icon'
 import Button from './ui/Button'
 
@@ -179,7 +179,7 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
   if (step === 'vault') {
     return (
       <GateShell>
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5 shadow-fab bg-gradient-to-br from-primary-mid to-primary-dark">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5 shadow-fab bg-linear-to-br from-primary-mid to-primary-dark">
           <Icon name="lock" size={36} color="#fff" />
         </div>
         <h2 className="text-xl font-bold text-text mb-2">{t('gate.vault.title')}</h2>
@@ -195,7 +195,7 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
             value={vaultPass}
             onChange={e => setVaultPass(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleVaultUnlock()}
-            className="w-full pr-10 pl-10 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full pr-10 pl-10 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
             dir="ltr"
             autoFocus
           />
@@ -224,7 +224,7 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
   if (showPasswordFallback) {
     return (
       <GateShell>
-        <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5 shadow-fab bg-gradient-to-br from-primary-mid to-primary-dark">
+        <div className="inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5 shadow-fab bg-linear-to-br from-primary-mid to-primary-dark">
           <Icon name="key" size={36} color="#fff" />
         </div>
         <h2 className="text-xl font-bold text-text mb-1">{t('auth.use.password')}</h2>
@@ -240,7 +240,7 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
             placeholder={t('auth.email')}
             value={fallbackEmail}
             onChange={e => setFallbackEmail(e.target.value)}
-            className="w-full px-4 py-3 border border-border rounded-2xl text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full px-4 py-3 border border-border rounded-2xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
             dir="ltr"
             autoComplete="email"
           />
@@ -251,7 +251,7 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
               value={fallbackPassword}
               onChange={e => setFallbackPassword(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handlePasswordFallback()}
-              className="w-full px-4 py-3 pl-10 border border-border rounded-2xl text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full px-4 py-3 pl-10 border border-border rounded-2xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               dir="ltr"
               autoComplete="current-password"
               autoFocus
@@ -281,7 +281,7 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
   // ── Biometric step ───────────────────────────────────────────────────────
   return (
     <GateShell>
-      <div className={`inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5 shadow-fab ${failed ? 'bg-error' : 'bg-gradient-to-br from-primary-mid to-primary-dark'}`}>
+      <div className={`inline-flex items-center justify-center w-20 h-20 rounded-3xl mb-5 shadow-fab ${failed ? 'bg-error' : 'bg-linear-to-br from-primary-mid to-primary-dark'}`}>
         {failed
           ? <Icon name="close" size={36} color="#fff" />
           : loading

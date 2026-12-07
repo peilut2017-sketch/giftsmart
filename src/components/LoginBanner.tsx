@@ -27,7 +27,7 @@ export default function LoginBanner({ imageUrl, duration, skipAllowed, onDismiss
   const offset = circumference * (timeLeft / duration)
 
   return (
-    <div className="fixed inset-0 z-[300] bg-black flex items-center justify-center" dir="rtl">
+    <div className="fixed inset-0 z-300 bg-black flex items-center justify-center" dir="rtl">
       <img
         src={imageUrl}
         alt="באנר כניסה"
@@ -41,7 +41,7 @@ export default function LoginBanner({ imageUrl, duration, skipAllowed, onDismiss
           onClick={dismiss}
           className="absolute top-4 left-4 flex items-center gap-1.5 bg-black/40 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-semibold border border-white/20 opacity-70 hover:opacity-100 transition-opacity shadow-md"
         >
-          <span className="relative flex items-center justify-center w-6 h-6 flex-shrink-0">
+          <span className="relative flex items-center justify-center w-6 h-6 shrink-0">
             <svg width="24" height="24" className="-rotate-90 absolute inset-0">
               <circle cx="12" cy="12" r={R} fill="none" stroke="rgba(255,255,255,0.25)" strokeWidth="2" />
               <circle

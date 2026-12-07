@@ -4,7 +4,7 @@ import { ShieldCheck, Lock, Eye, EyeOff, Info } from 'lucide-react'
 import { SHEET_SPRING, BACKDROP_FADE } from '../lib/motion'
 import { useE2EE } from '../contexts/E2EEContext'
 import { useVouchers } from '../contexts/VoucherContext'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 
 interface Props {
@@ -57,7 +57,7 @@ export default function VaultMigrationModal({ onDone, onSkip }: Props) {
   // <AnimatePresence>, so the root motion.div's exit animation plays on unmount.
   return (
     <motion.div
-      className="fixed inset-0 bg-black/60 z-[90] flex items-end sm:items-center justify-center p-0 sm:p-4"
+      className="fixed inset-0 bg-black/60 z-90 flex items-end sm:items-center justify-center p-0 sm:p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -71,7 +71,7 @@ export default function VaultMigrationModal({ onDone, onSkip }: Props) {
         transition={reduceMotion ? { duration: 0.15 } : SHEET_SPRING}
       >
 
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-primary-mid to-primary-dark rounded-2xl shadow-lg mb-4">
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-linear-to-br from-primary-mid to-primary-dark rounded-2xl shadow-lg mb-4">
           <ShieldCheck className="w-8 h-8 text-white" />
         </div>
 
@@ -84,21 +84,21 @@ export default function VaultMigrationModal({ onDone, onSkip }: Props) {
         </p>
 
         <div className="flex items-start gap-2 bg-primary-light/50 border border-primary/15 rounded-2xl p-3 mb-4 text-right">
-          <Info className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+          <Info className="w-4 h-4 text-primary shrink-0 mt-0.5" />
           <p className="text-xs text-text2 leading-relaxed">
             {t('vault.migrate.info')}
           </p>
         </div>
 
         <div className="relative mb-3">
-          <Lock className="absolute end-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text3" />
+          <Lock className="absolute inset-e-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text3" />
           <input
             type={showPass ? 'text' : 'password'}
             placeholder={t('vault.migrate.placeholder')}
             value={passphrase}
             onChange={e => { setPassphrase(e.target.value); setError('') }}
             onKeyDown={e => e.key === 'Enter' && handleMigrate()}
-            className="w-full px-10 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+            className="w-full px-10 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/40"
             dir="ltr"
             autoFocus
           />
@@ -106,7 +106,7 @@ export default function VaultMigrationModal({ onDone, onSkip }: Props) {
             type="button"
             onClick={() => setShowPass(!showPass)}
             aria-label={showPass ? t('auth.hide.password') : t('auth.show.password')}
-            className="absolute start-3 top-1/2 -translate-y-1/2 text-text3 p-1"
+            className="absolute inset-s-3 top-1/2 -translate-y-1/2 text-text3 p-1"
           >
             {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
@@ -117,7 +117,7 @@ export default function VaultMigrationModal({ onDone, onSkip }: Props) {
         <button
           onClick={handleMigrate}
           disabled={loading || !passphrase}
-          className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md mb-3 disabled:opacity-50"
+          className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md mb-3 disabled:opacity-50"
         >
           {loading ? t('vault.migrate.encrypting') : t('vault.migrate.button')}
         </button>

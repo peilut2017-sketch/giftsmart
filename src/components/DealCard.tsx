@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useDiscounts } from '../contexts/DiscountsContext'
 import { useT } from '../lib/i18n'
 import Icon from './ui/Icon'
@@ -129,7 +129,7 @@ function DealDetailSheet({ deal, onClose }: { deal: DiscountDeal; onClose: () =>
               <div className="font-bold text-base text-text">{deal.business_name}</div>
               <div className="flex items-center gap-1 mt-0.5">
                 {deal.club_logo ? (
-                  <img src={deal.club_logo} alt={deal.club_name} loading="lazy" className="w-4 h-4 rounded object-cover" />
+                  <img src={deal.club_logo} alt={deal.club_name} loading="lazy" className="w-4 h-4 rounded-sm object-cover" />
                 ) : (
                   <Icon name="sell" size={12} color="var(--c-text3)" />
                 )}
@@ -256,7 +256,7 @@ function DealDetailSheet({ deal, onClose }: { deal: DiscountDeal; onClose: () =>
               onChange={e => setReportDetails(e.target.value)}
               placeholder={t('deal.report.details.placeholder')}
               rows={2}
-              className="w-full text-xs px-3 py-2 border border-border rounded-xl bg-surface text-text2 focus:outline-none focus:ring-2 focus:ring-error/30 resize-none"
+              className="w-full text-xs px-3 py-2 border border-border rounded-xl bg-surface text-text2 focus:outline-hidden focus:ring-2 focus:ring-error/30 resize-none"
               dir="rtl"
             />
             <div className="flex gap-2">
@@ -317,7 +317,7 @@ export default function DealCard({ deal, initiallyExpanded = false }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-1 mb-0.5">
             {deal.club_logo ? (
-              <img src={deal.club_logo} alt={deal.club_name} loading="lazy" className="w-3 h-3 rounded object-cover" />
+              <img src={deal.club_logo} alt={deal.club_name} loading="lazy" className="w-3 h-3 rounded-sm object-cover" />
             ) : (
               <Icon name="sell" size={10} color="var(--c-text3)" />
             )}

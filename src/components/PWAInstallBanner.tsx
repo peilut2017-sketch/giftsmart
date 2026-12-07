@@ -20,7 +20,7 @@ export default function PWAInstallBanner() {
         style={{ background: 'var(--c-primary, #16a34a)' }}
         dir="rtl"
       >
-        <Download className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+        <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span className="flex-1 font-medium">{t('pwa.banner.text')}</span>
         <button
           onClick={() => (isInstallable ? triggerInstall() : setShowIOSGuide(true))}
@@ -40,7 +40,7 @@ export default function PWAInstallBanner() {
       <AnimatePresence>
         {showIOSGuide && (
         <motion.div
-          className="fixed inset-0 bg-black/50 z-[100] flex items-end justify-center"
+          className="fixed inset-0 bg-black/50 z-100 flex items-end justify-center"
           onClick={() => setShowIOSGuide(false)}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

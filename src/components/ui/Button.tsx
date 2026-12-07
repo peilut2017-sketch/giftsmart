@@ -1,9 +1,10 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, ComponentProps, ReactNode } from 'react'
+import { GlassButton } from '../liquid-glass'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   variant?: Variant
   size?: Size
   fullWidth?: boolean
@@ -11,22 +12,21 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode
 }
 
-const VARIANT_CLASSES: Record<Variant, string> = {
-  primary:
-    'text-white bg-gradient-to-br from-primary-mid to-primary-dark shadow-fab hover:brightness-105 active:brightness-95',
-  secondary:
-    'text-text bg-surface border border-border hover:bg-primary-light/40',
-  ghost: 'text-text2 bg-transparent hover:bg-primary-light/40',
-  danger: 'text-white bg-error hover:brightness-105 active:brightness-95',
+// Old sizes were ~36 / 46 / 56px tall; the glass rows are 40 / 48 / 64px.
+const GLASS_SIZE = { sm: 'md', md: 'lg', lg: 'xl' } as const
+
+// Tinted glass takes its colour from a normal background class, so brand tokens flow
+// straight through. Dark mode flips --c-primary to a light green, hence the dark label.
+const TINT_CLASSES: Partial<Record<Variant, string>> = {
+  primary: 'bg-primary text-white dark:text-[#04210f]',
+  danger: 'bg-error text-white dark:text-[#2a0606]',
 }
 
-const SIZE_CLASSES: Record<Size, string> = {
-  sm: 'text-sm px-4 py-2 gap-1.5',
-  md: 'text-[15px] px-5 py-3 gap-2',
-  lg: 'text-base px-6 py-4 gap-2',
-}
-
-/** Shared button primitive for the redesigned UI — brand tokens only, no ad-hoc colors. */
+/**
+ * Shared button primitive — a Liquid Glass button (WebGL2 refraction, plain frosted CSS
+ * without it). `primary` / `danger` are tinted glass in the brand / error colour,
+ * `secondary` is clear glass that bends the page behind it, `ghost` stays a quiet text button.
+ */
 export default function Button({
   variant = 'primary',
   size = 'md',
@@ -35,15 +35,35 @@ export default function Button({
   disabled,
   className = '',
   children,
+  onClick,
   ...rest
 }: ButtonProps) {
+  const width = fullWidth ? 'w-full' : ''
+
+  if (variant === 'ghost') {
+    return (
+      <button
+        disabled={disabled || loading}
+        onClick={onClick}
+        className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold text-text2 transition-[transform,background-color] duration-[160ms] ease-out-strong hover:bg-primary-light/50 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25 ${size === 'sm' ? 'h-10 px-4 text-sm' : size === 'lg' ? 'h-14 px-7 text-base' : 'h-12 px-5 text-[15px]'} ${width} ${className}`}
+        {...rest}
+      >
+        {loading ? '…' : children}
+      </button>
+    )
+  }
+
+  const tinted = TINT_CLASSES[variant]
   return (
-    <button
+    <GlassButton
+      size={GLASS_SIZE[size]}
+      material={tinted ? 'tinted' : 'clear'}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center rounded-btn font-bold transition-[transform,filter,background-color,color,border-color] duration-[160ms] ease-out-strong active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
+      onClick={onClick as ComponentProps<typeof GlassButton>['onClick']}
+      className={`${tinted ?? ''} font-bold ${width} ${className}`}
       {...rest}
     >
       {loading ? '…' : children}
-    </button>
+    </GlassButton>
   )
 }

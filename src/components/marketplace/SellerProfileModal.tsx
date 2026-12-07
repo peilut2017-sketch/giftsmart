@@ -4,7 +4,7 @@ import { useT } from '../../lib/i18n'
 import { supabase } from '../../lib/supabase'
 import Button from '../ui/Button'
 import BottomSheet from '../ui/BottomSheet'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import type { SellerProfileRow } from './shared'
 
 function SellerProfileModal({

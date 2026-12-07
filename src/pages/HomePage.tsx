@@ -12,7 +12,7 @@ import Icon from '../components/ui/Icon'
 import type { Voucher } from '../types'
 import { DEFAULT_CATEGORIES } from '../types'
 import { formatCurrency, getExpiryStatus, getExpiryLabel, getStoreInitials, getCategoryColor } from '../utils/helpers'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { usePageView } from '../hooks/usePageView'
 import { useCountUp } from '../hooks/useCountUp'
 import { useNotificationsFeed } from '../hooks/useNotificationsFeed'
@@ -179,7 +179,7 @@ export default function HomePage() {
 
       {/* ── Google Calendar prompt ── */}
       {calendarVoucher && (
-        <div className="fixed inset-0 bg-black/50 z-[90] flex items-end justify-center" onClick={() => setCalendarVoucher(null)}>
+        <div className="fixed inset-0 bg-black/50 z-90 flex items-end justify-center" onClick={() => setCalendarVoucher(null)}>
           <div className="bg-surface rounded-t-3xl w-full max-w-2xl p-5 pb-[max(2rem,env(safe-area-inset-bottom))]" onClick={e => e.stopPropagation()} dir="rtl">
             <div className="flex justify-center mb-3"><div className="w-10 h-1 bg-border rounded-full" /></div>
             <div className="flex items-center gap-3 mb-4">
@@ -198,7 +198,7 @@ export default function HomePage() {
                 <input
                   type="number" inputMode="numeric" min={1} max={365} value={calendarModalDays}
                   onChange={e => setCalendarModalDays(Math.max(1, Math.min(365, parseInt(e.target.value) || 1)))}
-                  className="w-14 text-center text-base font-semibold border border-border rounded-xl py-1.5 bg-surface text-text outline-none"
+                  className="w-14 text-center text-base font-semibold border border-border rounded-xl py-1.5 bg-surface text-text outline-hidden"
                 />
                 <button type="button" aria-label="+" onClick={() => setCalendarModalDays(d => Math.min(365, d + 1))} className="w-10 h-10 rounded-full bg-border text-text font-bold text-base">+</button>
               </div>
@@ -318,7 +318,7 @@ export default function HomePage() {
             <p className="text-sm text-text3 mt-1 mb-5">{t('home.empty.hint')}</p>
             <button
               onClick={() => setShowForm(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-br from-primary-mid to-primary-dark text-white font-bold text-sm shadow-fab active:scale-[0.98] transition-transform"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-linear-to-br from-primary-mid to-primary-dark text-white font-bold text-sm shadow-fab active:scale-[0.98] transition-transform"
             >
               <Icon name="add" size={20} /> {t('home.empty.cta')}
             </button>
@@ -331,7 +331,7 @@ export default function HomePage() {
               return (
                 <button key={v.id} data-vt-id={`v:${v.id}`} onClick={() => goTo(`/checkout/${v.id}`, { id: `v:${v.id}` })} className="w-full text-right bg-surface rounded-card shadow-card p-3.5 flex gap-3 items-center">
                   <div
-                    className="w-[52px] h-[52px] rounded-2xl flex items-center justify-center text-white font-extrabold text-sm flex-shrink-0"
+                    className="w-[52px] h-[52px] rounded-2xl flex items-center justify-center text-white font-extrabold text-sm shrink-0"
                     style={{ background: getCategoryColor(v.categories[0] || 'אחר') }}
                   >
                     {getStoreInitials(v.store_name)}

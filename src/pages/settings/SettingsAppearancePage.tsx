@@ -35,7 +35,7 @@ export default function SettingsAppearancePage() {
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${theme === 'dark' ? 'bg-primary' : 'bg-border'}`}
             >
-              <span className="inline-block h-4 w-4 rounded-full bg-white shadow transition-transform" style={{ transform: theme === 'dark' ? 'translateX(-24px)' : 'translateX(-4px)' }} />
+              <span className="inline-block h-4 w-4 rounded-full bg-white shadow-sm transition-transform" style={{ transform: theme === 'dark' ? 'translateX(-24px)' : 'translateX(-4px)' }} />
             </button>
           </div>
           <div className="flex items-center justify-between px-4 py-3">

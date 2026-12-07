@@ -5,7 +5,7 @@ import { useAuth } from '../contexts/AuthContext'
 import { useT } from '../lib/i18n'
 import DealCard from '../components/DealCard'
 import { supabase } from '../lib/supabase'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import Icon from '../components/ui/Icon'
 import Button from '../components/ui/Button'
 import BottomSheet from '../components/ui/BottomSheet'
@@ -101,7 +101,7 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">{t('discounts.submit.club')} *</label>
             <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               placeholder={t('deals.submit.club.ph')}
               value={form.club_name}
               onChange={e => setForm(f => ({ ...f, club_name: e.target.value }))}
@@ -111,7 +111,7 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">{t('discounts.submit.business')} *</label>
             <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               placeholder={t('deals.submit.business.ph')}
               value={form.business_name}
               onChange={e => setForm(f => ({ ...f, business_name: e.target.value }))}
@@ -121,7 +121,7 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">{t('deals.submit.deal_title')} *</label>
             <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               placeholder={t('deals.submit.deal_title.ph')}
               value={form.title}
               onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
@@ -135,7 +135,7 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
               sheet wider than the viewport. */}
           <div className="flex gap-2">
             <select
-              className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+              className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               value={form.discount_type}
               onChange={e => setForm(f => ({ ...f, discount_type: e.target.value as typeof form.discount_type }))}
             >
@@ -146,7 +146,7 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
             {(form.discount_type === 'percent' || form.discount_type === 'fixed') && (
               <input
                 type="number" inputMode="decimal" min="0"
-                className="w-24 shrink-0 border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-24 shrink-0 border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 placeholder={form.discount_type === 'percent' ? '%' : '₪'}
                 value={form.discount_value}
                 onChange={e => setForm(f => ({ ...f, discount_value: e.target.value }))}
@@ -156,7 +156,7 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
           </div>
 
           <input
-            className="w-full border border-border rounded-xl px-3 py-2.5 text-sm font-mono tracking-widest bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full border border-border rounded-xl px-3 py-2.5 text-sm font-mono tracking-widest bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
             placeholder={t('deals.submit.promo.ph')}
             value={form.promo_code}
             onChange={e => setForm(f => ({ ...f, promo_code: e.target.value }))}
@@ -174,7 +174,7 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
                   <button
                     type="button"
                     onClick={e => { e.preventDefault(); setImageFile(null); setImagePreview(null) }}
-                    className="absolute top-1 left-1 bg-surface rounded-full p-1 shadow text-text3"
+                    className="absolute top-1 left-1 bg-surface rounded-full p-1 shadow-sm text-text3"
                   >
                     <Icon name="close" size={14} />
                   </button>
@@ -217,20 +217,20 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
           {showAdvanced && (
             <div className="space-y-3 pt-1">
               <textarea
-                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none h-20"
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none h-20"
                 placeholder={t('deals.submit.desc.ph')}
                 value={form.description}
                 onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
               />
               <input
-                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 placeholder={t('deals.submit.link.ph')}
                 value={form.external_link}
                 onChange={e => setForm(f => ({ ...f, external_link: e.target.value }))}
                 dir="ltr"
               />
               <input
-                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                 placeholder={t('deals.submit.tags.ph')}
                 value={form.tags}
                 onChange={e => setForm(f => ({ ...f, tags: e.target.value }))}
@@ -375,7 +375,7 @@ export default function DiscountsPage() {
             value={localSearch}
             onChange={e => handleSearch(e.target.value)}
             placeholder={t('discounts.search.placeholder')}
-            className="flex-1 h-10 bg-transparent border-none outline-none text-[15px] text-text placeholder:text-text3"
+            className="flex-1 h-10 bg-transparent border-none outline-hidden text-[15px] text-text placeholder:text-text3"
           />
           {localSearch && (
             <button onClick={clearSearch} className="text-text3">
