@@ -3,6 +3,7 @@ import { ShieldCheck, Copy, CheckCircle, AlertTriangle, Download } from 'lucide-
 import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 import Button from './ui/Button'
+import TextField from './ui/TextField'
 
 interface Props {
   phrase: string
@@ -132,16 +133,7 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
             <div dir="ltr" className="flex flex-wrap items-center justify-center gap-1.5 mb-4 font-mono text-sm text-text3">
               {groups.map((g, i) =>
                 verifyIndices.includes(i) ? (
-                  <input
-                    key={i}
-                    value={checks[i] || ''}
-                    onChange={e => { setChecks(c => ({ ...c, [i]: e.target.value })); setVerifyError(false) }}
-                    maxLength={4}
-                    className={`w-16 text-center py-1.5 border rounded-lg bg-surface text-text font-bold uppercase focus:outline-hidden focus:ring-2 focus:ring-primary/40 ${verifyError ? 'border-error' : 'border-border'}`}
-                    autoCapitalize="characters"
-                    autoFocus={i === verifyIndices[0]}
-                    aria-label={t('recovery.group.n', { n: i + 1 })}
-                  />
+                  <TextField size="sm" className="w-16" inputClassName="text-center font-bold uppercase" value={checks[i] || ''} onValueChange={v => { setChecks(c => ({ ...c, [i]: v })); setVerifyError(false) }} key={i} maxLength={4} autoCapitalize="characters" autoFocus={i === verifyIndices[0]} aria-label={t('recovery.group.n', { n: i + 1 })} />
                 ) : (
                   <span key={i}>{g}</span>
                 )

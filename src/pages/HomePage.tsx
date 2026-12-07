@@ -11,7 +11,7 @@ import DealCard from '../components/DealCard'
 import Icon from '../components/ui/Icon'
 import type { Voucher } from '../types'
 import { DEFAULT_CATEGORIES } from '../types'
-import { formatCurrency, getExpiryStatus, getExpiryLabel, getStoreInitials, getCategoryColor } from '../utils/helpers'
+import { formatCurrency, getExpiryStatus, getExpiryLabel, getStoreInitials, getCategoryColor, getItemLabel } from '../utils/helpers'
 import toast from '../lib/toast'
 import { usePageView } from '../hooks/usePageView'
 import { useCountUp } from '../hooks/useCountUp'
@@ -196,9 +196,9 @@ export default function HomePage() {
             <div className="flex items-center gap-3 mb-4 bg-bg rounded-2xl px-4 py-3">
               <span className="text-sm text-text2 flex-1">{t('voucher.calendar.days.label')}</span>
               <div className="flex items-center gap-2">
-                <button type="button" aria-label="-" onClick={() => setCalendarModalDays(d => Math.max(1, d - 1))} className="w-10 h-10 rounded-full bg-border text-text font-bold text-base">−</button>
+                <Button variant="secondary" size="sm" className="w-10 px-0 text-base" aria-label="-" onClick={() => setCalendarModalDays(d => Math.max(1, d - 1))}>−</Button>
                 <TextField size="sm" className="w-14" inputClassName="text-center text-base font-semibold" value={String(calendarModalDays)} onValueChange={val => setCalendarModalDays(Math.max(1, Math.min(365, parseInt(val) || 1)))} type="number" inputMode="numeric" min={1} max={365} />
-                <button type="button" aria-label="+" onClick={() => setCalendarModalDays(d => Math.min(365, d + 1))} className="w-10 h-10 rounded-full bg-border text-text font-bold text-base">+</button>
+                <Button variant="secondary" size="sm" className="w-10 px-0 text-base" aria-label="+" onClick={() => setCalendarModalDays(d => Math.min(365, d + 1))}>+</Button>
               </div>
             </div>
             <div className="flex gap-2">
@@ -323,6 +323,7 @@ export default function HomePage() {
             {recent.map((v: Voucher) => {
               const pct = v.amount > 0 ? Math.min(100, Math.round((v.balance / v.amount) * 100)) : 0
               const status = getExpiryStatus(v.expiry_date)
+              const itemLabel = getItemLabel(v)
               return (
                 <button key={v.id} data-vt-id={`v:${v.id}`} onClick={() => goTo(`/checkout/${v.id}`, { id: `v:${v.id}` })} className="w-full text-right bg-surface rounded-card shadow-card p-3.5 flex gap-3 items-center">
                   <div
@@ -334,9 +335,14 @@ export default function HomePage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between items-baseline">
                       <span className="text-[15px] font-extrabold text-text truncate">{v.store_name}</span>
-                      <span className="text-base font-black text-text">{formatCurrency(v.balance)}</span>
+                      {itemLabel
+                        ? <span className="text-sm font-bold text-text2 truncate max-w-[45%]">📦 {itemLabel}</span>
+                        : <span className="text-base font-black text-text">{formatCurrency(v.balance)}</span>}
                     </div>
-                    {v.amount > 0 && (
+                    {itemLabel && v.amount > 0 && (
+                      <div className="text-[11.5px] font-medium text-text3 my-1">({formatCurrency(v.amount)})</div>
+                    )}
+                    {!itemLabel && v.amount > 0 && (
                       <>
                         <div className="text-[11.5px] font-bold text-success my-1">{pct}% {t('home.remaining')}</div>
                         <div className="h-1.5 rounded-full bg-bg overflow-hidden">

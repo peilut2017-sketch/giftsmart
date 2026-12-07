@@ -8,7 +8,7 @@ import { useVouchers } from '../contexts/VoucherContext'
 import { parsePremiumFlag } from '../contexts/SubscriptionContext'
 import { supabase } from '../lib/supabase'
 import { formatCurrency, getExpiryStatus, formatDate } from '../utils/helpers'
-import { Shield, Users, Star, Download, Edit2, Trash2, Plus, Globe, BarChart2, Zap, ChevronDown, ChevronUp, Crown, Ticket, MessageSquare, Send, CheckCheck, Eye, Bell, ToggleLeft, ToggleRight, Image, GripVertical, Link, Flag, ShoppingBag, BadgeCheck, Percent, CreditCard, Tag, Building2, X, UserCheck, Activity } from 'lucide-react'
+import { Shield, Users, Star, Download, Edit2, Trash2, Plus, Globe, BarChart2, Zap, ChevronDown, ChevronUp, Crown, Ticket, MessageSquare, Send, CheckCheck, Eye, Bell, Image, GripVertical, Link, Flag, ShoppingBag, BadgeCheck, Percent, CreditCard, Tag, Building2, X, UserCheck, Activity } from 'lucide-react'
 import toast from '../lib/toast'
 import type { SuperVoucher, DiscountClub, DiscountBusiness, DiscountDeal, DiscountSubmission } from '../types'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -17,6 +17,9 @@ import { usePageView } from '../hooks/usePageView'
 import Button from '../components/ui/Button'
 import TextField from '../components/ui/TextField'
 import Select from '../components/ui/Select'
+import Switch from '../components/ui/Switch'
+import OperatorMenu from '../components/ui/OperatorMenu'
+import DateField from '../components/ui/DateField'
 
 
 interface UserRow {
@@ -174,8 +177,6 @@ export default function AdminPage() {
   const [operatorForm, setOperatorForm] = useState({ name: '', url: '' })
   const [editingOperator, setEditingOperator] = useState<{ id: string; name: string; url: string } | null>(null)
   // Operator picker in SV forms
-  const [showSVOperatorPicker, setShowSVOperatorPicker] = useState(false)
-  const [showEditSVOperatorPicker, setShowEditSVOperatorPicker] = useState(false)
   // Reports
   const [showReports, setShowReports] = useState(false)
   const [reports, setReports] = useState<{
@@ -1464,15 +1465,7 @@ export default function AdminPage() {
                 </p>
               </div>
             </div>
-            <button
-              onClick={handleTogglePremium}
-              disabled={premiumToggling || premiumEnabled === null}
-              className="flex items-center gap-1.5 disabled:opacity-50"
-            >
-              {premiumEnabled
-                ? <ToggleRight className="w-9 h-9 text-amber-500" />
-                : <ToggleLeft className="w-9 h-9 text-gray-300" />}
-            </button>
+            <Switch checked={!!premiumEnabled} onChange={() => handleTogglePremium()} disabled={premiumToggling || premiumEnabled === null} ariaLabel="פרימיום" />
           </div>
           {!premiumEnabled && (
             <p className="mt-2 text-xs text-green-700 bg-green-50 rounded-xl px-3 py-2">
@@ -1836,34 +1829,8 @@ export default function AdminPage() {
               <div className="relative">
                 <div className="flex gap-1.5">
                   <TextField size="md" className="flex-1 min-w-0" inputClassName="text-base" value={svBalanceUrl} onValueChange={val => setSvBalanceUrl(val)} placeholder="לינק לבדיקת יתרה (אופציונלי)" type="url" dir="ltr" />
-                  <button
-                    type="button"
-                    onClick={() => { setShowSVOperatorPicker(v => !v); if (!operatorsLoaded) loadOperators() }}
-                    className="shrink-0 px-2 py-2 bg-teal-50 border border-teal-200 text-teal-600 rounded-xl text-xs font-medium flex items-center gap-1 whitespace-nowrap"
-                  >
-                    <Link className="w-3 h-3" /> מפעיל
-                  </button>
+<OperatorMenu operators={operators} loaded={operatorsLoaded} onOpen={loadOperators} onPick={url => setSvBalanceUrl(url)} emptyLabel="אין מפעילים — הוסף דרך &quot;מפעילי שוברים&quot;" />
                 </div>
-                {showSVOperatorPicker && operators.length > 0 && (
-                  <div className="absolute top-full right-0 left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg z-20 max-h-40 overflow-y-auto">
-                    {operators.map(op => (
-                      <button
-                        key={op.id}
-                        type="button"
-                        onClick={() => { setSvBalanceUrl(op.url); setShowSVOperatorPicker(false) }}
-                        className="w-full text-right px-3 py-2 text-sm hover:bg-teal-50 flex items-center justify-between gap-2 border-b border-gray-50 last:border-0"
-                      >
-                        <span className="font-medium text-gray-800">{op.name}</span>
-                        <span className="text-xs text-gray-400 truncate max-w-[120px]" dir="ltr">{op.url}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {showSVOperatorPicker && operators.length === 0 && operatorsLoaded && (
-                  <div className="absolute top-full right-0 left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-sm p-3 z-20">
-                    <p className="text-xs text-gray-400 text-center">אין מפעילים — הוסף דרך "מפעילי שוברים"</p>
-                  </div>
-                )}
               </div>
               <Checkbox checked={svGlobal} onChange={v => setSvGlobal(v)}>
 <Globe className="w-4 h-4 text-blue-500" />
@@ -1891,34 +1858,8 @@ export default function AdminPage() {
                     <div className="relative">
                       <div className="flex gap-1.5">
                         <TextField size="md" className="flex-1 min-w-0" inputClassName="text-base" value={editingSV.balance_check_url || ''} onValueChange={val => setEditingSV({ ...editingSV, balance_check_url: val })} type="url" placeholder="לינק לבדיקת יתרה (אופציונלי)" dir="ltr" />
-                        <button
-                          type="button"
-                          onClick={() => { setShowEditSVOperatorPicker(v => !v); if (!operatorsLoaded) loadOperators() }}
-                          className="shrink-0 px-2 py-2 bg-teal-50 border border-teal-200 text-teal-600 rounded-xl text-xs font-medium flex items-center gap-1 whitespace-nowrap"
-                        >
-                          <Link className="w-3 h-3" /> מפעיל
-                        </button>
+<OperatorMenu operators={operators} loaded={operatorsLoaded} onOpen={loadOperators} onPick={url => setEditingSV({ ...editingSV, balance_check_url: url })} emptyLabel="אין מפעילים — הוסף דרך &quot;מפעילי שוברים&quot;" />
                       </div>
-                      {showEditSVOperatorPicker && operators.length > 0 && (
-                        <div className="absolute top-full right-0 left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-lg z-20 max-h-40 overflow-y-auto">
-                          {operators.map(op => (
-                            <button
-                              key={op.id}
-                              type="button"
-                              onClick={() => { setEditingSV({ ...editingSV, balance_check_url: op.url }); setShowEditSVOperatorPicker(false) }}
-                              className="w-full text-right px-3 py-2 text-sm hover:bg-teal-50 flex items-center justify-between gap-2 border-b border-gray-50 last:border-0"
-                            >
-                              <span className="font-medium text-gray-800">{op.name}</span>
-                              <span className="text-xs text-gray-400 truncate max-w-[120px]" dir="ltr">{op.url}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                      {showEditSVOperatorPicker && operators.length === 0 && operatorsLoaded && (
-                        <div className="absolute top-full right-0 left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-sm p-3 z-20">
-                          <p className="text-xs text-gray-400 text-center">אין מפעילים — הוסף דרך "מפעילי שוברים"</p>
-                        </div>
-                      )}
                     </div>
                     <Checkbox checked={editingSV.is_global ?? false} onChange={v => setEditingSV({ ...editingSV, is_global: v })}>
 <Globe className="w-4 h-4 text-blue-500" />
@@ -2016,19 +1957,8 @@ export default function AdminPage() {
                 <div className="p-4 bg-purple-50 border-b space-y-2">
                   <p className="text-xs font-semibold text-purple-700 mb-2">קופון חדש</p>
                   <div className="grid grid-cols-2 gap-2">
-                    <input
-                      value={couponForm.code}
-                      onChange={e => setCouponForm(f => ({ ...f, code: e.target.value.toUpperCase() }))}
-                      placeholder="קוד (SUMMER25)"
-                      className="px-3 py-2 border rounded-xl text-sm font-mono focus:outline-hidden focus:ring-2 focus:ring-purple-300"
-                      dir="ltr"
-                    />
-                    <input
-                      value={couponForm.name}
-                      onChange={e => setCouponForm(f => ({ ...f, name: e.target.value }))}
-                      placeholder="שם פנימי"
-                      className="px-3 py-2 border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-purple-300"
-                    />
+                    <TextField size="md" className="w-full" inputClassName="font-mono text-sm" value={couponForm.code} onValueChange={v => setCouponForm(f => ({ ...f, code: v.toUpperCase() }))} placeholder="קוד (SUMMER25)" dir="ltr" />
+                    <TextField size="md" className="w-full" value={couponForm.name} onValueChange={v => setCouponForm(f => ({ ...f, name: v }))} placeholder="שם פנימי" />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <Select ariaLabel="סוג קופון" options={[{ value: 'general', label: 'כללי' }, { value: 'private', label: 'פרטי' }]} value={couponForm.type} onChange={val => setCouponForm(f => ({ ...f, type: val as any }))} />
@@ -2048,33 +1978,15 @@ export default function AdminPage() {
                          couponForm.discount_type === 'percent' ? '%' : '₪'}
                       </span>
                     </div>
-                    <input
-                      type="number" min={1}
-                      value={couponForm.max_uses}
-                      onChange={e => setCouponForm(f => ({ ...f, max_uses: e.target.value }))}
-                      placeholder="מקס שימושים"
-                      className="px-3 py-2 border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-purple-300"
-                    />
+                    <TextField size="md" className="w-full" value={couponForm.max_uses} onValueChange={v => setCouponForm(f => ({ ...f, max_uses: v }))} type="number" min={1} placeholder="מקס שימושים" />
                   </div>
                   {(couponForm.discount_type === 'percent' || couponForm.discount_type === 'fixed') && (
                     <TextField size="md" className="w-full" inputClassName="text-sm font-mono" value={couponForm.stripe_coupon_code} onValueChange={val => setCouponForm(f => ({ ...f, stripe_coupon_code: val.toUpperCase() }))} placeholder="קוד קופון Stripe (אופציונלי)" dir="ltr" />
                   )}
                   <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="date"
-                      value={couponForm.valid_until}
-                      onChange={e => setCouponForm(f => ({ ...f, valid_until: e.target.value }))}
-                      className="px-3 py-2 border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-purple-300"
-                    />
+                    <DateField size="md" ariaLabel="תאריך" value={couponForm.valid_until} onChange={v => setCouponForm(f => ({ ...f, valid_until: v }))} />
                     {couponForm.type === 'private' && (
-                      <input
-                        value={couponForm.restricted_to_email}
-                        onChange={e => setCouponForm(f => ({ ...f, restricted_to_email: e.target.value }))}
-                        placeholder="אימייל מוגבל"
-                        type="email"
-                        className="px-3 py-2 border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-purple-300"
-                        dir="ltr"
-                      />
+                      <TextField size="md" className="w-full" value={couponForm.restricted_to_email} onValueChange={v => setCouponForm(f => ({ ...f, restricted_to_email: v }))} placeholder="אימייל מוגבל" type="email" dir="ltr" />
                     )}
                   </div>
                   <Checkbox checked={couponForm.first_time_only} onChange={v => setCouponForm(f => ({ ...f, first_time_only: v }))}>
@@ -2121,12 +2033,7 @@ export default function AdminPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          onClick={() => handleToggleCoupon(c.id, !c.is_active)}
-                          className={`text-xs px-2.5 py-1 rounded-lg font-medium ${c.is_active ? 'bg-green-50 text-green-600' : 'bg-gray-100 text-gray-400'}`}
-                        >
-                          {c.is_active ? 'פעיל' : 'כבוי'}
-                        </button>
+                        <Switch size="sm" checked={c.is_active} onChange={v => handleToggleCoupon(c.id, v)} ariaLabel={c.is_active ? 'פעיל' : 'כבוי'} />
                         <button onClick={() => handleDeleteCoupon(c.id, c.code)} className="p-1.5 rounded-lg text-red-400 hover:bg-red-50">
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -2525,15 +2432,7 @@ export default function AdminPage() {
                       >
                         <Edit2 className="w-3.5 h-3.5 text-gray-400" />
                       </button>
-                      <button
-                        onClick={() => handleToggleBanner(b.id, !b.is_active)}
-                        className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
-                        title={b.is_active ? 'השבת' : 'הפעל'}
-                      >
-                        {b.is_active
-                          ? <ToggleRight className="w-5 h-5 text-green-500" />
-                          : <ToggleLeft className="w-5 h-5 text-gray-300" />}
-                      </button>
+                      <Switch size="sm" checked={b.is_active} onChange={v => handleToggleBanner(b.id, v)} ariaLabel={b.is_active ? 'השבת' : 'הפעל'} />
                       <button
                         onClick={() => handleDeleteBanner(b.id, b.image_url)}
                         className="p-1.5 rounded-lg hover:bg-red-50 transition-colors"
@@ -2794,10 +2693,7 @@ export default function AdminPage() {
                   </div>
                   <div className="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
                     <span className="text-sm text-gray-700">רשימות מעקב לפרו בלבד</span>
-                    <button onClick={() => setMktSettings(s => ({ ...s, watchlist_pro_only: !s.watchlist_pro_only }))}
-                      className={`w-12 h-6 rounded-full transition-colors ${mktSettings.watchlist_pro_only ? 'bg-indigo-500' : 'bg-gray-300'}`}>
-                      <div className={`w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${mktSettings.watchlist_pro_only ? 'translate-x-1' : '-translate-x-5'} mx-auto`} />
-                    </button>
+                    <Switch checked={mktSettings.watchlist_pro_only} onChange={v => setMktSettings(s => ({ ...s, watchlist_pro_only: v }))} ariaLabel="רשימות מעקב לפרו בלבד" />
                   </div>
                   <Button tone="bg-indigo-600 text-white" fullWidth className="w-full" onClick={saveMktSettings} disabled={savingMktSettings}>
                     {savingMktSettings ? 'שומר...' : 'שמור הגדרות'}
@@ -3020,13 +2916,11 @@ export default function AdminPage() {
                                   <div className="grid grid-cols-2 gap-2">
                                     <div>
                                       <label className="text-[10px] text-gray-500 block mb-0.5">תאריך התחלה</label>
-                                      <input type="date" className="w-full border dark:border-gray-600 rounded-xl px-2.5 py-1.5 text-xs bg-white dark:bg-gray-700 dark:text-white"
-                                        value={editSubForm.start_date} onChange={e => setEditSubForm(f => ({ ...f, start_date: e.target.value }))} />
+                                      <DateField size="md" ariaLabel="תאריך התחלה" value={editSubForm.start_date} onChange={v => setEditSubForm(f => ({ ...f, start_date: v }))} />
                                     </div>
                                     <div>
                                       <label className="text-[10px] text-gray-500 block mb-0.5">תאריך תפוגה</label>
-                                      <input type="date" className="w-full border dark:border-gray-600 rounded-xl px-2.5 py-1.5 text-xs bg-white dark:bg-gray-700 dark:text-white"
-                                        value={editSubForm.expiration_date} onChange={e => setEditSubForm(f => ({ ...f, expiration_date: e.target.value }))} />
+                                      <DateField size="md" ariaLabel="תאריך סיום" value={editSubForm.expiration_date} onChange={v => setEditSubForm(f => ({ ...f, expiration_date: v }))} />
                                     </div>
                                   </div>
                                   <div className="flex gap-2 pt-1">
@@ -3043,13 +2937,7 @@ export default function AdminPage() {
 
                               {showRejectInput === sub.id && (
                                 <div className="flex gap-2">
-                                  <input
-                                    className="flex-1 border rounded-xl px-2.5 py-1.5 text-xs"
-                                    placeholder="הערה לדחייה (אופציונלי)"
-                                    value={rejectNote[sub.id] || ''}
-                                    onChange={e => setRejectNote(prev => ({ ...prev, [sub.id]: e.target.value }))}
-                                    autoFocus
-                                  />
+                                  <TextField size="sm" className="flex-1" value={rejectNote[sub.id] || ''} onValueChange={v => setRejectNote(prev => ({ ...prev, [sub.id]: v }))} placeholder="הערה לדחייה (אופציונלי)" autoFocus />
                                   <Button variant="danger" size="xs" onClick={() => handleRejectSubmission(sub.id)}>
                                     אשר דחייה
                                   </Button>
@@ -3198,7 +3086,7 @@ export default function AdminPage() {
                         {showQuickClub && (
                           <div className="bg-green-50 border border-green-200 rounded-xl p-3 space-y-2">
                             <p className="text-xs font-semibold text-green-700">מועדון / כרטיס חדש</p>
-                            <input className="w-full border rounded-lg px-2.5 py-1.5 text-sm" placeholder="שם המועדון *" value={quickClubForm.name} onChange={e => setQuickClubForm(f => ({ ...f, name: e.target.value }))} autoFocus />
+                            <TextField size="sm" className="w-full" value={quickClubForm.name} onValueChange={v => setQuickClubForm(f => ({ ...f, name: v }))} placeholder="שם המועדון *" autoFocus />
                             <Select ariaLabel={t('settings.clubs.credit_card')} options={[{ value: 'credit_card', label: t('settings.clubs.credit_card') }, { value: 'loyalty_club', label: t('settings.clubs.loyalty_club') }]} value={quickClubForm.type} onChange={val => setQuickClubForm(f => ({ ...f, type: val as 'credit_card' | 'loyalty_club' }))} />
                             <div className="flex gap-2">
                               <Button size="sm" className="flex-1" onClick={handleQuickAddClub} disabled={savingQuick || !quickClubForm.name.trim()}>
@@ -3221,7 +3109,7 @@ export default function AdminPage() {
                         {showQuickBiz && (
                           <div className="bg-green-50 border border-green-200 rounded-xl p-3 space-y-2">
                             <p className="text-xs font-semibold text-green-700">עסק חדש</p>
-                            <input className="w-full border rounded-lg px-2.5 py-1.5 text-sm" placeholder="שם העסק *" value={quickBizForm.name} onChange={e => setQuickBizForm(f => ({ ...f, name: e.target.value }))} autoFocus />
+                            <TextField size="sm" className="w-full" value={quickBizForm.name} onValueChange={v => setQuickBizForm(f => ({ ...f, name: v }))} placeholder="שם העסק *" autoFocus />
                             <TextField size="sm" className="w-full" inputClassName="text-sm" value={quickBizForm.tags} onValueChange={val => setQuickBizForm(f => ({ ...f, tags: val }))} placeholder="תגיות (קפה, מסעדה...)" />
                             <div className="flex gap-2">
                               <Button size="sm" className="flex-1" onClick={handleQuickAddBiz} disabled={savingQuick || !quickBizForm.name.trim()}>
@@ -3255,11 +3143,11 @@ export default function AdminPage() {
                       <div className="grid grid-cols-2 gap-2">
                         <div>
                           <label className="text-xs text-gray-500 mb-1 block">תאריך התחלה</label>
-                          <input type="date" className="w-full border rounded-xl px-3 py-2 text-sm" value={dealForm.start_date} onChange={e => setDealForm(f => ({ ...f, start_date: e.target.value }))} />
+                          <DateField size="md" ariaLabel="תאריך התחלה" value={dealForm.start_date} onChange={v => setDealForm(f => ({ ...f, start_date: v }))} />
                         </div>
                         <div>
                           <label className="text-xs text-gray-500 mb-1 block">תאריך תפוגה</label>
-                          <input type="date" className="w-full border rounded-xl px-3 py-2 text-sm" value={dealForm.expiration_date} onChange={e => setDealForm(f => ({ ...f, expiration_date: e.target.value }))} />
+                          <DateField size="md" ariaLabel="תאריך סיום" value={dealForm.expiration_date} onChange={v => setDealForm(f => ({ ...f, expiration_date: v }))} />
                         </div>
                       </div>
 
@@ -3386,11 +3274,11 @@ export default function AdminPage() {
                 <div className="flex gap-2 items-end">
                   <div className="flex-1">
                     <label className="text-xs text-gray-500 block mb-1">מ</label>
-                    <input type="date" className="w-full border rounded-xl px-3 py-2 text-xs" value={pageViewsFrom} onChange={e => setPageViewsFrom(e.target.value)} />
+                    <DateField size="md" ariaLabel="מתאריך" value={pageViewsFrom} onChange={v => setPageViewsFrom(v)} />
                   </div>
                   <div className="flex-1">
                     <label className="text-xs text-gray-500 block mb-1">עד</label>
-                    <input type="date" className="w-full border rounded-xl px-3 py-2 text-xs" value={pageViewsTo} onChange={e => setPageViewsTo(e.target.value)} />
+                    <DateField size="md" ariaLabel="עד תאריך" value={pageViewsTo} onChange={v => setPageViewsTo(v)} />
                   </div>
                   <Button tone="bg-sky-500 text-white" size="sm" onClick={loadPageViews}>הצג</Button>
                 </div>

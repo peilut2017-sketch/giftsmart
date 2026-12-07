@@ -1,3 +1,7 @@
+import Switch from './ui/Switch'
+import DateField from './ui/DateField'
+import { GlassCard, GlassTabs } from './liquid-glass'
+import OperatorMenu from './ui/OperatorMenu'
 import { useState, useMemo, useRef, useEffect } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { EASE_DRAWER, EASE_OUT, SPRING } from '../lib/motion'
@@ -202,7 +206,6 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
   }
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false)
   const scannerRef = useRef<Html5Qrcode | null>(null)
-  const operatorPickerRef = useRef<HTMLDivElement>(null)
   /** Existing voucher sharing this code, or undefined. Locked-vault E2EE vouchers
       can't be compared (their plaintext isn't in decryptedMap) and are skipped. */
   function findDuplicate() {
@@ -220,41 +223,18 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
   // instead of only via a confirm() at the very end of the wizard.
   const duplicateVoucher = findDuplicate()
 
-  function handleDateTextChange(val: string) {
-    const digits = val.replace(/\D/g, '').slice(0, 8)
-    let display: string
-    if (digits.length > 4) display = digits.slice(0, 2) + '.' + digits.slice(2, 4) + '.' + digits.slice(4)
-    else if (digits.length > 2) display = digits.slice(0, 2) + '.' + digits.slice(2)
-    else display = digits
-    setDisplayDate(display)
-    const iso = parseDisplayToISO(display)
-    if (iso) setExpiryDate(iso)
-  }
-
   // Operator quick-fill
   const [operators, setOperators] = useState<{ id: string; name: string; url: string }[]>([])
-  const [showOperatorPicker, setShowOperatorPicker] = useState(false)
   const [operatorsLoaded, setOperatorsLoaded] = useState(false)
 
-  useEffect(() => {
-    if (!showOperatorPicker) return
-    function onOutside(e: MouseEvent | TouchEvent) {
-      if (operatorPickerRef.current && !operatorPickerRef.current.contains(e.target as Node)) setShowOperatorPicker(false)
-    }
-    document.addEventListener('mousedown', onOutside)
-    document.addEventListener('touchstart', onOutside)
-    return () => { document.removeEventListener('mousedown', onOutside); document.removeEventListener('touchstart', onOutside) }
-  }, [showOperatorPicker])
 
   useEffect(() => () => { stopScanner() }, [])  
 
-  async function openOperatorPicker() {
-    if (!operatorsLoaded) {
-      const { data } = await supabase.rpc('get_balance_operators')
-      if (data) setOperators(data)
-      setOperatorsLoaded(true)
-    }
-    setShowOperatorPicker(v => !v)
+  async function loadOperators() {
+    if (operatorsLoaded) return
+    const { data } = await supabase.rpc('get_balance_operators')
+    if (data) setOperators(data)
+    setOperatorsLoaded(true)
   }
 
   const scannerDivId = 'qr-scanner-div'
@@ -630,9 +610,9 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border">
-          <button onClick={requestClose} aria-label={t('app.close')} className="w-11 h-11 rounded-full flex items-center justify-center bg-bg text-text2">
+          <Button variant="secondary" size="sm" className="w-12 px-0!" aria-label={t('app.close')} onClick={requestClose}>
             <Icon name="close" size={20} />
-          </button>
+          </Button>
           <h2 className="text-base font-extrabold text-text">
             {/* On the success step the big celebratory heading below already
                 says "voucher added" — repeating it here as the modal title
@@ -746,23 +726,14 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                 <input ref={imageInputRef} type="file" accept="image/*" className="hidden" onChange={handleImagePick} />
                 {!showSmsPaste ? (
                   <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => imageInputRef.current?.click()}
-                      disabled={analyzingImage}
-                      className="flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-dashed border-primary/40 text-primary text-sm font-medium hover:bg-primary-light transition disabled:opacity-60"
-                    >
+                    <Button variant="secondary" size="sm" type="button" onClick={() => imageInputRef.current?.click()} disabled={analyzingImage}>
                       {analyzingImage
                         ? <><Icon name="progress_activity" size={18} className="animate-spin" aria-hidden /> {t('form.scan.analyzing')}</>
                         : <><Icon name="photo_camera" size={18} aria-hidden /> {t('form.scan.photo')}</>}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowSmsPaste(true)}
-                      className="flex items-center justify-center gap-2 py-2.5 rounded-2xl border border-dashed border-primary/40 text-primary text-sm font-medium hover:bg-primary-light transition"
-                    >
+                    </Button>
+                    <Button variant="secondary" size="sm" type="button" onClick={() => setShowSmsPaste(true)}>
                       <Icon name="content_paste" size={18} aria-hidden /> {t('form.sms.cta.short')}
-                    </button>
+                    </Button>
                   </div>
                 ) : (
                   <div className="rounded-2xl border border-border bg-bg p-3 space-y-2">
@@ -790,32 +761,23 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
               <div ref={storeFieldRef}>
                 <label htmlFor="vf-store" className="text-sm font-medium text-text2 mb-1 block">{t('form.store')} *</label>
                 <div className="relative">
-                  <input
-                    id="vf-store" type="text" value={storeSearch}
-                    onChange={e => { setStoreSearch(e.target.value); setStoreName(e.target.value); setShowStoreDropdown(true) }}
-                    onFocus={() => setShowStoreDropdown(true)}
-                    placeholder={t('form.store.placeholder')}
-                    aria-autocomplete="list" aria-expanded={showStoreDropdown && !!storeSearch}
-                    autoFocus={!showAll}
-                    className={inputCls}
-                  />
+                  <TextField size="lg" className="w-full" value={storeSearch} onValueChange={v => { setStoreSearch(v); setStoreName(v); setShowStoreDropdown(true) }} id="vf-store" type="text" onFocus={() => setShowStoreDropdown(true)} placeholder={t('form.store.placeholder')} aria-autocomplete="list" aria-expanded={showStoreDropdown && !!storeSearch} autoFocus={!showAll} />
                   {showStoreDropdown && storeSearch && (
                     /* In normal flow (not absolutely positioned) so the modal card GROWS
                        to fit several suggestion rows — an overlay list used to hide below
                        the fold with no visual hint that it (or its scrollbar) exists. */
-                    <div className="w-full mt-2 bg-surface border border-border rounded-2xl shadow-lg max-h-60 overflow-y-auto overscroll-contain">
+                    <GlassCard blur={8} tint={0.8} className="mt-2 w-full rounded-3xl">
+                    <div className="max-h-60 overflow-y-auto overscroll-contain p-1.5">
                       {filteredStores.slice(0, 12).map(s => (
-                        <button key={s.id} type="button" onClick={() => { setStoreName(s.name); setStoreSearch(s.name); setShowStoreDropdown(false) }} className="w-full text-right px-4 py-2.5 text-sm hover:bg-bg border-b border-border last:border-0 text-text">
+                        <button key={s.id} type="button" onClick={() => { setStoreName(s.name); setStoreSearch(s.name); setShowStoreDropdown(false) }} className="w-full rounded-2xl text-right px-3.5 py-2.5 text-sm hover:bg-black/5 dark:hover:bg-white/10 text-text">
                           {s.name}
                         </button>
                       ))}
-                      {filteredStores.length > 5 && (
-                        <div className="sticky bottom-0 pointer-events-none h-6 bg-linear-to-t from-(--c-surface) to-transparent" />
-                      )}
-                      <button type="button" onClick={handleAddStore} className="w-full text-right px-4 py-2.5 text-sm text-primary hover:bg-primary-light flex items-center gap-2">
+                      <button type="button" onClick={handleAddStore} className="w-full rounded-2xl text-right px-3.5 py-2.5 text-sm font-semibold text-primary hover:bg-primary-light/60 flex items-center gap-2">
                         <Icon name="add" size={16} /> {t('form.store.add.new', { name: storeSearch })}
                       </button>
                     </div>
+                    </GlassCard>
                   )}
                 </div>
               </div>
@@ -826,19 +788,10 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
               <div>
                 <label htmlFor="vf-code" className="text-sm font-medium text-text2 mb-1 block">{t('form.code')} *</label>
                 <div className="flex gap-2">
-                  <input
-                    id="vf-code" type="text"
-                    value={isEncryptedField(code) && !isVaultUnlocked ? '' : code}
-                    onChange={e => setCode(e.target.value)}
-                    disabled={isEncryptedField(code) && !isVaultUnlocked}
-                    placeholder={isEncryptedField(code) && !isVaultUnlocked ? t('form.code.encrypted.placeholder') : t('form.code.placeholder')}
-                    autoFocus={!showAll}
-                    className={`ph-no-capture flex-1 ${inputCls} font-mono disabled:bg-indigo-50 disabled:text-indigo-400 disabled:cursor-not-allowed`}
-                    dir="ltr"
-                  />
-                  <button type="button" onClick={showScanner ? stopScanner : startScanner} aria-label={showScanner ? t('app.close') : t('form.scan.barcode')} className={`px-3 py-3 rounded-2xl border transition ${showScanner ? 'bg-error/10 border-error/30 text-error' : 'border-border text-text2 hover:bg-bg'}`}>
-                    <Icon name="barcode_scanner" size={20} aria-hidden />
-                  </button>
+                  <TextField size="lg" className="w-full flex-1" inputClassName="font-mono" value={isEncryptedField(code) && !isVaultUnlocked ? '' : code} onValueChange={v => setCode(v)} id="vf-code" type="text" disabled={isEncryptedField(code) && !isVaultUnlocked} placeholder={isEncryptedField(code) && !isVaultUnlocked ? t('form.code.encrypted.placeholder') : t('form.code.placeholder')} autoFocus={!showAll} dir="ltr" />
+                  <Button variant={showScanner ? 'danger' : 'secondary'} type="button" className="w-12 px-0!" onClick={showScanner ? stopScanner : startScanner} aria-label={showScanner ? t('app.close') : t('form.scan.barcode')}>
+                    <Icon name={showScanner ? 'close' : 'barcode_scanner'} size={20} aria-hidden />
+                  </Button>
                 </div>
                 {duplicateVoucher && (
                   <div className="mt-2 flex items-start gap-2 bg-warning/10 border border-warning/30 rounded-2xl px-3 py-2.5">
@@ -863,18 +816,18 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   <>
                     <div className="col-span-2">
                       <label htmlFor="vf-item-name" className="text-sm font-medium text-text2 mb-1 block">{t('log.field.item_name')} *</label>
-                      <input id="vf-item-name" type="text" value={itemName} onChange={e => setItemName(e.target.value)} placeholder={t('form.item.name.placeholder')} className={inputCls} dir="rtl" />
+                      <TextField size="lg" className="w-full" value={itemName} onValueChange={v => setItemName(v)} id="vf-item-name" type="text" placeholder={t('form.item.name.placeholder')} dir="rtl" />
                     </div>
                     <div>
                       <label className="text-sm font-medium text-text2 mb-1 block">{t('form.item.value')} <span className="text-text3 font-normal text-xs">({t('form.optional')})</span></label>
                       <div className="flex items-center gap-2"><span className="text-sm text-text3 shrink-0">₪</span>
-                        <input type="number" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" min="0" className={inputCls} dir="ltr" />
+                        <TextField size="lg" className="w-full" value={amount} onValueChange={v => setAmount(v)} type="number" inputMode="decimal" placeholder="0" min="0" dir="ltr" />
                       </div>
                     </div>
                     <div>
                       <label className="text-sm font-medium text-text2 mb-1 block">{t('form.actual.cost')}</label>
                       <div className="flex items-center gap-2"><span className="text-sm text-text3 shrink-0">₪</span>
-                        <input type="number" inputMode="decimal" value={actualCost} onChange={e => setActualCost(e.target.value)} placeholder="0" min="0" className={inputCls} dir="ltr" />
+                        <TextField size="lg" className="w-full" value={actualCost} onValueChange={v => setActualCost(v)} type="number" inputMode="decimal" placeholder="0" min="0" dir="ltr" />
                       </div>
                       {actualCost && parseFloat(actualCost) > 0 && parseFloat(amount) > 0 && (
                         <p className="text-xs mt-1 text-text3">{t('form.value.summary', { pct: ((parseFloat(actualCost) / parseFloat(amount)) * 100).toFixed(0), cost: parseFloat(actualCost).toLocaleString('he-IL') })}</p>
@@ -885,12 +838,12 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   <>
                     <div>
                       <label htmlFor="vf-amount" className="text-sm font-medium text-text2 mb-1 block">{t('form.voucher.value', { unit: amountUnit })}</label>
-                      <input id="vf-amount" type="number" inputMode="decimal" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0" className={inputCls} dir="ltr" />
+                      <TextField size="lg" className="w-full" value={amount} onValueChange={v => setAmount(v)} id="vf-amount" type="number" inputMode="decimal" placeholder="0" dir="ltr" />
                     </div>
                     {voucher ? (
                       <div>
                         <label htmlFor="vf-usage" className="text-sm font-medium text-text2 mb-1 block">{t('form.usage.amount')}</label>
-                        <input id="vf-usage" type="number" inputMode="decimal" value={usageAmount} onChange={e => setUsageAmount(e.target.value)} placeholder="0" min="0" max={voucher.balance} className={inputCls} dir="ltr" />
+                        <TextField size="lg" className="w-full" value={usageAmount} onValueChange={v => setUsageAmount(v)} id="vf-usage" type="number" inputMode="decimal" placeholder="0" min="0" max={voucher.balance} dir="ltr" />
                         {(() => {
                           const used = parseFloat(usageAmount) || 0
                           const newBal = Math.max(0, (voucher.balance ?? 0) - used)
@@ -901,14 +854,14 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                           )
                         })()}
                         {(parseFloat(usageAmount) || 0) > 0 && (
-                          <input type="text" value={storeUsedInput} onChange={e => setStoreUsedInput(e.target.value)} placeholder={t('gift.placeholder.store_used')} className={`mt-2 ${inputCls} py-2.5 text-sm`} dir="rtl" />
+                          <TextField size="lg" className="mt-2 w-full" inputClassName="text-sm" value={storeUsedInput} onValueChange={v => setStoreUsedInput(v)} type="text" placeholder={t('gift.placeholder.store_used')} dir="rtl" />
                         )}
                       </div>
                     ) : (
                       <div>
                         <label className="text-sm font-medium text-text2 mb-1 block">{t('form.actual.cost')}</label>
                         <div className="flex items-center gap-2"><span className="text-sm text-text3 shrink-0">₪</span>
-                          <input type="number" inputMode="decimal" value={actualCost} onChange={e => setActualCost(e.target.value)} placeholder="0" min="0" className={inputCls} dir="ltr" />
+                          <TextField size="lg" className="w-full" value={actualCost} onValueChange={v => setActualCost(v)} type="number" inputMode="decimal" placeholder="0" min="0" dir="ltr" />
                         </div>
                         {actualCost && parseFloat(actualCost) > 0 && parseFloat(amount) > 0 && (
                           <p className="text-xs mt-1 text-text3">{t('form.value.summary', { pct: ((parseFloat(actualCost) / parseFloat(amount)) * 100).toFixed(0), cost: parseFloat(actualCost).toLocaleString('he-IL') })}</p>
@@ -925,7 +878,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
               <div>
                 <label className="text-sm font-medium text-text2 mb-1 block">{t('form.actual.cost')}</label>
                 <div className="flex items-center gap-2"><span className="text-sm text-text3 shrink-0">₪</span>
-                  <input type="number" inputMode="decimal" value={actualCost} onChange={e => setActualCost(e.target.value)} placeholder="0" min="0" className={inputCls} dir="ltr" />
+                  <TextField size="lg" className="w-full" value={actualCost} onValueChange={v => setActualCost(v)} type="number" inputMode="decimal" placeholder="0" min="0" dir="ltr" />
                 </div>
                 {actualCost && parseFloat(actualCost) > 0 && parseFloat(amount) > 0 && (
                   <p className="text-xs mt-1 text-text3">{t('form.value.summary', { pct: ((parseFloat(actualCost) / parseFloat(amount)) * 100).toFixed(0), cost: parseFloat(actualCost).toLocaleString('he-IL') })}</p>
@@ -937,35 +890,19 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
             {show(STEP_EXPIRY) && (
               <div>
                 <label htmlFor="vf-expiry" className="text-sm font-medium text-text2 mb-1 block">{t('form.expiry')}</label>
-                <div className="flex gap-2 items-center">
-                  {/* inputMode="numeric" so phones open the number pad for DD.MM.YYYY.
-                      type stays "text" — a real type="date" here would replace typing
-                      with the native picker entirely. */}
-                  <TextField size="lg" className="flex-1 min-w-0" inputClassName="text-sm" value={displayDate} onValueChange={val => handleDateTextChange(val)} id="vf-expiry" type="text" inputMode="numeric" placeholder="DD.MM.YYYY" dir="ltr" />
-                  {/* Calendar trigger: a REAL <input type="date"> laid transparently over
-                      the button, instead of an sr-only input fired via showPicker().
-                      iOS Safari implements neither reliably — showPicker() doesn't exist
-                      there, and .click() on a 1px-clipped input frequently no-ops, which
-                      is why the picker often refused to open. A full-size, hit-testable
-                      date input opens the native picker on every platform, and at 48px
-                      it's finally a real tap target (the old trigger was a 14px icon). */}
-                  <div className="relative shrink-0 w-12 h-12">
-                    <div aria-hidden className="w-12 h-12 flex items-center justify-center rounded-2xl border border-border bg-bg text-text2">
-                      <Icon name="calendar_today" size={20} />
-                    </div>
-                    <input
-                      type="date" value={expiryDate}
-                      onChange={e => { setExpiryDate(e.target.value); setDisplayDate(isoToDisplay(e.target.value)) }}
-                      aria-label={t('form.pick.date')}
-                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                    />
-                  </div>
-                </div>
+                <DateField
+                  id="vf-expiry"
+                  size="lg"
+                  ariaLabel={t('form.expiry')}
+                  value={expiryDate}
+                  onChange={iso => { setExpiryDate(iso); setDisplayDate(isoToDisplay(iso)) }}
+                  onTextChange={setDisplayDate}
+                />
                 <div className="flex gap-1.5 mt-2">
                   {[{ label: t('form.expiry.plus1'), years: 1 }, { label: t('form.expiry.plus2'), years: 2 }, { label: t('form.expiry.plus5'), years: 5 }].map(({ label, years }) => (
-                    <button key={years} type="button" onClick={() => { const d = new Date(); d.setFullYear(d.getFullYear() + years); const iso = d.toISOString().split('T')[0]; setExpiryDate(iso); setDisplayDate(isoToDisplay(iso)) }} className="flex-1 py-2.5 text-xs font-medium bg-bg text-text2 rounded-2xl hover:bg-primary-light hover:text-primary-dark transition">
+                    <Button key={years} variant="secondary" size="sm" type="button" className="flex-1" onClick={() => { const d = new Date(); d.setFullYear(d.getFullYear() + years); const iso = d.toISOString().split('T')[0]; setExpiryDate(iso); setDisplayDate(isoToDisplay(iso)) }}>
                       {label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -977,7 +914,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                 {!showAll && <p className="text-xs text-text3 text-center">{t('form.more.details.hint')}</p>}
 
                 {/* E2EE toggle */}
-                <button type="button" onClick={handleToggleE2EE} className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border transition ${e2eeEnabled ? 'bg-indigo-50 border-indigo-200' : 'bg-bg border-border hover:opacity-90'}`}>
+                <div className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border transition ${e2eeEnabled ? 'bg-indigo-50 border-indigo-200' : 'bg-bg border-border'}`}>
                   <div className="flex items-center gap-2">
                     <Icon name="shield" size={16} color={e2eeEnabled ? '#4f46e5' : 'var(--c-text3)'} />
                     <div className="text-right">
@@ -985,55 +922,27 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                       <p className="text-xs text-text3">{t('form.encrypt.desc')}</p>
                     </div>
                   </div>
-                  <div className={`relative w-10 h-5 rounded-full transition-colors shrink-0 ${e2eeEnabled ? 'bg-primary' : 'bg-border'}`}>
-                    <span className={`absolute top-0.5 inset-s-0.5 w-4 h-4 rounded-full shadow-sm transition-transform ${e2eeEnabled ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} style={{ background: '#fff' }} />
-                  </div>
-                </button>
+                  <Switch checked={e2eeEnabled} onChange={() => handleToggleE2EE()} ariaLabel={t('form.encrypt')} />
+                </div>
 
                 {/* CVV */}
                 <div>
                   <label htmlFor="vf-cvv" className="text-sm font-medium text-text2 mb-1 block">CVV</label>
-                  <input id="vf-cvv" type="text"
-                    value={isEncryptedField(cvv) && !isVaultUnlocked ? '' : cvv}
-                    onChange={e => setCvv(e.target.value)}
-                    disabled={isEncryptedField(cvv) && !isVaultUnlocked}
-                    placeholder={isEncryptedField(cvv) && !isVaultUnlocked ? t('form.cvv.encrypted.placeholder') : t('form.optional')}
-                    className={`ph-no-capture ${inputCls} font-mono disabled:bg-indigo-50 disabled:text-indigo-400 disabled:cursor-not-allowed`}
-                    dir="ltr" />
+                  <TextField size="lg" className="w-full" inputClassName="font-mono" value={isEncryptedField(cvv) && !isVaultUnlocked ? '' : cvv} onValueChange={v => setCvv(v)} id="vf-cvv" type="text" disabled={isEncryptedField(cvv) && !isVaultUnlocked} placeholder={isEncryptedField(cvv) && !isVaultUnlocked ? t('form.cvv.encrypted.placeholder') : t('form.optional')} dir="ltr" />
                 </div>
 
                 {/* Source */}
                 <div>
                   <label className="text-sm font-medium text-text2 mb-1 block">{t('form.source')}</label>
-                  <input type="text" value={source} onChange={e => setSource(e.target.value)} placeholder={t('form.source.placeholder')} className={inputCls} />
+                  <TextField size="lg" className="w-full" value={source} onValueChange={v => setSource(v)} type="text" placeholder={t('form.source.placeholder')} />
                 </div>
 
                 {/* Link + operator */}
                 <div>
                   <label className="text-sm font-medium text-text2 mb-1 flex items-center gap-1.5"><Icon name="link" size={14} /> {t('form.link')}</label>
-                  <div className="relative" ref={operatorPickerRef}>
-                    <div className="flex gap-1.5">
-                      <input type="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://..." className={`flex-1 min-w-0 ${inputCls}`} dir="ltr" />
-                      <button type="button" onClick={openOperatorPicker} className="shrink-0 flex items-center gap-1 px-3 py-2 bg-teal-50 border border-teal-200 text-teal-700 rounded-2xl text-xs font-medium whitespace-nowrap">
-                        {t('form.operator')} <Icon name="keyboard_arrow_down" size={12} />
-                      </button>
-                    </div>
-                    {showOperatorPicker && (
-                      <div className="absolute top-full right-0 left-0 mt-1 bg-surface border border-border rounded-2xl shadow-xl z-30 overflow-hidden">
-                        {operators.length === 0 ? (
-                          <p className="px-4 py-3 text-xs text-text3 text-center">{t('form.operator.none')}</p>
-                        ) : (
-                          <div className="max-h-44 overflow-y-auto divide-y divide-border">
-                            {operators.map(op => (
-                              <button key={op.id} type="button" onClick={() => { setLink(op.url); setShowOperatorPicker(false) }} className="w-full text-right px-4 py-2.5 hover:bg-teal-50 flex items-center justify-between gap-2">
-                                <span className="font-medium text-sm text-text">{op.name}</span>
-                                <span className="text-xs text-text3 truncate max-w-[140px]" dir="ltr">{op.url}</span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    )}
+                  <div className="flex gap-1.5">
+                    <TextField size="lg" className="w-full flex-1 min-w-0" value={link} onValueChange={v => setLink(v)} type="url" placeholder="https://..." dir="ltr" />
+                    <OperatorMenu operators={operators} loaded={operatorsLoaded} onOpen={loadOperators} onPick={setLink} emptyLabel={t('form.operator.none')} />
                   </div>
                 </div>
 
@@ -1044,25 +953,25 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                     {selectedCats.map(name => {
                       const cat = categories.find(c => c.name === name)
                       return (
-                        <button key={name} type="button" onClick={() => toggleCat(name)} className="px-3 py-1.5 rounded-full text-xs font-medium bg-primary-light text-primary-dark border-2 border-primary">
+                        <Button key={name} size="xs" type="button" onClick={() => toggleCat(name)}>
                           {cat?.emoji} {name}
-                        </button>
+                        </Button>
                       )
                     })}
-                    <button type="button" onClick={() => setShowCatDropdown(prev => !prev)} className="px-3 py-1.5 rounded-full text-xs font-medium bg-bg text-text2 border-2 border-dashed border-border hover:opacity-80">
-                      <Icon name="add" size={14} className="inline" /> {showCatDropdown ? t('app.close') : t('form.categories.edit')}
-                    </button>
+                    <Button variant="secondary" size="xs" type="button" onClick={() => setShowCatDropdown(prev => !prev)}>
+                      <Icon name="add" size={14} /> {showCatDropdown ? t('app.close') : t('form.categories.edit')}
+                    </Button>
                   </div>
                   {showCatDropdown && (
                     <div className="mt-2 p-3 border border-border rounded-2xl bg-bg flex flex-wrap gap-2">
                       {categories.map(cat => (
-                        <button key={cat.id} type="button" onClick={() => toggleCat(cat.name)} className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${selectedCats.includes(cat.name) ? 'bg-primary-light text-primary-dark border-2 border-primary' : 'bg-surface text-text2 border-2 border-transparent hover:opacity-80'}`}>
+                        <Button key={cat.id} size="xs" type="button" variant={selectedCats.includes(cat.name) ? 'primary' : 'secondary'} onClick={() => toggleCat(cat.name)}>
                           {cat.emoji} {cat.name}
-                        </button>
+                        </Button>
                       ))}
-                      <button type="button" onClick={() => setShowCatInput(!showCatInput)} className="px-3 py-1.5 rounded-full text-xs font-medium bg-surface text-text2 border-2 border-dashed border-border">
-                        <Icon name="add" size={14} className="inline" /> {t('form.categories.add')}
-                      </button>
+                      <Button variant="secondary" size="xs" type="button" onClick={() => setShowCatInput(!showCatInput)}>
+                        <Icon name="add" size={14} /> {t('form.categories.add')}
+                      </Button>
                       {showCatInput && (
                         <div className="w-full flex gap-2 mt-1">
                           <TextField size="md" className="flex-1 min-w-0" inputClassName="text-base" value={newCatName} onValueChange={val => setNewCatName(val)} type="text" placeholder={t('form.categories.new.placeholder')} />
@@ -1076,15 +985,17 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                 {/* Tags */}
                 <div className="relative">
                   <label className="text-sm font-medium text-text2 mb-1 block flex items-center gap-1"><Icon name="sell" size={14} /> {t('form.tags')}</label>
-                  <input type="text" value={tags} onChange={e => { setTags(e.target.value); setShowTagSuggestions(true) }} onFocus={() => setShowTagSuggestions(true)} onBlur={() => setTimeout(() => setShowTagSuggestions(false), 150)} placeholder={t('form.tags.placeholder')} className={inputCls} />
+                  <TextField size="lg" className="w-full" value={tags} onValueChange={v => { setTags(v); setShowTagSuggestions(true) }} type="text" onFocus={() => setShowTagSuggestions(true)} onBlur={() => setTimeout(() => setShowTagSuggestions(false), 150)} placeholder={t('form.tags.placeholder')} />
                   {showTagSuggestions && tagSuggestions.length > 0 && (
-                    <div className="absolute z-20 w-full mt-1 bg-surface border border-border rounded-2xl shadow-lg overflow-hidden">
-                      {tagSuggestions.map(tag => (
-                        <button key={tag} type="button" onMouseDown={() => addTagSuggestion(tag)} className="w-full text-right px-4 py-2 text-sm hover:bg-bg border-b border-border last:border-0 flex items-center gap-2 text-text">
-                          <Icon name="sell" size={12} color="var(--c-text3)" /> {tag}
-                        </button>
-                      ))}
-                    </div>
+                    <GlassCard blur={8} tint={0.8} className="absolute z-20 w-full mt-1 rounded-3xl">
+                      <div className="p-1.5">
+                        {tagSuggestions.map(tag => (
+                          <button key={tag} type="button" onMouseDown={() => addTagSuggestion(tag)} className="w-full rounded-2xl text-right px-3.5 py-2 text-sm hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2 text-text">
+                            <Icon name="sell" size={12} color="var(--c-text3)" /> {tag}
+                          </button>
+                        ))}
+                      </div>
+                    </GlassCard>
                   )}
                   {existingTags.length > 0 && currentTagInput === '' && (
                     <div className="flex flex-wrap gap-1 mt-2">
@@ -1105,16 +1016,14 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
 
                 {/* Lock voucher */}
                 <div className={`rounded-2xl border-2 p-4 transition ${isLocked ? 'border-warning/40 bg-warning/10' : 'border-border bg-bg'}`}>
-                  <button type="button" onClick={() => setIsLocked(prev => !prev)} className="w-full flex items-center justify-between">
+                  <div className="w-full flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <Icon name="lock" size={16} color={isLocked ? 'var(--c-warning)' : 'var(--c-text3)'} />
                       <span className={`text-sm font-medium ${isLocked ? 'text-warning' : 'text-text2'}`}>{t('checkout.menu.lock')}</span>
                       {isLocked && <span className="text-xs bg-warning/20 text-warning px-2 py-0.5 rounded-full font-medium">{t('checkout.badge.active')}</span>}
                     </div>
-                    <div className={`relative w-10 h-6 rounded-full transition-colors shrink-0 ${isLocked ? 'bg-warning' : 'bg-border'}`}>
-                      <span className={`absolute top-1 inset-s-1 w-4 h-4 rounded-full shadow-sm transition-transform ${isLocked ? 'ltr:translate-x-4 rtl:-translate-x-4' : ''}`} style={{ background: '#fff' }} />
-                    </div>
-                  </button>
+                    <Switch checked={isLocked} onChange={setIsLocked} ariaLabel={t('checkout.menu.lock')} />
+                  </div>
                   <p className="text-xs text-text3 mt-1 mr-6">{t('form.lock.hint')}</p>
                   {isLocked && (
                     <div className="mt-3">
@@ -1144,7 +1053,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
               )}
               <div className="flex gap-2">
                 <Button variant="secondary" className="flex-1 text-primary border-primary/40" onClick={resetForm}>{t('form.add.another')}</Button>
-                <button onClick={onClose} className={`flex-1 py-3.5 rounded-2xl font-bold ${savedSummary?.id ? 'text-text2 bg-bg' : 'text-white bg-linear-to-r from-primary-mid to-primary-dark shadow-fab'}`}>{t('form.done')}</button>
+                <Button className="flex-1" variant={savedSummary?.id ? 'secondary' : 'primary'} onClick={onClose}>{t('form.done')}</Button>
               </div>
             </div>
           ) : (
@@ -1154,23 +1063,19 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   <Button variant="secondary" onClick={goBack}>{t('form.back')}</Button>
                 )}
                 {step === STEP_DETAILS ? (
-                  <Button className="flex-1" onClick={() => handleSubmit()} disabled={loading}>
+                  <Button key="submit" className="flex-1" onClick={() => handleSubmit()} disabled={loading}>
                     {loading ? t('app.loading') : t('form.add.voucher')}
                   </Button>
                 ) : (
-                  <Button className="flex-1" onClick={goNext}>{t('form.next')}</Button>
+                  <Button key="next" className="flex-1" onClick={goNext}>{t('form.next')}</Button>
                 )}
               </div>
               {/* Once the two required fields are in, let the user save immediately
                   instead of tapping through the remaining optional steps. */}
               {!isEdit && step !== STEP_DETAILS && storeName.trim() && code.trim() && (
-                <button
-                  onClick={() => { if (validateStep(step)) handleSubmit() }}
-                  disabled={loading}
-                  className="w-full py-2.5 rounded-2xl font-semibold text-primary bg-primary-light disabled:opacity-60"
-                >
+                <Button variant="secondary" fullWidth onClick={() => { if (validateStep(step)) handleSubmit() }} disabled={loading}>
                   {t('form.save.now')}
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -1256,24 +1161,13 @@ function VoucherKindPicker({ amountUnit, setAmountUnit }: {
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2">
-        {KINDS.map(k => (
-          <button
-            key={k.key}
-            type="button"
-            onClick={() => setAmountUnit(k.key === 'item' ? 'פריט' : '₪')}
-            aria-pressed={k.active}
-            className={`flex items-center justify-center gap-2 py-3 rounded-2xl border text-sm font-semibold transition ${
-              k.active
-                ? 'bg-primary-light border-primary text-primary-dark'
-                : 'bg-surface border-border text-text2 hover:bg-bg'
-            }`}
-          >
-            <Icon name={k.icon} size={18} color={k.active ? 'var(--c-primary-dark)' : 'var(--c-text3)'} />
-            {k.label}
-          </button>
-        ))}
-      </div>
+      <GlassTabs
+        className="w-full"
+        aria-label={t('form.kind.amount')}
+        value={isItem ? 'item' : 'amount'}
+        onValueChange={(v: string) => setAmountUnit(v === 'item' ? 'פריט' : '₪')}
+        options={KINDS.map(k => ({ value: k.key, label: k.label, icon: <Icon name={k.icon} size={18} /> }))}
+      />
 
       {/* The old $/€/אחר currency picker was removed: the selection was never saved
           (no currency field exists), so foreign-currency vouchers displayed and

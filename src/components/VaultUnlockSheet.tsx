@@ -9,6 +9,7 @@ import { isVaultPersistEnabled, setVaultPersistEnabled } from '../lib/vaultKeySt
 import Checkbox from './ui/Checkbox'
 import { useT } from '../lib/i18n'
 import TextField from './ui/TextField'
+import PasswordField from './ui/PasswordField'
 
 interface Props {
   open: boolean
@@ -133,26 +134,7 @@ export default function VaultUnlockSheet({ open, onClose, onUnlocked, contextLab
               <label htmlFor="vault-pass" className="block text-sm font-medium text-text2 mb-1.5">
                 {t('vault.unlock.password.label')}
               </label>
-              <div className="relative">
-                <input
-                  id="vault-pass"
-                  type={showPass ? 'text' : 'password'}
-                  value={password}
-                  onChange={e => { setPassword(e.target.value); setError('') }}
-                  className="w-full ps-4 pe-11 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/40"
-                  dir="ltr"
-                  autoComplete="current-password"
-                  autoFocus={!biometricAvailable}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPass(v => !v)}
-                  aria-label={showPass ? t('auth.hide.password') : t('auth.show.password')}
-                  className="absolute inset-e-3 top-1/2 -translate-y-1/2 text-text3 p-1"
-                >
-                  <Icon name={showPass ? 'visibility_off' : 'visibility'} size={18} />
-                </button>
-              </div>
+              <PasswordField size="md" className="w-full" show={showPass} onToggle={() => setShowPass(v => !v)} value={password} onValueChange={v => { setPassword(v); setError('') }} id="vault-pass" dir="ltr" autoComplete="current-password" autoFocus={!biometricAvailable} />
               {hint && <p className="text-xs text-text3 mt-1.5">{t('vault.hint')}: {hint}</p>}
             </div>
 

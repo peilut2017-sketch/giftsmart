@@ -1,3 +1,4 @@
+import Slider from '../../components/ui/Slider'
 import { useState, useEffect, useRef } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useAuth } from '../../contexts/AuthContext'
@@ -277,7 +278,7 @@ export default function SettingsNotificationsPage() {
             </label>
             <p className="text-sm text-text2 mb-3">{t('notifset.reminder.before.a')} <strong>{reminderDays}</strong> {t('notifset.reminder.before.b')}</p>
             <div className="flex items-center gap-3">
-              <input type="range" min={1} max={90} value={reminderDays} onChange={e => saveReminderDays(parseInt(e.target.value))} className="flex-1 accent-primary" aria-label={t('notifset.reminder.days.aria')} />
+              <Slider className="flex-1" min={1} max={90} value={reminderDays} onChange={v => saveReminderDays(Math.round(v))} ariaLabel={t('notifset.reminder.days.aria')} />
               <div className="flex items-center gap-1">
                 <TextField size="md" className="w-16" inputClassName="text-center text-base" value={daysInput} onValueChange={val => handleDaysInputChange(val)} type="number" inputMode="numeric" min={1} max={90} onBlur={() => saveReminderDays(parseInt(daysInput) || reminderDays)} aria-label={t('notifset.reminder.days.aria')} />
                 <span className="text-sm text-text3">{t('notifset.days')}</span>

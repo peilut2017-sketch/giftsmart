@@ -12,6 +12,7 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
 import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 import { usePageView } from '../hooks/usePageView'
+import Button from '../components/ui/Button'
 
 // Module scope on purpose: defined inside StatsPage these got a fresh identity on
 // every render, so React remounted the entire stat grid instead of updating it.
@@ -310,17 +311,17 @@ export default function StatsPage() {
             <div className="text-[13px] text-text3 mt-0.5">{t('stats.subtitle')}</div>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setShowCsvConfirm(true)} className="flex items-center gap-1.5 text-sm bg-primary-light text-primary-dark px-3 py-2 rounded-xl font-medium hover:opacity-90">
+            <Button variant="secondary" size="sm" onClick={() => setShowCsvConfirm(true)}>
               <Icon name="download" size={16} /> CSV
-            </button>
+            </Button>
             {limits.canExport ? (
-              <button onClick={exportPDF} className="flex items-center gap-1.5 text-sm bg-blue-50 text-blue-700 px-3 py-2 rounded-xl font-medium hover:bg-blue-100">
+              <Button variant="secondary" size="sm" onClick={exportPDF}>
                 <Icon name="download" size={16} /> PDF
-              </button>
+              </Button>
             ) : (
-              <button onClick={() => openUpgradeSheet(t('stats.export.pro'))} className="flex items-center gap-1.5 text-sm bg-gold-light text-gold px-3 py-2 rounded-xl font-medium hover:opacity-90">
+              <Button tone="bg-gold text-white" size="sm" onClick={() => openUpgradeSheet(t('stats.export.pro'))}>
                 <Icon name="bolt" size={16} /> PDF · Pro
-              </button>
+              </Button>
             )}
           </div>
         </div>

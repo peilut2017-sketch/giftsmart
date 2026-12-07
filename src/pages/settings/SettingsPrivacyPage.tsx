@@ -237,11 +237,11 @@ export default function SettingsPrivacyPage() {
                   <p className="text-xs text-text3">{biometricEnabled ? t('privacy.biometric.active') : t('privacy.biometric.off')}</p>
                 </div>
                 {biometricEnabled ? (
-                  <button onClick={handleDisableBiometric} className="text-xs text-error font-medium px-3 py-2 bg-error/10 rounded-xl">{t('privacy.biometric.disable')}</button>
+                  <Button variant="secondary" size="xs" className="text-error" onClick={handleDisableBiometric}>{t('privacy.biometric.disable')}</Button>
                 ) : (
-                  <button onClick={handleEnableBiometric} disabled={biometricLoading} className="text-xs text-primary font-medium px-3 py-2 bg-primary-light rounded-xl disabled:opacity-50">
+                  <Button size="xs" onClick={handleEnableBiometric} disabled={biometricLoading}>
                     {biometricLoading ? '...' : t('privacy.biometric.enable')}
-                  </button>
+                  </Button>
                 )}
               </div>
             </Card>
@@ -287,9 +287,9 @@ export default function SettingsPrivacyPage() {
                   </p>
                 </div>
                 {!isVaultUnlocked && (
-                  <button onClick={() => setShowVaultUnlock(true)} className="text-xs text-primary font-bold px-3 py-2 bg-primary-light rounded-xl">
+                  <Button size="xs" onClick={() => setShowVaultUnlock(true)}>
                     {t('app.open')}
-                  </button>
+                  </Button>
                 )}
               </div>
               {doors && (
@@ -424,9 +424,9 @@ export default function SettingsPrivacyPage() {
                   </div>
 
                   {!encryptAllConfirm ? (
-                    <button onClick={() => setEncryptAllConfirm(true)} className="w-full text-right px-3 py-3 rounded-xl bg-bg text-sm font-medium text-text flex items-center gap-2">
+                    <Button variant="secondary" fullWidth onClick={() => setEncryptAllConfirm(true)}>
                       <Icon name="lock" size={16} color="var(--c-primary)" /> {t('privacy.encrypt.all')}
-                    </button>
+                    </Button>
                   ) : (
                     <div className="bg-warning/10 border border-warning/30 rounded-xl p-3 space-y-2">
                       <p className="text-xs font-bold text-warning flex items-center gap-1"><Icon name="shield" size={14} /> {t('privacy.note')}</p>
@@ -445,9 +445,9 @@ export default function SettingsPrivacyPage() {
                   )}
 
                   {!vaultDisableConfirm ? (
-                    <button onClick={() => setVaultDisableConfirm(true)} className="w-full text-right px-3 py-3 rounded-xl bg-warning/10 text-sm font-medium text-warning flex items-center gap-2">
+                    <Button variant="secondary" fullWidth className="text-warning" onClick={() => setVaultDisableConfirm(true)}>
                       <Icon name="lock_open" size={16} /> {t('privacy.remove.encryption.button')}
-                    </button>
+                    </Button>
                   ) : (
                     <div className="bg-warning/10 border border-warning/30 rounded-xl p-3 space-y-2">
                       <p className="text-xs text-warning font-medium">{t('privacy.disable.confirm.desc')}</p>
@@ -462,9 +462,9 @@ export default function SettingsPrivacyPage() {
                   )}
 
                   {!vaultResetConfirm ? (
-                    <button onClick={() => setVaultResetConfirm(true)} className="w-full text-right px-3 py-3 rounded-xl bg-error/10 text-sm font-medium text-error flex items-center gap-2">
+                    <Button variant="secondary" fullWidth className="text-error" onClick={() => setVaultResetConfirm(true)}>
                       <Icon name="delete" size={16} /> {t('e2ee.reset')}
-                    </button>
+                    </Button>
                   ) : (
                     /* Reset is the MOST destructive action on the page — it now
                        requires typing a confirmation word and states exactly what

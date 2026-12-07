@@ -27,6 +27,7 @@ import { useT } from '../lib/i18n'
 import { haptic } from '../lib/haptics'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
 import TextField from '../components/ui/TextField'
+import DateField from '../components/ui/DateField'
 
 // Share/gift links use the canonical app domain (VITE_APP_URL) rather than
 // window.location.origin — on a preview deploy the origin-based gift link failed
@@ -1343,9 +1344,9 @@ export default function CheckoutPage() {
                       { label: t('checkout.share.link.1week'), days: 7 },
                       { label: t('checkout.share.link.unlimited'), days: undefined },
                     ].map(opt => (
-                      <button key={opt.label} onClick={() => handleCreateShareLink(opt.days)} disabled={shareLoading} className="flex flex-col items-center gap-1 py-3 rounded-2xl bg-primary-light text-primary-dark text-xs font-medium hover:opacity-80 disabled:opacity-50 transition">
+                      <Button key={opt.label} variant="secondary" size="sm" onClick={() => handleCreateShareLink(opt.days)} disabled={shareLoading} className="text-xs">
                         <Icon name="link" size={16} /> {opt.label}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                   {shareTokens.length > 0 && (
@@ -1397,10 +1398,7 @@ export default function CheckoutPage() {
                   )}
                   {!pendingShareEmail && (
                     <div className="flex gap-2">
-                      <div className="relative flex-1 min-w-0">
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2"><Icon name="person_add" size={16} color="var(--c-text3)" /></span>
-                        <input type="email" value={shareEmail} onChange={e => setShareEmail(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleShareWithUser()} placeholder={t('checkout.share.email.placeholder')} className="w-full min-w-0 pr-9 pl-3 py-2.5 border border-border rounded-xl text-base focus:outline-hidden focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
-                      </div>
+                      <TextField size="md" className="w-full flex-1 min-w-0" start={<Icon name="person_add" size={16} color="var(--c-text3)" />} value={shareEmail} onValueChange={v => setShareEmail(v)} type="email" onKeyDown={e => e.key === 'Enter' && handleShareWithUser()} placeholder={t('checkout.share.email.placeholder')} dir="ltr" />
                       <Button size="sm" className="shrink-0" onClick={handleShareWithUser} disabled={shareEmailLoading || !shareEmail.trim()}>
                         {shareEmailLoading ? <Spinner /> : t('checkout.share')}
                       </Button>
@@ -1445,19 +1443,34 @@ export default function CheckoutPage() {
                     ]}
                   />
                   {giftMode === 'email' && (
-                    <div className="relative">
-                      <span className="absolute right-3 top-1/2 -translate-y-1/2"><Icon name="mail" size={16} color="var(--c-text3)" /></span>
-                      <input type="email" value={giftEmail} onChange={e => setGiftEmail(e.target.value)} placeholder={t('checkout.gift.recipient.email')} className="w-full pr-9 pl-3 py-2.5 border border-border rounded-xl text-base focus:outline-hidden focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
-                    </div>
+                    <TextField size="md" className="w-full" start={<Icon name="mail" size={16} color="var(--c-text3)" />} value={giftEmail} onValueChange={v => setGiftEmail(v)} type="email" placeholder={t('checkout.gift.recipient.email')} dir="ltr" />
                   )}
                   <textarea value={giftMessage} onChange={e => setGiftMessage(e.target.value)} placeholder={t('checkout.gift.message.placeholder')} rows={2} className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none bg-surface text-text" dir="rtl" />
                   {giftMode === 'email' && (
-                    <button onClick={() => setGiftScheduled(s => !s)} className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium transition border ${giftScheduled ? 'bg-primary-light border-primary text-primary-dark' : 'bg-bg border-border text-text2'}`}>
+                    <Button size="xs" variant={giftScheduled ? 'primary' : 'secondary'} onClick={() => setGiftScheduled(s => !s)} className="self-start">
                       <Icon name="event" size={14} /> {t('checkout.gift.schedule')}
-                    </button>
+                    </Button>
                   )}
                   {giftMode === 'email' && giftScheduled && (
-                    <input type="datetime-local" value={giftDate} onChange={e => setGiftDate(e.target.value)} min={new Date().toISOString().slice(0, 16)} className="w-full px-3 py-2.5 border border-border rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-primary/30 bg-surface text-text" dir="ltr" />
+                    <div className="flex items-center gap-2">
+                      <DateField
+                        size="md"
+                        className="min-w-0 flex-1"
+                        ariaLabel={t('checkout.gift.schedule')}
+                        min={new Date().toISOString().slice(0, 10)}
+                        value={giftDate.slice(0, 10)}
+                        onChange={d => setGiftDate(d ? `${d}T${giftDate.slice(11, 16) || '09:00'}` : '')}
+                      />
+                      <TextField
+                        size="md"
+                        className="w-28 shrink-0"
+                        type="time"
+                        dir="ltr"
+                        disabled={!giftDate}
+                        value={giftDate.slice(11, 16)}
+                        onValueChange={tm => setGiftDate(`${giftDate.slice(0, 10)}T${tm}`)}
+                      />
+                    </div>
                   )}
                   <Button variant="primary" fullWidth loading={giftSending} disabled={giftMode === 'email' && (!giftEmail.trim() || (giftScheduled && !giftDate))} onClick={handleSendGift}>
                     <Icon name={giftMode === 'link' ? 'link' : 'redeem'} size={18} />
@@ -1500,9 +1513,9 @@ export default function CheckoutPage() {
                 { label: t('checkout.share.link.1week'), days: 7 },
                 { label: t('checkout.share.link.unlimited'), days: undefined },
               ].map(opt => (
-                <button key={opt.label} onClick={() => handleCreateShareLink(opt.days)} disabled={shareLoading} className="flex flex-col items-center gap-1 py-3 rounded-2xl bg-primary-light text-primary-dark text-xs font-medium hover:opacity-80 disabled:opacity-50 transition">
+                <Button key={opt.label} variant="secondary" size="sm" onClick={() => handleCreateShareLink(opt.days)} disabled={shareLoading} className="text-xs">
                   <Icon name="link" size={16} /> {opt.label}
-                </button>
+                </Button>
               ))}
             </div>
             {shareTokens.length > 0 && (

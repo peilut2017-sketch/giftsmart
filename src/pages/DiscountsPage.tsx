@@ -13,6 +13,7 @@ import Button from '../components/ui/Button'
 import BottomSheet from '../components/ui/BottomSheet'
 import { usePageView } from '../hooks/usePageView'
 import TextField from '../components/ui/TextField'
+import DateField from '../components/ui/DateField'
 
 const ALL_TAGS = [
   'מסעדות', 'קפה', 'קניות', 'אופנה', 'סופר', 'בריאות',
@@ -200,11 +201,11 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
               <div className="grid grid-cols-2 gap-2">
                 <div className="min-w-0">
                   <label className="text-xs text-text3 mb-1 block">{t('discounts.start.date')}</label>
-                  <input type="date" className="w-full min-w-0 border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text" value={form.start_date} onChange={e => setForm(f => ({ ...f, start_date: e.target.value }))} />
+                  <DateField size="md" ariaLabel={t('discounts.start.date')} value={form.start_date} onChange={v => setForm(f => ({ ...f, start_date: v }))} />
                 </div>
                 <div className="min-w-0">
                   <label className="text-xs text-text3 mb-1 block">{t('deals.submit.expiry')}</label>
-                  <input type="date" className="w-full min-w-0 border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text" value={form.expiration_date} onChange={e => setForm(f => ({ ...f, expiration_date: e.target.value }))} />
+                  <DateField size="md" ariaLabel={t('deals.submit.expiry')} value={form.expiration_date} onChange={v => setForm(f => ({ ...f, expiration_date: v }))} />
                 </div>
               </div>
             </div>
@@ -330,21 +331,7 @@ export default function DiscountsPage() {
 
       {/* Search bar */}
       <div className="px-4 mb-3">
-        <div className="flex items-center gap-2 bg-surface rounded-full px-3.5 border border-border">
-          <Icon name="search" size={16} color="var(--c-text3)" />
-          <input
-            type="text"
-            value={localSearch}
-            onChange={e => handleSearch(e.target.value)}
-            placeholder={t('discounts.search.placeholder')}
-            className="flex-1 h-10 bg-transparent border-none outline-hidden text-[15px] text-text placeholder:text-text3"
-          />
-          {localSearch && (
-            <button onClick={clearSearch} className="text-text3">
-              <Icon name="close" size={16} />
-            </button>
-          )}
-        </div>
+        <TextField clearLabel={t('search.clear')} size="md" className="w-full" start={<Icon name="search" size={16} color="var(--c-text3)" />} clearable value={localSearch} onValueChange={v => v === '' ? clearSearch() : handleSearch(v)} type="text" placeholder={t('discounts.search.placeholder')} />
       </div>
 
       {/* Tag chips */}

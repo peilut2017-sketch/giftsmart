@@ -1,6 +1,7 @@
+import PasswordField from './ui/PasswordField'
 import { useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ShieldCheck, Lock, Eye, EyeOff, Info } from 'lucide-react'
+import { ShieldCheck, Lock, Info } from 'lucide-react'
 import { SHEET_SPRING, BACKDROP_FADE } from '../lib/motion'
 import { useE2EE } from '../contexts/E2EEContext'
 import { useVouchers } from '../contexts/VoucherContext'
@@ -91,27 +92,19 @@ export default function VaultMigrationModal({ onDone, onSkip }: Props) {
           </p>
         </div>
 
-        <div className="relative mb-3">
-          <Lock className="absolute inset-e-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text3" />
-          <input
-            type={showPass ? 'text' : 'password'}
-            placeholder={t('vault.migrate.placeholder')}
-            value={passphrase}
-            onChange={e => { setPassphrase(e.target.value); setError('') }}
-            onKeyDown={e => e.key === 'Enter' && handleMigrate()}
-            className="w-full px-10 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/40"
-            dir="ltr"
-            autoFocus
-          />
-          <button
-            type="button"
-            onClick={() => setShowPass(!showPass)}
-            aria-label={showPass ? t('auth.hide.password') : t('auth.show.password')}
-            className="absolute inset-s-3 top-1/2 -translate-y-1/2 text-text3 p-1"
-          >
-            {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-          </button>
-        </div>
+        <PasswordField
+          size="md"
+          className="w-full mb-3"
+          start={<Lock className="w-4 h-4 text-text3" />}
+          show={showPass}
+          onToggle={() => setShowPass(v => !v)}
+          value={passphrase}
+          onValueChange={v => { setPassphrase(v); setError('') }}
+          placeholder={t('vault.migrate.placeholder')}
+          onKeyDown={e => e.key === 'Enter' && handleMigrate()}
+          dir="ltr"
+          autoFocus
+        />
 
         {error && <p className="text-xs text-error mb-3 text-right leading-relaxed" role="alert">{error}</p>}
 

@@ -14,6 +14,7 @@ import { MenuItem, SL } from '../components/settings/SettingsUI'
 import { APP_VERSION } from '../lib/version'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
 import Button from '../components/ui/Button'
+import TextField from '../components/ui/TextField'
 
 interface CategoryDef { key: string; icon: string; title: string; desc: string; path: string; keywords: string }
 
@@ -79,15 +80,7 @@ export default function SettingsPage() {
         {/* Search — hidden until the user scrolls down or taps the search icon */}
         {searchOpen && (
           <div className="px-4">
-            <div className="relative">
-              <Icon name="search" size={18} color="var(--c-text3)" className="absolute right-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text" value={search} onChange={e => setSearch(e.target.value)}
-                placeholder={t('hub.search.placeholder')}
-                autoFocus
-                className="w-full ps-10 pe-3 py-2.5 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-              />
-            </div>
+            <TextField size="md" className="w-full" start={<Icon name="search" size={18} color="var(--c-text3)" />} value={search} onValueChange={v => setSearch(v)} type="text" placeholder={t('hub.search.placeholder')} autoFocus />
           </div>
         )}
 

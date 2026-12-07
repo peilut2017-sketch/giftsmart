@@ -525,7 +525,7 @@ body {
 /* The material is drawn by <GlassCard> inside the nav (WebGL2 refraction; a plain frosted
    panel without WebGL2), so the nav element itself carries no glass of its own. */
 
-html[data-modal-open] .bottom-nav { visibility: hidden; }
+html[data-modal-open] .bottom-nav { display: none; }
 
 /* Checkout's per-tab floating action button — floats above .bottom-nav with its own
    gap (not flush/merged), fully pill-shaped, matching the liquid-glass card language. */

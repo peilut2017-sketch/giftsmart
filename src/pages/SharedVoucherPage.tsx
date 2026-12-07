@@ -329,17 +329,7 @@ export default function SharedVoucherPage() {
                 <div className="p-4 space-y-3 bg-primary-light">
                   <p className="text-sm font-semibold text-text2 text-center">{t('shared.update.title')}</p>
                   <div className="flex gap-2">
-                    <input
-                      ref={usedInputRef}
-                      type="number"
-                      inputMode="decimal"
-                      value={usedAmount}
-                      onChange={e => setUsedAmount(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && setConfirmUpdate(true)}
-                      placeholder={t('shared.update.amount.placeholder')}
-                      className="flex-1 text-center text-lg font-bold border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                      dir="ltr"
-                    />
+                    <TextField size="lg" className="flex-1" inputClassName="text-center text-lg font-bold" value={usedAmount} onValueChange={v => setUsedAmount(v)} ref={usedInputRef} type="number" inputMode="decimal" onKeyDown={e => e.key === 'Enter' && setConfirmUpdate(true)} placeholder={t('shared.update.amount.placeholder')} dir="ltr" />
                     <Button size="sm" onClick={() => setConfirmUpdate(true)}
                       disabled={updating || !usedAmount || isNaN(parseFloat(usedAmount)) || parseFloat(usedAmount) <= 0}>
                       {updating

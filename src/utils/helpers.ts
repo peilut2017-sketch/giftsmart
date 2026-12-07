@@ -163,3 +163,14 @@ const catalogCaveatTranslations: Record<string, string> = {
   "catalog.caveat.leumi_bonus": "רשימה חלקית מלוגואים בעלון 6.10.2026, ללא סנכרון אוטומטי; יש אי-התאמות מול קובץ התנאים. זהו תו לאומי בונוס, לא כל הטבות לאומי. יש לבדוק מול המנפיק את הסניפים וההגבלות לכל רשת.",
   "catalog.caveat.leumi_bonus.en": "Partial logo list reviewed from the 6 Oct 2026 leaflet, not automatically synced; the conditions file differs in some entries. This is the Leumi Bonus voucher, not all Leumi benefits. Verify branch and chain restrictions with the issuer."
 }
+
+/**
+ * The product name of an item-type voucher ("a coffee machine", not "₪300"), or null for an
+ * ordinary money voucher. `item_name` is the real column; the legacy "📦 " notes prefix is the
+ * fallback for rows saved before it existed.
+ */
+export function getItemLabel(v: { item_name?: string | null; notes?: string | null }): string | null {
+  if (v.item_name) return v.item_name
+  if (v.notes?.startsWith('📦 ')) return v.notes.split('\n')[0].slice('📦 '.length) || null
+  return null
+}
