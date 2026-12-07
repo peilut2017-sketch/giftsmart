@@ -13,6 +13,7 @@ import { useT } from '../lib/i18n'
 import Icon from './ui/Icon'
 import ConfirmDialog from './ConfirmDialog'
 import { SHEET_Z_INDEX } from './ui/BottomSheet'
+import Button from './ui/Button'
 
 interface ChatModalProps {
   listingId: string
@@ -439,13 +440,10 @@ function MessageBubble({
           {/* Recipient can accept/reject pending offers (works for both buyer and seller) */}
           {msg.offer_status === 'pending' && !isMe && (
             <div className="flex gap-2 pt-1">
-              <button
-                onClick={() => onRespond(msg.id, 'accepted')}
-                disabled={respondingTo === msg.id}
-                className="flex-1 py-1.5 bg-primary text-white rounded-xl text-xs font-semibold disabled:opacity-50"
-              >
+              <Button size="sm" className="flex-1" onClick={() => onRespond(msg.id, 'accepted')}
+                disabled={respondingTo === msg.id}>
                 {respondingTo === msg.id ? <Icon name="progress_activity" size={12} className="animate-spin mx-auto" /> : t('chat.offer.accept')}
-              </button>
+              </Button>
               <button
                 onClick={() => onRespond(msg.id, 'rejected')}
                 disabled={respondingTo === msg.id}

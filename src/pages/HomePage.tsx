@@ -19,6 +19,7 @@ import { useNotificationsFeed } from '../hooks/useNotificationsFeed'
 import ConfirmDialog from '../components/ConfirmDialog'
 import PullToRefresh from '../components/PullToRefresh'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
+import Button from '../components/ui/Button'
 
 const RECENT_COUNT = 4
 const TOP_CATEGORIES_COUNT = 8
@@ -204,9 +205,9 @@ export default function HomePage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <button onClick={() => openGoogleCalendar(calendarVoucher.id, calendarVoucher.storeName, calendarVoucher.expiryDate, calendarModalDays)} className="flex-1 py-3 bg-primary text-white rounded-2xl font-semibold text-sm flex items-center justify-center gap-2">
+              <Button className="flex-1" onClick={() => openGoogleCalendar(calendarVoucher.id, calendarVoucher.storeName, calendarVoucher.expiryDate, calendarModalDays)}>
                 <Icon name="calendar_month" size={18} /> {t('voucher.calendar.cta')}
-              </button>
+              </Button>
               <button onClick={() => setCalendarVoucher(null)} className="px-5 py-3 bg-bg text-text2 rounded-2xl font-medium text-sm">{t('voucher.calendar.skip')}</button>
             </div>
           </div>

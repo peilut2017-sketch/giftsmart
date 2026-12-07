@@ -6,6 +6,7 @@ import { useE2EE } from '../contexts/E2EEContext'
 import { useVouchers } from '../contexts/VoucherContext'
 import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
+import Button from './ui/Button'
 
 interface Props {
   onDone: () => void
@@ -114,13 +115,10 @@ export default function VaultMigrationModal({ onDone, onSkip }: Props) {
 
         {error && <p className="text-xs text-error mb-3 text-right leading-relaxed" role="alert">{error}</p>}
 
-        <button
-          onClick={handleMigrate}
-          disabled={loading || !passphrase}
-          className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md mb-3 disabled:opacity-50"
-        >
+        <Button fullWidth className="mb-3" onClick={handleMigrate}
+          disabled={loading || !passphrase}>
           {loading ? t('vault.migrate.encrypting') : t('vault.migrate.button')}
-        </button>
+        </Button>
 
         <button
           onClick={onSkip}

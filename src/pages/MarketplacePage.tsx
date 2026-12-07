@@ -5,6 +5,7 @@ import { useMarketplace } from '../contexts/MarketplaceContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useVouchers } from '../contexts/VoucherContext'
 import Checkbox from '../components/ui/Checkbox'
+import { GlassTabs } from '../components/liquid-glass'
 import { useT } from '../lib/i18n'
 import type { MarketplaceListing, MarketplacePurchase, WatchlistItem, PaymentMethod } from '../types'
 import { PAYMENT_METHOD_LABELS } from '../types'
@@ -26,6 +27,7 @@ import MyPurchaseRow from '../components/marketplace/MyPurchaseRow'
 import MarketplaceAccessGate from '../components/marketplace/MarketplaceAccessGate'
 import SellerProfileModal from '../components/marketplace/SellerProfileModal'
 import type { SellerProfileRow } from '../components/marketplace/shared'
+import Button from '../components/ui/Button'
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function MarketplacePage() {
@@ -319,19 +321,20 @@ export default function MarketplacePage() {
           )}
 
           {/* Tabs */}
-          <div className="flex">
-            {([['all', t('market.tab.market')], ['mine', t('market.tab.mine')], ['purchases', t('market.tab.purchases')], ['watchlist', t('market.tab.watchlist')]] as const).map(([tabKey, label]) => (
-              <button
-                key={tabKey}
-                onClick={() => setTab(tabKey)}
-                className={`flex-1 py-2.5 relative text-sm ${tab === tabKey ? 'font-bold text-primary' : 'font-normal text-text3'}`}
-              >
-                {label}
-                {tab === tabKey && (
-                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-7 h-[3px] rounded-t-[3px] bg-primary" />
-                )}
-              </button>
-            ))}
+          <div className="px-3 pb-3">
+            <GlassTabs
+              aria-label={t('market.tab.market')}
+              size="md"
+              className="w-full"
+              value={tab}
+              onValueChange={(v: string) => setTab(v as typeof tab)}
+              options={[
+                { value: 'all', label: t('market.tab.market') },
+                { value: 'mine', label: t('market.tab.mine') },
+                { value: 'purchases', label: t('market.tab.purchases') },
+                { value: 'watchlist', label: t('market.tab.watchlist') },
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -511,9 +514,9 @@ export default function MarketplacePage() {
                         dir="ltr"
                       />
                       <div className="flex gap-2">
-                        <button onClick={addPaymentMethod} disabled={savingPayments} className="flex-1 py-2 bg-primary text-white rounded-xl text-sm font-medium flex items-center justify-center gap-1">
+                        <Button size="sm" className="flex-1" onClick={addPaymentMethod} disabled={savingPayments}>
                           <Icon name="check" size={16} /> {t('app.add')}
-                        </button>
+                        </Button>
                         <button onClick={() => { setAddingPayment(false); setNewPaymentValue('') }} className="flex-1 py-2 bg-bg text-text2 rounded-xl text-sm font-medium flex items-center justify-center gap-1">
                           <Icon name="close" size={16} /> {t('app.cancel')}
                         </button>
@@ -632,10 +635,9 @@ export default function MarketplacePage() {
 </Checkbox>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={addWatchItem} disabled={savingWatch}
-                    className="flex-1 py-2 bg-primary text-white rounded-xl text-sm font-medium disabled:opacity-50">
+                  <Button size="sm" className="flex-1" onClick={addWatchItem} disabled={savingWatch}>
                     {savingWatch ? <Icon name="progress_activity" size={16} className="animate-spin mx-auto" /> : t('app.save')}
-                  </button>
+                  </Button>
                   <button onClick={() => setShowAddWatch(false)}
                     className="px-4 py-2 border border-border rounded-xl text-sm text-text3">
                     {t('app.cancel')}

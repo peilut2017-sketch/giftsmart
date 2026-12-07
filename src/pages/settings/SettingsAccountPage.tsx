@@ -12,6 +12,7 @@ import Icon from '../../components/ui/Icon'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { SettingsSubHeader, Card, Spinner, MenuItem, SL } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
+import Button from '../../components/ui/Button'
 
 // Phone had zero validation before this — anything, including "123", saved
 // straight through. Only checks shape (digit count after stripping separators),
@@ -223,10 +224,10 @@ export default function SettingsAccountPage() {
                 )}
                 <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('seller.profile.phone')} dir="ltr" className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-hidden focus:ring-2 focus:ring-primary/30" />
                 <div className="flex gap-2">
-                  <button onClick={saveProfile} disabled={savingProfile} className="flex-1 h-11 rounded-xl bg-primary text-white text-sm font-semibold disabled:opacity-60 flex items-center justify-center gap-2">
+                  <Button className="flex-1" onClick={saveProfile} disabled={savingProfile}>
                     {savingProfile && <Spinner size={15} color="#fff" />}
                     {t('app.save')}
-                  </button>
+                  </Button>
                   <button onClick={() => setEditName(false)} className="flex-1 h-11 rounded-xl bg-bg text-text2 text-sm font-semibold">{t('app.cancel')}</button>
                 </div>
               </div>
@@ -318,14 +319,11 @@ export default function SettingsAccountPage() {
               </div>
 
               <div className="flex gap-2">
-                <button
-                  onClick={changePassword}
-                  disabled={passwordChanging || !currentPass || !newPass || !newPass2}
-                  className="flex-1 bg-primary text-white py-2.5 rounded-xl text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-2"
-                >
+                <Button size="sm" className="flex-1" onClick={changePassword}
+                  disabled={passwordChanging || !currentPass || !newPass || !newPass2}>
                   {passwordChanging && <Spinner size={16} color="#fff" />}
                   {passwordChanging ? t('account.changing') : isUnifiedVault ? t('account.change.pass.vault') : t('account.change.pass.button')}
-                </button>
+                </Button>
                 <button
                   onClick={() => {
                     setEditPass(false)

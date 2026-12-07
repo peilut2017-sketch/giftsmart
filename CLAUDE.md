@@ -11,11 +11,11 @@ GiftSmart is a Hebrew-first (RTL) gift-card / voucher wallet PWA. Users store vo
 | Layer | Technology |
 |---|---|
 | Frontend | React 19, TypeScript, Vite 8 |
-| Styling | Tailwind CSS 3, Framer Motion (route animations) |
+| Styling | Tailwind CSS 4 (CSS-first `@theme` in `src/index.css`), Liquid Glass UI kit (WebGL2), Framer Motion (route animations) |
 | Routing | React Router v7 |
 | Backend | Supabase (Postgres + Auth + Realtime + Edge Functions) |
 | Deployment | Vercel (SPA: all paths rewrite to `/index.html`) |
-| Extras | Tesseract.js (OCR), jsbarcode / qrcode (code display), Recharts (stats), jsPDF (export) |
+| Extras | `@ui-sdk/core` + `@ui-sdk/react` (pinned beta, behaviour layer of the glass kit), Tesseract.js (OCR), jsbarcode / qrcode (code display), Recharts (stats), jsPDF (export) |
 
 Required env vars (`VITE_` prefix = exposed to browser):
 
@@ -125,6 +125,20 @@ Two independent OCR paths behind the "scan photo" button in `VoucherForm.tsx`, g
 - **Pull-to-refresh:** render `<PullToRefresh onRefresh={...} />` once inside a page that scrolls the window. It draws only a floating indicator (no wrapper/transform, so fixed modals keep working). Currently on Home, Vouchers, Archive and Marketplace.
 - **Card → detail transitions** (`src/lib/viewTransition.ts`, `useViewTransitionNavigate`): put `data-vt-id="v:<id>"` (or `l:<id>`, `s:<path>`) on the card, `data-vt-hero="<same id>"` on the detail page's hero, and navigate with `goTo(path, { id })` / `goBack()`. Needs no router data-mode. Falls back to the framer route transition when View Transitions are unsupported or motion is reduced. Gotchas that cost time: (1) Chromium runs **no rAF callbacks** while the transition's update callback is pending, so anything it waits on must use timers/microtasks — hence `AnimatedRoutes`' `'vt'` mode with an exit that animates nothing; (2) a `view-transition-name` element is a backdrop root, so never name an ancestor of a `backdrop-filter` element; (3) lazy routes are preloaded (`routePreload.ts`) so the new page isn't captured as a Suspense spinner.
 - **Bottom nav glass:** the frosted material is the `::before` layer of `.bottom-nav`, not the nav itself. The sliding pill has its own `backdrop-filter`, and in Chromium a backdrop-filter nested inside another one only blurs its parent, never the page — which is why the nav looked flat white off iPhone.
+
+### Design language: Liquid Glass (`src/components/liquid-glass/`, skill: `.claude/skills/liquid-glass/`)
+
+The UI's material is the open-source **Liquid Glass UI** kit (bilalgursen/liquid-glass, MIT): controls drawn in WebGL2 with real refraction, one verb per component (see the skill's "Pick by the verb" table). Without WebGL2, or before the first frame, every component shows its own plain frosted CSS look — add no fallbacks of your own.
+
+- **Never edit files in `src/components/liquid-glass/`** — they are vendored byte-for-byte (excluded from eslint; `erasableSyntaxOnly` is off in `tsconfig.app.json` only because the kit uses constructor parameter properties). Customise through props, `className` (`bg-*`, `text-*`, sizes) and the `--glass-tint` variable. `@ui-sdk/*` are pinned to the exact beta the kit was written against: don't bump them blindly.
+- **Use the app wrappers, not the raw kit, in feature code:** `ui/Button` (primary/danger = tinted brand glass, secondary = clear glass, ghost = quiet text), `ui/Switch`, `ui/Checkbox`, `ConfirmDialog` (a `GlassDialog` alert), `GlassTabs` for segmented controls / tab bars, `GlassInput` for hero fields (login), `BottomNav` (glass capsule + `GlassLens`).
+- **Toasts:** `import toast from '…/lib/toast'` — a `react-hot-toast`-compatible shim (`toast`, `.success`, `.error`, `.dismiss`, `.promise`, `{ icon, duration, action: { label, onAction } }`) over `GlassToaster`, mounted once in `App.tsx`. Prefer `action` for "Undo" instead of putting a button in the message.
+- **Glass needs something to bend.** The page has soft colour washes (`--ambient-*` on `body`), cards stay solid. Clear glass over a flat panel reads grey → use `material="tinted"` + a `bg-*` class (what `ui/Button` does).
+- **The glass reads colours from CSS, but `color` props on Switch/Checkbox take a literal hex** (they can't read `var(--…)`): the wrappers pick `BRAND_COLOR[theme]`.
+- **Native fields:** every boxed `<input>/<textarea>/<select>` (class token `border`) gets the glass-field look from `index.css` automatically. The native input inside a `GlassInput` is excluded via `[data-glass-host]`.
+- **Plain `<button>`s** get a CSS skin from `index.css` (lit top edge / frosted fill) — migrate real CTAs to `ui/Button` rather than adding more bare ones.
+- **Modals/sheets:** `useBodyScrollLock` mirrors open modals on `<html data-modal-open>`, which hides the floating nav (so its glass can't bleed through). `BottomSheet` calls `followGlass()` on its panel when it slides.
+- **Tailwind 4 notes:** `dark:` is bound to `[data-theme=dark]` (`@custom-variant`), not the OS preference. The `@theme inline` block maps utilities to the `--c-*` runtime tokens. Unlayered CSS in `index.css` beats utilities, so keep new component rules in `@layer components` when utilities must be able to override them.
 
 ### Subscription / limits
 

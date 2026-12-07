@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useT } from '../../lib/i18n'
 import type { MarketplaceListing } from '../../types'
 import Icon from '../ui/Icon'
+import Button from '../ui/Button'
 
 // ─── My Listing Row (seller view) ────────────────────────────────────────────
 function MyListingRow({
@@ -65,16 +66,13 @@ function MyListingRow({
             </p>
           )}
           <div className="flex gap-2">
-            <button
-              disabled={confirming}
+            <Button size="sm" className="flex-1" disabled={confirming}
               onClick={async () => {
                 setConfirming(true)
                 try { await onConfirm() } finally { setConfirming(false) }
-              }}
-              className="flex-1 py-2 bg-primary text-white rounded-xl text-sm font-semibold disabled:opacity-50"
-            >
+              }}>
               {confirming ? <Icon name="progress_activity" size={16} className="animate-spin mx-auto" /> : t('market.confirm.received')}
-            </button>
+            </Button>
             <button
               onClick={onReport}
               className="p-2 rounded-xl border border-error/30 text-error"

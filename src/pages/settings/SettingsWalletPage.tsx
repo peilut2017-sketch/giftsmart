@@ -10,6 +10,7 @@ import Icon from '../../components/ui/Icon'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { SettingsSubHeader, Card, SL, Spinner, Switch } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
+import Button from '../../components/ui/Button'
 
 const APP_URL = import.meta.env.VITE_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '')
 
@@ -265,14 +266,11 @@ export default function SettingsWalletPage() {
                     </div>
                   )}
 
-                  <button
-                    onClick={handleSaveClubs}
-                    disabled={savingClubs}
-                    className="w-full py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50 flex items-center justify-center gap-2 bg-primary"
-                  >
+                  <Button size="sm" fullWidth onClick={handleSaveClubs}
+                    disabled={savingClubs}>
                     {savingClubs ? <Spinner size={16} color="#fff" /> : <Icon name="check" size={16} />}
                     {t('app.save')}
-                  </button>
+                  </Button>
                 </>
               )}
             </div>

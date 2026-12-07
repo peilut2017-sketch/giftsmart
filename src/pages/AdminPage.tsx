@@ -14,6 +14,7 @@ import type { SuperVoucher, DiscountClub, DiscountBusiness, DiscountDeal, Discou
 import ConfirmDialog from '../components/ConfirmDialog'
 import { SUPER_VOUCHER_STORES } from '../types'
 import { usePageView } from '../hooks/usePageView'
+import Button from '../components/ui/Button'
 
 
 interface UserRow {
@@ -1354,13 +1355,10 @@ export default function AdminPage() {
               >
                 {userActionBusy ? 'מוחק…' : 'מחק נתונים בלבד (שמור חשבון)'}
               </button>
-              <button
-                onClick={() => handleDeleteUser(deleteTarget)}
-                disabled={userActionBusy || deleteConfirmText.trim() !== 'מחק'}
-                className="w-full py-3 bg-red-500 hover:bg-red-600 text-white rounded-2xl font-medium text-sm transition-colors disabled:opacity-40"
-              >
+              <Button variant="danger" fullWidth onClick={() => handleDeleteUser(deleteTarget)}
+                disabled={userActionBusy || deleteConfirmText.trim() !== 'מחק'}>
                 {userActionBusy ? 'מוחק…' : 'מחק משתמש לגמרי כולל נתונים'}
-              </button>
+              </Button>
               <button
                 onClick={closeUserActionModal}
                 disabled={userActionBusy}
@@ -1570,13 +1568,10 @@ export default function AdminPage() {
                   </div>
                   {req.status === 'pending' && (
                     <div className="flex gap-2 mt-2">
-                      <button
-                        onClick={() => handleAccessDecision(req.user_id, 'approved')}
-                        disabled={handlingAccess === req.user_id}
-                        className="flex-1 py-1.5 bg-green-500 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
-                      >
+                      <Button size="sm" className="flex-1" onClick={() => handleAccessDecision(req.user_id, 'approved')}
+                        disabled={handlingAccess === req.user_id}>
                         {handlingAccess === req.user_id ? '...' : 'אשר'}
-                      </button>
+                      </Button>
                       <button
                         onClick={() => handleAccessDecision(req.user_id, 'rejected')}
                         disabled={handlingAccess === req.user_id}
@@ -1885,7 +1880,7 @@ export default function AdminPage() {
                 גלובלי — יוצג לכל המשתמשים
 </Checkbox>
               <div className="flex gap-2">
-                <button onClick={handleAddSV} className="flex-1 bg-green-500 text-white py-2 rounded-xl text-sm">הוסף</button>
+                <Button size="sm" className="flex-1" onClick={handleAddSV}>הוסף</Button>
                 <button onClick={() => setShowAddSV(false)} className="flex-1 bg-gray-200 py-2 rounded-xl text-sm">ביטול</button>
               </div>
             </div>
@@ -3089,13 +3084,10 @@ export default function AdminPage() {
                           {sub.status === 'pending' && (
                             <div className="pt-1 space-y-2">
                               <div className="flex gap-2">
-                                <button
-                                  onClick={() => handleApproveSubmission(sub)}
-                                  disabled={approvingId === sub.id}
-                                  className="flex-1 py-1.5 bg-green-600 text-white rounded-xl text-xs font-semibold disabled:opacity-50 flex items-center justify-center gap-1"
-                                >
+                                <Button size="sm" className="flex-1" onClick={() => handleApproveSubmission(sub)}
+                                  disabled={approvingId === sub.id}>
                                   {approvingId === sub.id ? '...' : t('admin.submissions.approve')}
-                                </button>
+                                </Button>
                                 <button
                                   onClick={() => editingSubmission === sub.id ? setEditingSubmission(null) : openEditSubmission(sub)}
                                   className="flex-1 py-1.5 bg-blue-50 text-blue-600 border border-blue-200 rounded-xl text-xs font-semibold"
@@ -3237,9 +3229,9 @@ export default function AdminPage() {
                       <Checkbox checked={clubForm.is_active} onChange={v => setClubForm(f => ({ ...f, is_active: v }))}>
 פעיל
 </Checkbox>
-                      <button onClick={handleSaveClub} disabled={savingDiscount || !clubForm.name} className="w-full py-2.5 bg-green-600 text-white rounded-xl text-sm font-semibold disabled:opacity-50">
+                      <Button size="sm" fullWidth onClick={handleSaveClub} disabled={savingDiscount || !clubForm.name}>
                         {savingDiscount ? '...' : t('app.save')}
-                      </button>
+                      </Button>
                     </div>
                   )}
 
@@ -3288,9 +3280,9 @@ export default function AdminPage() {
                         <input className="w-full border rounded-xl px-3 py-2 text-sm" placeholder="תגיות (מופרדות בפסיק: קפה, מסעדה)" value={businessForm.tags} onChange={e => setBusinessForm(f => ({ ...f, tags: e.target.value }))} />
                         <p className="text-xs text-gray-400 mt-1">לדוגמה: קפה, ארוחת בוקר, מסעדות</p>
                       </div>
-                      <button onClick={handleSaveBusiness} disabled={savingDiscount || !businessForm.name} className="w-full py-2.5 bg-green-600 text-white rounded-xl text-sm font-semibold disabled:opacity-50">
+                      <Button size="sm" fullWidth onClick={handleSaveBusiness} disabled={savingDiscount || !businessForm.name}>
                         {savingDiscount ? '...' : t('app.save')}
-                      </button>
+                      </Button>
                     </div>
                   )}
 
@@ -3355,9 +3347,9 @@ export default function AdminPage() {
                               <option value="loyalty_club">{t('settings.clubs.loyalty_club')}</option>
                             </select>
                             <div className="flex gap-2">
-                              <button onClick={handleQuickAddClub} disabled={savingQuick || !quickClubForm.name.trim()} className="flex-1 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold disabled:opacity-50">
+                              <Button size="sm" className="flex-1" onClick={handleQuickAddClub} disabled={savingQuick || !quickClubForm.name.trim()}>
                                 {savingQuick ? '...' : 'הוסף ובחר'}
-                              </button>
+                              </Button>
                               <button onClick={() => setShowQuickClub(false)} className="px-3 py-1.5 text-xs text-gray-500 bg-white border rounded-lg">{t('app.cancel')}</button>
                             </div>
                           </div>
@@ -3383,9 +3375,9 @@ export default function AdminPage() {
                             <input className="w-full border rounded-lg px-2.5 py-1.5 text-sm" placeholder="שם העסק *" value={quickBizForm.name} onChange={e => setQuickBizForm(f => ({ ...f, name: e.target.value }))} autoFocus />
                             <input className="w-full border rounded-lg px-2.5 py-1.5 text-sm" placeholder="תגיות (קפה, מסעדה...)" value={quickBizForm.tags} onChange={e => setQuickBizForm(f => ({ ...f, tags: e.target.value }))} />
                             <div className="flex gap-2">
-                              <button onClick={handleQuickAddBiz} disabled={savingQuick || !quickBizForm.name.trim()} className="flex-1 py-1.5 bg-green-600 text-white rounded-lg text-xs font-semibold disabled:opacity-50">
+                              <Button size="sm" className="flex-1" onClick={handleQuickAddBiz} disabled={savingQuick || !quickBizForm.name.trim()}>
                                 {savingQuick ? '...' : 'הוסף ובחר'}
-                              </button>
+                              </Button>
                               <button onClick={() => setShowQuickBiz(false)} className="px-3 py-1.5 text-xs text-gray-500 bg-white border rounded-lg">{t('app.cancel')}</button>
                             </div>
                           </div>
@@ -3464,9 +3456,9 @@ export default function AdminPage() {
                         )}
                       </div>
 
-                      <button onClick={handleSaveDeal} disabled={savingDiscount || !dealForm.club_id || !dealForm.business_id || !dealForm.title} className="w-full py-2.5 bg-green-600 text-white rounded-xl text-sm font-semibold disabled:opacity-50">
+                      <Button size="sm" fullWidth onClick={handleSaveDeal} disabled={savingDiscount || !dealForm.club_id || !dealForm.business_id || !dealForm.title}>
                         {savingDiscount ? '...' : t('app.save')}
-                      </button>
+                      </Button>
                     </div>
                   )}
 
@@ -3664,21 +3656,15 @@ export default function AdminPage() {
                         />
                       )}
                       <div className="flex gap-2">
-                        <button
-                          onClick={() => handleSellerProfileDecision(sp.user_id, 'verified')}
-                          disabled={updatingSellerProfile === sp.user_id}
-                          className="flex-1 py-1.5 bg-green-500 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
-                        >
+                        <Button size="sm" className="flex-1" onClick={() => handleSellerProfileDecision(sp.user_id, 'verified')}
+                          disabled={updatingSellerProfile === sp.user_id}>
                           {updatingSellerProfile === sp.user_id ? '...' : t('admin.sellers.approve')}
-                        </button>
+                        </Button>
                         {showRejectNoteFor === sp.user_id ? (
-                          <button
-                            onClick={() => handleSellerProfileDecision(sp.user_id, 'rejected')}
-                            disabled={updatingSellerProfile === sp.user_id}
-                            className="flex-1 py-1.5 bg-red-500 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
-                          >
+                          <Button size="sm" variant="danger" className="flex-1" onClick={() => handleSellerProfileDecision(sp.user_id, 'rejected')}
+                            disabled={updatingSellerProfile === sp.user_id}>
                             {updatingSellerProfile === sp.user_id ? '...' : 'שלח דחייה'}
-                          </button>
+                          </Button>
                         ) : (
                           <button
                             onClick={() => setShowRejectNoteFor(sp.user_id)}

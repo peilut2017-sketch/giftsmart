@@ -207,13 +207,10 @@ export default function BulkListPage() {
         ) : (
           <>
             {/* Select all bar */}
-            <button
-              onClick={toggleAll}
-              className="w-full flex items-center gap-2 px-4 py-2.5 bg-surface rounded-card border border-border shadow-card text-sm font-medium text-text2"
-            >
+            <Button size="sm" variant="secondary" fullWidth onClick={toggleAll}>
               <Icon name={entries.every(e => e.selected) ? 'check_box' : 'check_box_outline_blank'} size={18} color={entries.every(e => e.selected) ? 'var(--c-primary)' : 'var(--c-text3)'} />
               {entries.every(e => e.selected) ? t('bulk.deselect.all') : t('bulk.select.all')}
-            </button>
+            </Button>
 
             {entries.map(entry => {
               const v = entry.voucher

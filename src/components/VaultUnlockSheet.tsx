@@ -119,14 +119,11 @@ export default function VaultUnlockSheet({ open, onClose, onUnlocked, contextLab
         {contextLabel && <p className="text-sm text-text2 -mt-1">{contextLabel}</p>}
 
         {biometricAvailable && (
-          <button
-            onClick={handleBiometric}
-            disabled={bioBusy}
-            className="w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-linear-to-br from-primary-mid to-primary-dark text-white font-bold text-[15px] shadow-fab active:scale-[0.98] transition-transform disabled:opacity-60"
-          >
+          <Button fullWidth onClick={handleBiometric}
+            disabled={bioBusy}>
             <Icon name="fingerprint" size={22} />
             {bioBusy ? t('vault.unlock.bio.waiting') : t('vault.unlock.bio.button')}
-          </button>
+          </Button>
         )}
 
         {!showRecovery ? (

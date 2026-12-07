@@ -1,3 +1,4 @@
+import { GlassTabs } from '../components/liquid-glass'
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { EASE_OUT } from '../lib/motion'
@@ -1477,14 +1478,17 @@ export default function CheckoutPage() {
               </button>
               {shareTab === 'gift' && (
                 <div className="mt-4 space-y-4">
-                  <div className="flex bg-bg rounded-2xl p-1">
-                    <button onClick={() => { setGiftMode('link'); setGiftLink(null) }} className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-xl transition ${giftMode === 'link' ? 'bg-surface shadow-sm text-primary' : 'text-text3'}`}>
-                      <Icon name="link" size={14} /> {t('checkout.gift.create.link')}
-                    </button>
-                    <button onClick={() => { setGiftMode('email'); setGiftLink(null) }} className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium rounded-xl transition ${giftMode === 'email' ? 'bg-surface shadow-sm text-primary' : 'text-text3'}`}>
-                      <Icon name="mail" size={14} /> {t('checkout.gift.send.email')}
-                    </button>
-                  </div>
+                  <GlassTabs
+                    aria-label={t('checkout.gift.create.link')}
+                    size="md"
+                    className="w-full"
+                    value={giftMode}
+                    onValueChange={(v: string) => { setGiftMode(v as typeof giftMode); setGiftLink(null) }}
+                    options={[
+                      { value: 'link', label: t('checkout.gift.create.link'), icon: <Icon name="link" size={14} /> },
+                      { value: 'email', label: t('checkout.gift.send.email'), icon: <Icon name="mail" size={14} /> },
+                    ]}
+                  />
                   {giftMode === 'email' && (
                     <div className="relative">
                       <span className="absolute right-3 top-1/2 -translate-y-1/2"><Icon name="mail" size={16} color="var(--c-text3)" /></span>

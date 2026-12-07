@@ -7,6 +7,7 @@ import { useT } from '../lib/i18n'
 import toast from '../lib/toast'
 import Icon from './ui/Icon'
 import { SHEET_Z_INDEX } from './ui/BottomSheet'
+import Button from './ui/Button'
 
 // Empty (not '#') when unconfigured — the CTA then explains instead of opening a
 // blank tab and silently closing the sheet (invisible revenue loss).
@@ -99,12 +100,9 @@ export default function UpgradeSheet() {
           <p className="text-xs text-text3 mt-0.5">{t('listing.valid_until')} {timeSuccess.until}</p>
         )}
       </div>
-      <button
-        onClick={() => { setTimeSuccess(null); closeUpgradeSheet() }}
-        className="w-full bg-primary text-white py-3 rounded-2xl font-bold text-base"
-      >
+      <Button fullWidth onClick={() => { setTimeSuccess(null); closeUpgradeSheet() }}>
         {t('upgrade.success.cta')}
-      </button>
+      </Button>
     </div>
   )
 

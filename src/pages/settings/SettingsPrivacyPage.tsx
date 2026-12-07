@@ -11,6 +11,7 @@ import VaultSetupSheet from '../../components/VaultSetupSheet'
 import VaultUnlockSheet from '../../components/VaultUnlockSheet'
 import { SettingsSubHeader, Card, SL, Spinner, Switch } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
+import Button from '../../components/ui/Button'
 
 export default function SettingsPrivacyPage() {
   usePageView('settings_privacy')
@@ -328,10 +329,10 @@ export default function SettingsPrivacyPage() {
                     autoFocus
                   />
                   <div className="flex gap-2">
-                    <button onClick={handleRegenerateRecovery} disabled={regeneratingKey || !regenPass} className="flex-1 py-2.5 bg-primary text-white rounded-xl text-xs font-semibold disabled:opacity-50 flex items-center justify-center gap-1.5">
+                    <Button size="sm" className="flex-1" onClick={handleRegenerateRecovery} disabled={regeneratingKey || !regenPass}>
                       {regeneratingKey && <Spinner size={13} />}
                       {doors?.recovery ? t('privacy.recovery.regen') : t('privacy.recovery.create')}
-                    </button>
+                    </Button>
                     <button onClick={() => { setRegenConfirm(false); setRegenPass('') }} className="flex-1 py-2.5 bg-bg text-text2 rounded-xl text-xs">{t('app.cancel')}</button>
                   </div>
                 </div>
@@ -398,9 +399,9 @@ export default function SettingsPrivacyPage() {
                       <div className="space-y-2 pt-1">
                         <input type="password" placeholder={t('privacy.vault.pass.current.placeholder')} value={migrateVaultPass} onChange={e => setMigrateVaultPass(e.target.value)} className="w-full px-3 py-2.5 border border-primary/20 rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" dir="ltr" autoComplete="current-password" />
                         <div className="flex gap-2">
-                          <button onClick={handleMigrateVault} disabled={migrating || !migrateVaultPass} className="flex-1 py-2.5 bg-primary text-white rounded-xl text-xs font-semibold disabled:opacity-50">
+                          <Button size="sm" className="flex-1" onClick={handleMigrateVault} disabled={migrating || !migrateVaultPass}>
                             {migrating ? t('privacy.migrating') : t('privacy.migrate.button')}
-                          </button>
+                          </Button>
                           <button onClick={() => { setShowMigrateSection(false); setMigrateVaultPass(''); setMigrateLoginPass('') }} className="flex-1 py-2.5 bg-bg text-text2 rounded-xl text-xs">{t('app.cancel')}</button>
                         </div>
                       </div>
@@ -414,9 +415,9 @@ export default function SettingsPrivacyPage() {
                     <input type="password" value={vaultNewPass} onChange={e => setVaultNewPass(e.target.value)} placeholder={t('account.pass.new.placeholder')} className="w-full px-4 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" dir="ltr" autoComplete="new-password" name="vault-new-password" />
                     <input type="password" value={vaultNewPass2} onChange={e => setVaultNewPass2(e.target.value)} placeholder={t('account.pass.confirm.placeholder')} className="w-full px-4 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" dir="ltr" autoComplete="new-password" name="vault-new-password-confirm" />
                     <input type="text" value={vaultNewHint} onChange={e => setVaultNewHint(e.target.value)} placeholder={t('privacy.new.hint.placeholder')} className="w-full px-4 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" autoComplete="off" name="vault-new-hint" />
-                    <button onClick={handleChangeVaultPassphrase} disabled={vaultChanging || !vaultOldPass || !vaultNewPass || !vaultNewPass2} className="w-full py-2.5 bg-primary text-white rounded-xl text-sm font-semibold disabled:opacity-50">
+                    <Button size="sm" fullWidth onClick={handleChangeVaultPassphrase} disabled={vaultChanging || !vaultOldPass || !vaultNewPass || !vaultNewPass2}>
                       {vaultChanging ? t('privacy.reencrypting') : t('e2ee.change')}
-                    </button>
+                    </Button>
                   </>
                 )}
 
@@ -446,9 +447,9 @@ export default function SettingsPrivacyPage() {
                       </p>
                       <input type="password" placeholder={t('privacy.verify.vault.pass')} value={encryptAllPass} onChange={e => setEncryptAllPass(e.target.value)} className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30" dir="ltr" autoComplete="current-password" />
                       <div className="flex gap-2">
-                        <button onClick={handleEncryptAll} disabled={encryptingAll || !encryptAllPass} className="flex-1 py-2.5 bg-primary text-white rounded-xl text-xs font-semibold disabled:opacity-50">
+                        <Button size="sm" className="flex-1" onClick={handleEncryptAll} disabled={encryptingAll || !encryptAllPass}>
                           {encryptProgress ? t('privacy.encrypting.progress', { done: encryptProgress.done, total: encryptProgress.total }) : encryptingAll ? t('privacy.encrypting') : t('privacy.encrypt.all.button')}
-                        </button>
+                        </Button>
                         <button onClick={() => { setEncryptAllConfirm(false); setEncryptAllPass('') }} className="flex-1 py-2.5 bg-bg text-text2 rounded-xl text-xs">{t('app.cancel')}</button>
                       </div>
                     </div>
@@ -493,13 +494,10 @@ export default function SettingsPrivacyPage() {
                         autoComplete="off"
                       />
                       <div className="flex gap-2">
-                        <button
-                          onClick={() => { resetVault(); toast.success(t('privacy.reset.done')); setVaultResetConfirm(false); setResetTyped(''); setShowVaultSection(false); refreshDoors() }}
-                          disabled={resetTyped.trim() !== 'מחק'}
-                          className="flex-1 py-2.5 bg-error text-white rounded-xl text-xs font-semibold disabled:opacity-40"
-                        >
+                        <Button size="sm" variant="danger" className="flex-1" onClick={() => { resetVault(); toast.success(t('privacy.reset.done')); setVaultResetConfirm(false); setResetTyped(''); setShowVaultSection(false); refreshDoors() }}
+                          disabled={resetTyped.trim() !== 'מחק'}>
                           {t('e2ee.reset')}
-                        </button>
+                        </Button>
                         <button onClick={() => { setVaultResetConfirm(false); setResetTyped('') }} className="flex-1 py-2.5 bg-bg text-text2 rounded-xl text-xs">{t('app.cancel')}</button>
                       </div>
                     </div>

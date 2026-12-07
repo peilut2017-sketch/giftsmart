@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { X, Shield, Gift, Camera, MessageSquare, BarChart2, Bell, Users, Rocket } from 'lucide-react'
 import { SHEET_SPRING, BACKDROP_FADE } from '../lib/motion'
+import Button from './ui/Button'
 
 interface Props {
   userId: string
@@ -91,13 +92,10 @@ export default function WelcomeModal({ userId }: Props) {
 
         {/* Footer */}
         <div className="p-4 border-t safe-area-bottom">
-          <button
-            onClick={dismiss}
-            className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3.5 rounded-2xl font-semibold shadow-md flex items-center justify-center gap-2"
-          >
+          <Button fullWidth onClick={dismiss}>
             <Rocket className="w-4 h-4" />
             בואו נתחיל!
-          </button>
+          </Button>
         </div>
       </motion.div>
     </motion.div>

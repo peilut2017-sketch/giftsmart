@@ -26,6 +26,7 @@ import { supabase } from '../lib/supabase'
 import { useE2EE } from '../contexts/E2EEContext'
 import { isEncryptedField } from '../lib/e2ee'
 import { haptic } from '../lib/haptics'
+import Button from './ui/Button'
 
 // Wizard step ids (add mode only; edit mode renders everything at once)
 const STEP_STORE = 1
@@ -651,9 +652,9 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
         {showScanner && (
           <div className="p-4 bg-gray-900 border-b border-border relative">
             <div id={scannerDivId} className="w-full rounded-xl overflow-hidden" />
-            <button onClick={stopScanner} className="mt-2 w-full bg-error text-white py-2 rounded-xl text-sm font-medium" type="button">
+            <Button size="sm" variant="danger" fullWidth className="mt-2" onClick={stopScanner} type="button">
               {t('app.close')}
-            </button>
+            </Button>
           </div>
         )}
 
@@ -771,9 +772,9 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                       className={`${inputCls} resize-none`}
                     />
                     <div className="flex gap-2">
-                      <button type="button" onClick={applySms} disabled={!smsText.trim()} className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold disabled:opacity-50">
+                      <Button size="sm" className="flex-1" type="button" onClick={applySms} disabled={!smsText.trim()}>
                         {t('form.sms.analyze')}
-                      </button>
+                      </Button>
                       <button type="button" onClick={() => { setShowSmsPaste(false); setSmsText('') }} className="px-4 py-2.5 rounded-xl bg-surface border border-border text-text2 text-sm">
                         {t('app.cancel')}
                       </button>
@@ -1136,21 +1137,18 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
         {/* Footer */}
         <div className="p-4 border-t border-border safe-area-bottom">
           {showAll ? (
-            <button onClick={() => handleSubmit()} disabled={loading} className="w-full bg-linear-to-r from-primary-mid to-primary-dark text-white py-3.5 rounded-2xl font-semibold shadow-fab hover:brightness-105 transition disabled:opacity-70">
+            <Button fullWidth onClick={() => handleSubmit()} disabled={loading}>
               {loading ? t('app.loading') : t('app.save')}
-            </button>
+            </Button>
           ) : step === STEP_SUCCESS ? (
             <div className="space-y-2">
               {savedSummary?.id && (
-                <button
-                  onClick={() => { onClose(); navigate(`/checkout/${savedSummary.id}`) }}
-                  className="w-full py-3.5 rounded-2xl font-bold text-white bg-linear-to-r from-primary-mid to-primary-dark shadow-fab"
-                >
+                <Button fullWidth onClick={() => { onClose(); navigate(`/checkout/${savedSummary.id}`) }}>
                   {t('form.view.voucher')}
-                </button>
+                </Button>
               )}
               <div className="flex gap-2">
-                <button onClick={resetForm} className="flex-1 py-3.5 rounded-2xl font-bold text-primary border border-primary/40 bg-surface">{t('form.add.another')}</button>
+                <Button variant="secondary" className="flex-1 text-primary border-primary/40" onClick={resetForm}>{t('form.add.another')}</Button>
                 <button onClick={onClose} className={`flex-1 py-3.5 rounded-2xl font-bold ${savedSummary?.id ? 'text-text2 bg-bg' : 'text-white bg-linear-to-r from-primary-mid to-primary-dark shadow-fab'}`}>{t('form.done')}</button>
               </div>
             </div>
@@ -1161,11 +1159,11 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   <button onClick={goBack} className="px-6 py-3.5 rounded-2xl font-bold text-text2 bg-bg">{t('form.back')}</button>
                 )}
                 {step === STEP_DETAILS ? (
-                  <button onClick={() => handleSubmit()} disabled={loading} className="flex-1 bg-linear-to-r from-primary-mid to-primary-dark text-white py-3.5 rounded-2xl font-semibold shadow-fab disabled:opacity-70">
+                  <Button className="flex-1" onClick={() => handleSubmit()} disabled={loading}>
                     {loading ? t('app.loading') : t('form.add.voucher')}
-                  </button>
+                  </Button>
                 ) : (
-                  <button onClick={goNext} className="flex-1 bg-linear-to-r from-primary-mid to-primary-dark text-white py-3.5 rounded-2xl font-semibold shadow-fab">{t('form.next')}</button>
+                  <Button className="flex-1" onClick={goNext}>{t('form.next')}</Button>
                 )}
               </div>
               {/* Once the two required fields are in, let the user save immediately

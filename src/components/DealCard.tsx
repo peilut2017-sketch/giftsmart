@@ -5,6 +5,7 @@ import { useT } from '../lib/i18n'
 import Icon from './ui/Icon'
 import BottomSheet from './ui/BottomSheet'
 import type { DiscountDeal } from '../types'
+import Button from './ui/Button'
 
 const STORE_PALETTE = [
   '#8b5cf6', '#f59e0b', '#3b82f6', '#ec4899', '#10b981',
@@ -260,13 +261,10 @@ function DealDetailSheet({ deal, onClose }: { deal: DiscountDeal; onClose: () =>
               dir="rtl"
             />
             <div className="flex gap-2">
-              <button
-                onClick={handleSubmitReport}
-                disabled={!reportReason || reportLoading}
-                className="flex-1 py-2 text-xs font-semibold bg-error text-white rounded-xl disabled:opacity-50 active:scale-95 transition-transform"
-              >
+              <Button size="sm" variant="danger" className="flex-1" onClick={handleSubmitReport}
+                disabled={!reportReason || reportLoading}>
                 {reportLoading ? '…' : t('deal.report.submit')}
-              </button>
+              </Button>
               <button
                 onClick={() => { setShowReport(false); setReportReason(''); setReportDetails('') }}
                 className="px-4 py-2 text-xs text-text3 bg-bg rounded-xl"

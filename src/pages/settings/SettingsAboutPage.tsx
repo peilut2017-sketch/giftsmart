@@ -10,6 +10,7 @@ import Icon from '../../components/ui/Icon'
 import { SettingsSubHeader, Card, SL, MenuItem } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
 import { APP_VERSION } from '../../lib/version'
+import Button from '../../components/ui/Button'
 // Delete-account / sign-out live in the hub's Danger Zone, not here — About is purely
 // informational (onboarding replay, legal links, admin link).
 
@@ -176,10 +177,10 @@ export default function SettingsAboutPage() {
                     </select>
                   </div>
                   <textarea value={supportBody} onChange={e => setSupportBody(e.target.value)} placeholder={t('about.body.placeholder')} rows={3} className="w-full px-3 py-2 border border-border rounded-xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none" />
-                  <button onClick={sendSupportMessage} disabled={sendingSupport} className="w-full bg-primary text-white py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50">
+                  <Button size="sm" fullWidth onClick={sendSupportMessage} disabled={sendingSupport}>
                     <Icon name="send" size={16} />
                     {sendingSupport ? t('about.sending') : t('about.send.message')}
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <div className="p-4 flex flex-col items-center gap-2 text-center">

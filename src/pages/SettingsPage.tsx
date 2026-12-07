@@ -13,6 +13,7 @@ import VaultSetupSheet from '../components/VaultSetupSheet'
 import { MenuItem, SL } from '../components/settings/SettingsUI'
 import { APP_VERSION } from '../lib/version'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
+import Button from '../components/ui/Button'
 
 interface CategoryDef { key: string; icon: string; title: string; desc: string; path: string; keywords: string }
 
@@ -111,12 +112,9 @@ export default function SettingsPage() {
                   </li>
                 ))}
               </ul>
-              <button
-                onClick={() => navigate('/login')}
-                className="w-full py-3 rounded-2xl bg-primary text-white font-bold text-sm"
-              >
+              <Button fullWidth onClick={() => navigate('/login')}>
                 {t('guest.cta.button')}
-              </button>
+              </Button>
             </div>
           </div>
         )}

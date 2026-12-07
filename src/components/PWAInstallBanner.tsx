@@ -4,6 +4,7 @@ import { Download, X, Share, SquarePlus } from 'lucide-react'
 import { usePWAInstall } from '../hooks/usePWAInstall'
 import { useT } from '../lib/i18n'
 import { SHEET_SPRING, BACKDROP_FADE } from '../lib/motion'
+import Button from './ui/Button'
 
 export default function PWAInstallBanner() {
   const { t } = useT()
@@ -79,12 +80,9 @@ export default function PWAInstallBanner() {
                 <span className="text-sm text-text flex-1">{t('pwa.ios.step3')}</span>
               </li>
             </ol>
-            <button
-              onClick={() => setShowIOSGuide(false)}
-              className="w-full py-3 rounded-2xl bg-primary text-white font-semibold text-sm"
-            >
+            <Button fullWidth onClick={() => setShowIOSGuide(false)}>
               {t('pwa.ios.done')}
-            </button>
+            </Button>
           </motion.div>
         </motion.div>
         )}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ShieldCheck, Copy, CheckCircle, AlertTriangle, Download } from 'lucide-react'
 import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
+import Button from './ui/Button'
 
 interface Props {
   phrase: string
@@ -123,12 +124,9 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
               </p>
             </div>
 
-            <button
-              onClick={() => setStep('verify')}
-              className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md transition-colors duration-150"
-            >
+            <Button fullWidth onClick={() => setStep('verify')}>
               {t('recovery.saved.continue')}
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -160,13 +158,10 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
               <p className="text-xs text-error mb-3" role="alert">{t('recovery.verify.error')}</p>
             )}
 
-            <button
-              onClick={handleVerify}
-              disabled={verifyIndices.some(i => (checks[i] || '').length < 4)}
-              className="w-full bg-linear-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md disabled:opacity-40 transition-opacity duration-150 mb-2"
-            >
+            <Button fullWidth className="mb-2" onClick={handleVerify}
+              disabled={verifyIndices.some(i => (checks[i] || '').length < 4)}>
               {t('app.done')}
-            </button>
+            </Button>
             <button onClick={() => setStep('show')} className="w-full text-xs text-text3 py-2">
               {t('recovery.back.to.code')}
             </button>

@@ -1,3 +1,4 @@
+import { GlassTabs } from '../components/liquid-glass'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useDiscounts } from '../contexts/DiscountsContext'
@@ -418,28 +419,18 @@ export default function DiscountsPage() {
       )}
 
       {/* Tabs */}
-      <div className="px-4 mb-4 flex gap-1 bg-surface rounded-2xl p-1 border border-border">
-        <button
-          onClick={() => switchTab(false)}
-          className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-colors ${
-            !myOnly ? 'bg-bg text-text shadow-card' : 'text-text3'
-          }`}
-        >
-          {t('discounts.all_tab')}
-        </button>
-        <button
-          onClick={() => switchTab(true)}
-          className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-colors ${
-            myOnly ? 'bg-bg text-text shadow-card' : 'text-text3'
-          }`}
-        >
-          {t('discounts.my_tab')}
-          {userClubIds.length > 0 && (
-            <span className="ms-1.5 inline-flex items-center justify-center w-4 h-4 bg-primary text-white text-[9px] font-bold rounded-full">
-              ✓
-            </span>
-          )}
-        </button>
+      <div className="px-4 mb-4">
+        <GlassTabs
+          aria-label={t('discounts.all_tab')}
+          size="lg"
+          className="w-full"
+          value={myOnly ? 'mine' : 'all'}
+          onValueChange={(v: string) => switchTab(v === 'mine')}
+          options={[
+            { value: 'all', label: t('discounts.all_tab') },
+            { value: 'mine', label: <>{t('discounts.my_tab')}{userClubIds.length > 0 && <span className="ms-1.5 inline-flex items-center justify-center w-4 h-4 bg-primary text-white text-[9px] font-bold rounded-full">✓</span>}</> },
+          ]}
+        />
       </div>
 
       {/* Content */}

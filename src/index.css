@@ -210,8 +210,20 @@
 
 /* Auth screens' decorative gradient — theme-aware (the old Tailwind green-50
    gradient stayed blindingly light in dark mode). */
-.auth-bg { background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #f0fdfa 100%); }
-[data-theme="dark"] .auth-bg { background: linear-gradient(135deg, #0d1117 0%, #0f1a15 55%, #0d1117 100%); }
+.auth-bg {
+  background:
+    radial-gradient(42rem 30rem at 100% 0%, rgba(34,197,94,.30), transparent 60%),
+    radial-gradient(36rem 28rem at 0% 55%, rgba(251,191,36,.22), transparent 62%),
+    radial-gradient(40rem 30rem at 80% 105%, rgba(45,212,191,.28), transparent 60%),
+    linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #f0fdfa 100%);
+}
+[data-theme="dark"] .auth-bg {
+  background:
+    radial-gradient(42rem 30rem at 100% 0%, rgba(34,197,94,.22), transparent 60%),
+    radial-gradient(36rem 28rem at 0% 55%, rgba(245,158,11,.12), transparent 62%),
+    radial-gradient(40rem 30rem at 80% 105%, rgba(20,184,166,.18), transparent 60%),
+    linear-gradient(135deg, #0d1117 0%, #0f1a15 55%, #0d1117 100%);
+}
 
 [data-theme="dark"] .bg-white { background-color: var(--c-surface) !important; }
 [data-theme="dark"] .bg-gray-50 { background-color: #0d1117 !important; }
@@ -229,9 +241,9 @@
 [data-theme="dark"] .border-gray-100 { border-color: #21262d !important; }
 [data-theme="dark"] .border-gray-200 { border-color: #30363d !important; }
 [data-theme="dark"] .border-gray-300 { border-color: #484f58 !important; }
-[data-theme="dark"] input,
-[data-theme="dark"] textarea,
-[data-theme="dark"] select {
+[data-theme="dark"] input:not([data-glass-host] *),
+[data-theme="dark"] textarea:not([data-glass-host] *),
+[data-theme="dark"] select:not([data-glass-host] *) {
   background-color: rgba(13, 17, 23, 0.55) !important;
   color: #e6edf3 !important;
   border-color: rgba(255, 255, 255, 0.14) !important;
@@ -473,12 +485,14 @@ body {
 }
 
 /* ── Glass effect ─────────────────────────────────────────────── */
-.glass {
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  background: var(--glass-fill-strong);
-  box-shadow: var(--glass-edge), var(--glass-shadow);
-  border: 1px solid var(--glass-rim);
+@layer components {
+  .glass {
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    background: var(--glass-fill-strong);
+    box-shadow: var(--glass-edge), var(--glass-shadow);
+    border: 1px solid var(--glass-rim);
+  }
 }
 
 /* ── Bottom nav ───────────────────────────────────────────────── */
@@ -508,74 +522,10 @@ body {
   border-radius: 999px;
 }
 
-/* Layer 1 — the frosted material: blur + saturation of whatever scrolls underneath, a
-   tint whose strength follows the Settings → Appearance slider, a faint top sheen and
-   lit/shaded edges so it reads as a thick pane of glass rather than a white pill. */
-.bottom-nav::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,var(--nav-sheen)) 0%, rgba(255,255,255,0) 60%),
-    rgba(var(--nav-bg-rgb), var(--nav-tint));
-  /* 24px is about the ceiling for a blur that composites while the page scrolls under it
-     without janking mobile GPUs. */
-  backdrop-filter: blur(24px) saturate(190%) brightness(var(--nav-brightness));
-  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(var(--nav-brightness));
-  border: 1px solid var(--nav-border);
-  box-shadow:
-    var(--nav-shadow-outer),
-    inset 0 1px 0 var(--nav-edge-top),
-    inset 0 -1px 0 var(--nav-edge-bottom);
-}
+/* The material is drawn by <GlassCard> inside the nav (WebGL2 refraction; a plain frosted
+   panel without WebGL2), so the nav element itself carries no glass of its own. */
 
-/* Layer 2 — a gentle extra veil while scrolling down (see the scroll listener in
-   BottomNav.tsx) so labels stay legible over busy content. This used to be the solid
-   surface colour at 95% opacity, which turned the glass into a flat white bar exactly
-   when content is moving underneath it. Opacity-only: a positional nudge would be
-   decorative motion on an action that fires dozens of times a day. */
-.bottom-nav::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: rgba(var(--nav-bg-rgb), 0.3);
-  opacity: 0;
-  transition: opacity 250ms ease;
-  pointer-events: none;
-}
-.bottom-nav[data-scrolled="true"]::after {
-  opacity: 1;
-}
-
-/* A browser or device that can't blur what's behind (some Android builds, battery
-   saver) would show the page through a thin tint, unreadable. Without blur the tint has
-   to carry the contrast on its own. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .bottom-nav::before {
-    background: rgba(var(--nav-bg-rgb), 0.94);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .bottom-nav::before {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--c-surface);
-  }
-}
-
-@media (prefers-contrast: more) {
-  .bottom-nav::before {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--c-surface);
-    border-width: 1.5px;
-    border-color: var(--c-text);
-  }
-}
+html[data-modal-open] .bottom-nav { visibility: hidden; }
 
 /* Checkout's per-tab floating action button — floats above .bottom-nav with its own
    gap (not flush/merged), fully pill-shaped, matching the liquid-glass card language. */
@@ -602,6 +552,23 @@ input, select, textarea {
   font-family: 'Heebo', sans-serif;
   font-size: 16px !important;
 }
+
+/* ── Liquid Glass skin for the long tail of plain <button>s ────────────
+   The shared <Button>/<GlassButton> draw real WebGL glass. Buttons still written as a
+   bare <button> with Tailwind classes get the same material in CSS: a lit top edge, a
+   shaded bottom edge and a soft coloured shadow on solid/brand buttons, and a frosted
+   fill with a hairline rim on white/surface "secondary" buttons. */
+button:is([class*="bg-primary"], [class*="bg-green-"], [class*="bg-emerald-"], [class*="bg-teal-"], [class*="bg-purple-6"], [class*="bg-blue-5"], [class*="bg-blue-6"], [class*="bg-orange-"], [class*="bg-amber-"], [class*="bg-red-5"], [class*="bg-red-6"], [class*="bg-error"], [class*="bg-indigo-"], [class*="bg-linear-to"], [class*="bg-gradient-to"]):is([class*="text-white"]):not(:disabled):not([class*="bg-white"]) {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 -1px 0 rgba(0,0,0,.14), 0 8px 18px -6px rgba(15,28,26,.35);
+}
+button:is([class~="bg-white"], [class~="bg-surface"], [class~="bg-bg"], [class~="bg-gray-50"], [class~="bg-gray-100"])[class~="border"]:is([class*="rounded-lg"], [class*="rounded-xl"], [class*="rounded-2xl"], [class*="rounded-full"]) {
+  background-color: var(--glass-fill-strong);
+  border-color: var(--field-border);
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+}
+button:not(:disabled):active { transition-duration: 90ms; }
 
 /* ── Liquid Glass form fields ─────────────────────────────────────
    Every boxed native field (the ones carrying a Tailwind `border`) becomes a frosted,
