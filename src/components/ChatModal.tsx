@@ -8,11 +8,13 @@ import type { MarketplaceMessage } from '../types'
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock'
 import { useKeyboardInset } from '../hooks/useKeyboardInset'
 import { useModalHistory } from '../hooks/useModalHistory'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 import Icon from './ui/Icon'
 import ConfirmDialog from './ConfirmDialog'
 import { SHEET_Z_INDEX } from './ui/BottomSheet'
+import Button from './ui/Button'
+import TextField from './ui/TextField'
 
 interface ChatModalProps {
   listingId: string
@@ -272,7 +274,7 @@ export default function ChatModal({
         >
           {/* ── Header ── */}
           <div className="flex items-center gap-3 px-5 py-4 border-b border-border shrink-0">
-            <div className="w-9 h-9 bg-gradient-to-br from-primary-mid to-primary-dark rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
+            <div className="w-9 h-9 bg-linear-to-br from-primary-mid to-primary-dark rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">
               {otherDisplayName[0]?.toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
@@ -323,28 +325,14 @@ export default function ChatModal({
                 {`${isSeller ? t('chat.offer.new.price') : t('chat.offer.propose')} (${t('chat.offer.below', { min: currentAskingPrice })})`}
               </p>
               <div className="flex gap-2">
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  value={offerAmount}
-                  onChange={e => setOfferAmount(e.target.value)}
-                  placeholder={t('chat.offer.up.to', { price: currentAskingPrice - 1 })}
-                  className="flex-1 border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                  autoFocus
-                />
-                <button
-                  onClick={handleSendOffer}
-                  disabled={sending || !offerAmount}
-                  className="px-4 py-2 bg-primary text-white rounded-xl text-sm font-semibold disabled:opacity-50"
-                >
+                <TextField size="md" className="flex-1" inputClassName="text-sm" value={offerAmount} onValueChange={val => setOfferAmount(val)} type="number" inputMode="decimal" placeholder={t('chat.offer.up.to', { price: currentAskingPrice - 1 })} autoFocus />
+                <Button size="sm" onClick={handleSendOffer}
+                  disabled={sending || !offerAmount}>
                   {sending ? <Icon name="progress_activity" size={16} className="animate-spin" /> : t('chat.send')}
-                </button>
-                <button
-                  onClick={() => { setShowOfferInput(false); setOfferAmount('') }}
-                  className="px-3 py-2 border border-border rounded-xl text-sm text-text3"
-                >
+                </Button>
+                <Button variant="secondary" size="sm" onClick={() => { setShowOfferInput(false); setOfferAmount('') }}>
                   {t('chat.cancel')}
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -369,7 +357,7 @@ export default function ChatModal({
                 onKeyDown={handleKeyDown}
                 placeholder={t('chat.input.placeholder')}
                 rows={1}
-                className="flex-1 border border-border rounded-2xl px-4 py-2.5 text-base bg-bg text-text resize-none focus:outline-none focus:ring-2 focus:ring-primary/30 max-h-24 overflow-y-auto leading-6"
+                className="flex-1 border border-border rounded-2xl px-4 py-2.5 text-base bg-bg text-text resize-none focus:outline-hidden focus:ring-2 focus:ring-primary/30 max-h-24 overflow-y-auto leading-6"
                 style={{ minHeight: '44px' }}
               />
               <button
@@ -439,13 +427,10 @@ function MessageBubble({
           {/* Recipient can accept/reject pending offers (works for both buyer and seller) */}
           {msg.offer_status === 'pending' && !isMe && (
             <div className="flex gap-2 pt-1">
-              <button
-                onClick={() => onRespond(msg.id, 'accepted')}
-                disabled={respondingTo === msg.id}
-                className="flex-1 py-1.5 bg-primary text-white rounded-xl text-xs font-semibold disabled:opacity-50"
-              >
+              <Button size="sm" className="flex-1" onClick={() => onRespond(msg.id, 'accepted')}
+                disabled={respondingTo === msg.id}>
                 {respondingTo === msg.id ? <Icon name="progress_activity" size={12} className="animate-spin mx-auto" /> : t('chat.offer.accept')}
-              </button>
+              </Button>
               <button
                 onClick={() => onRespond(msg.id, 'rejected')}
                 disabled={respondingTo === msg.id}

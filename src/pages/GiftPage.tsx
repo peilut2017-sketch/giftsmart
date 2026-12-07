@@ -3,12 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
 import { formatCurrency, formatDate, getExpiryStatus, getExpiryLabel, isAlphanumeric } from '../utils/helpers'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
 import { useT } from '../lib/i18n'
 import Icon from '../components/ui/Icon'
 import Button from '../components/ui/Button'
+import TextField from '../components/ui/TextField'
 
 function isSafeUrl(url: string | undefined | null): boolean {
   if (!url) return false
@@ -173,29 +174,21 @@ export default function GiftPage() {
     setStoreUsed('')
     setShowUpdateForm(false)
 
-    toast(
-      (toastItem) => (
-        <span className="flex items-center gap-2">
-          <span>{t('gift.toast.balance_updated', { from: formatCurrency(oldBalance), to: formatCurrency(newBalance) })}</span>
-          <button
-            onClick={async () => {
-              toast.dismiss(toastItem.id)
-              const { data: undoData } = await supabase.rpc('update_gift_voucher_balance', {
-                p_token: token, p_new_balance: oldBalance,
-              })
-              if (undoData?.success) {
-                setGift(g => g ? { ...g, balance: oldBalance } : g)
-                toast.success(t('gift.toast.undone'))
-              }
-            }}
-            className="text-primary font-semibold underline text-sm"
-          >
-            {t('gift.btn.cancel')}
-          </button>
-        </span>
-      ),
-      { duration: 5000 }
-    )
+    toast(t('gift.toast.balance_updated', { from: formatCurrency(oldBalance), to: formatCurrency(newBalance) }), {
+      duration: 5000,
+      action: {
+        label: t('gift.btn.cancel'),
+        onAction: async () => {
+          const { data: undoData } = await supabase.rpc('update_gift_voucher_balance', {
+            p_token: token, p_new_balance: oldBalance,
+          })
+          if (undoData?.success) {
+            setGift(g => g ? { ...g, balance: oldBalance } : g)
+            toast.success(t('gift.toast.undone'))
+          }
+        },
+      },
+    })
   }
 
   const expiryStatus = gift ? getExpiryStatus(gift.expiry_date ?? undefined) : 'none'
@@ -208,7 +201,7 @@ export default function GiftPage() {
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, var(--c-primary-light), var(--c-bg) 60%)' }}>
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-primary-mid to-primary-dark rounded-2xl shadow-fab mb-3">
+        <div className="inline-flex items-center justify-center w-14 h-14 bg-linear-to-br from-primary-mid to-primary-dark rounded-2xl shadow-fab mb-3">
           <Icon name="redeem" size={28} color="#fff" />
         </div>
         <h1 className="text-lg font-bold text-text2">{t('gift.heading')}</h1>
@@ -364,31 +357,20 @@ export default function GiftPage() {
                         onChange={e => setUsedAmount(e.target.value)}
                         onKeyDown={e => e.key === 'Enter' && handleUpdateBalance()}
                         placeholder={t('gift.placeholder.used_amount')}
-                        className="flex-1 text-center text-lg font-bold border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        className="flex-1 text-center text-lg font-bold border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                         dir="ltr"
                       />
-                      <button
-                        onClick={handleUpdateBalance}
-                        disabled={updating || !usedAmount || isNaN(parseFloat(usedAmount)) || parseFloat(usedAmount) <= 0}
-                        className="px-5 py-2.5 bg-primary text-white rounded-2xl font-semibold text-sm disabled:opacity-50 flex items-center gap-1.5"
-                      >
+                      <Button size="sm" onClick={handleUpdateBalance}
+                        disabled={updating || !usedAmount || isNaN(parseFloat(usedAmount)) || parseFloat(usedAmount) <= 0}>
                         {updating
                           ? <Icon name="progress_activity" size={16} className="animate-spin" />
                           : <Icon name="check" size={16} />
                         }
                         {t('gift.btn.confirm')}
-                      </button>
+                      </Button>
                     </div>
                     {parseFloat(usedAmount) > 0 && parseFloat(usedAmount) <= gift.balance && (
-                      <input
-                        type="text"
-                        value={storeUsed}
-                        onChange={e => setStoreUsed(e.target.value)}
-                        onKeyDown={e => e.key === 'Enter' && handleUpdateBalance()}
-                        placeholder={t('gift.placeholder.store_used')}
-                        className="w-full text-sm border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                        dir="rtl"
-                      />
+                      <TextField size="md" className="w-full" inputClassName="text-sm" value={storeUsed} onValueChange={val => setStoreUsed(val)} type="text" onKeyDown={e => e.key === 'Enter' && handleUpdateBalance()} placeholder={t('gift.placeholder.store_used')} dir="rtl" />
                     )}
                     {(() => {
                       const amount = parseFloat(usedAmount)

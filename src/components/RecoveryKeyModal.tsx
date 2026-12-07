@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { ShieldCheck, Copy, CheckCircle, AlertTriangle, Download } from 'lucide-react'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
+import Button from './ui/Button'
 
 interface Props {
   phrase: string
@@ -75,10 +76,10 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/60 z-110 flex items-center justify-center p-4">
       <div className="bg-surface w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center max-h-[92dvh] overflow-y-auto modal-scroll">
 
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-amber-400 to-orange-500 rounded-2xl shadow-lg mb-4">
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-linear-to-br from-amber-400 to-orange-500 rounded-2xl shadow-lg mb-4">
           <ShieldCheck className="w-8 h-8 text-white" />
         </div>
 
@@ -99,36 +100,27 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
             </div>
 
             <div className="flex gap-2 mb-4">
-              <button
-                onClick={handleCopy}
-                className="flex-1 flex items-center justify-center gap-1.5 border border-border text-text2 hover:bg-bg py-2.5 rounded-2xl text-sm font-medium transition-colors"
-              >
+              <Button variant="secondary" size="sm" className="flex-1" onClick={handleCopy}>
                 {copied
                   ? <><CheckCircle className="w-4 h-4 text-primary" /> {t('checkout.copied')}</>
                   : <><Copy className="w-4 h-4" /> {t('market.payment.copy')}</>
                 }
-              </button>
-              <button
-                onClick={handleDownload}
-                className="flex-1 flex items-center justify-center gap-1.5 border border-border text-text2 hover:bg-bg py-2.5 rounded-2xl text-sm font-medium transition-colors"
-              >
+              </Button>
+              <Button variant="secondary" size="sm" className="flex-1" onClick={handleDownload}>
                 <Download className="w-4 h-4" /> {t('recovery.download')}
-              </button>
+              </Button>
             </div>
 
             <div className="flex items-start gap-2 bg-amber-50 border border-amber-200 rounded-2xl p-3 mb-4 text-right">
-              <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
               <p className="text-xs text-amber-800 leading-relaxed">
                 {t('recovery.warning')}
               </p>
             </div>
 
-            <button
-              onClick={() => setStep('verify')}
-              className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md transition-colors duration-150"
-            >
+            <Button fullWidth onClick={() => setStep('verify')}>
               {t('recovery.saved.continue')}
-            </button>
+            </Button>
           </>
         ) : (
           <>
@@ -145,7 +137,7 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
                     value={checks[i] || ''}
                     onChange={e => { setChecks(c => ({ ...c, [i]: e.target.value })); setVerifyError(false) }}
                     maxLength={4}
-                    className={`w-16 text-center py-1.5 border rounded-lg bg-surface text-text font-bold uppercase focus:outline-none focus:ring-2 focus:ring-primary/40 ${verifyError ? 'border-error' : 'border-border'}`}
+                    className={`w-16 text-center py-1.5 border rounded-lg bg-surface text-text font-bold uppercase focus:outline-hidden focus:ring-2 focus:ring-primary/40 ${verifyError ? 'border-error' : 'border-border'}`}
                     autoCapitalize="characters"
                     autoFocus={i === verifyIndices[0]}
                     aria-label={t('recovery.group.n', { n: i + 1 })}
@@ -160,13 +152,10 @@ export default function RecoveryKeyModal({ phrase, onDone }: Props) {
               <p className="text-xs text-error mb-3" role="alert">{t('recovery.verify.error')}</p>
             )}
 
-            <button
-              onClick={handleVerify}
-              disabled={verifyIndices.some(i => (checks[i] || '').length < 4)}
-              className="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-2xl font-semibold text-sm shadow-md disabled:opacity-40 transition-opacity duration-150 mb-2"
-            >
+            <Button fullWidth className="mb-2" onClick={handleVerify}
+              disabled={verifyIndices.some(i => (checks[i] || '').length < 4)}>
               {t('app.done')}
-            </button>
+            </Button>
             <button onClick={() => setStep('show')} className="w-full text-xs text-text3 py-2">
               {t('recovery.back.to.code')}
             </button>

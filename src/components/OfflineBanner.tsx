@@ -11,7 +11,7 @@ export default function OfflineBanner() {
   if (isOnline && pendingOpsCount > 0) {
     return (
       <div className="bg-blue-500 text-white text-sm px-4 py-2 flex items-center justify-center gap-2" dir="rtl">
-        <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin flex-shrink-0" />
+        <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
         <span>מסנכרן {pendingOpsCount} פעולות שהמתינו...</span>
       </div>
     )
@@ -49,7 +49,7 @@ export default function OfflineBanner() {
           <p>✗ שליחת מתנות</p>
           <p>✗ התחברות חשבון חדש</p>
           {pendingOpsCount > 0 && (
-            <p className="mt-1 bg-amber-600 rounded px-2 py-1">
+            <p className="mt-1 bg-amber-600 rounded-sm px-2 py-1">
               {pendingOpsCount} פעולות ממתינות לסנכרון עם השרת
             </p>
           )}

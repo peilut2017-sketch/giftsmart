@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, useMotionValue, useTransform, animate, type PanInfo } from 'framer-motion'
 import { formatDistanceToNow } from 'date-fns'
 import { he } from 'date-fns/locale'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 import Icon from '../components/ui/Icon'
 import DealCard from '../components/DealCard'
@@ -12,6 +12,7 @@ import { usePageView } from '../hooks/usePageView'
 import { useNotificationsFeed, type NotificationItem } from '../hooks/useNotificationsFeed'
 import { FLICK_VELOCITY } from '../lib/motion'
 import PullToRefresh from '../components/PullToRefresh'
+import Button from '../components/ui/Button'
 
 const DISMISS_THRESHOLD = 90
 
@@ -130,20 +131,10 @@ export default function NotificationsPage() {
 
   function handleDismiss(id: string) {
     dismiss(id)
-    toast(
-      tst => (
-        <span>
-          {t('notifications.dismissed')}{' '}
-          <button
-            onClick={() => { undoDismiss(id); toast.dismiss(tst.id) }}
-            className="font-bold underline ms-1"
-          >
-            {t('archive.undo')}
-          </button>
-        </span>
-      ),
-      { duration: 5000 },
-    )
+    toast(t('notifications.dismissed'), {
+      duration: 5000,
+      action: { label: t('archive.undo'), onAction: () => undoDismiss(id) },
+    })
   }
 
   return (
@@ -164,9 +155,9 @@ export default function NotificationsPage() {
           <div className="text-center py-20 px-6">
             <Icon name="cloud_off" size={48} color="var(--c-border)" />
             <p className="text-text2 font-medium mt-4">{t('notifications.load.error')}</p>
-            <button onClick={refresh} className="mt-4 px-5 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold">
+            <Button size="sm" className="mt-4" onClick={refresh}>
               {t('app.retry')}
-            </button>
+            </Button>
           </div>
         ) : items.length === 0 ? (
           <div className="text-center py-20 px-6">

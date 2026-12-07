@@ -4,7 +4,7 @@ import { useT } from '../../lib/i18n'
 import type { MarketplaceListing, ListingConversation } from '../../types'
 import Icon from '../ui/Icon'
 import BottomSheet from '../ui/BottomSheet'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 
 // ─── Conversations list modal (seller picks which buyer to chat with) ─────────
 function ConversationsModal({
@@ -65,7 +65,7 @@ function ConversationsModal({
                 }`}
               >
                 <div className="relative shrink-0">
-                  <div className="w-9 h-9 bg-gradient-to-br from-primary-mid to-primary-dark rounded-full flex items-center justify-center text-white font-bold text-sm">
+                  <div className="w-9 h-9 bg-linear-to-br from-primary-mid to-primary-dark rounded-full flex items-center justify-center text-white font-bold text-sm">
                     {(c.other_user_name || c.other_user_email || '?')[0].toUpperCase()}
                   </div>
                   {hasUnread && (

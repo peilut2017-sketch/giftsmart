@@ -7,12 +7,14 @@ import { formatDate, getDaysUntilExpiry } from '../../utils/helpers'
 import { sendExpiryReminderEmail } from '../../lib/emailService'
 import { getNotifChannels, saveNotifChannels, type NotifChannels } from '../../hooks/useNotifications'
 import { subscribeToPush, unsubscribeFromPush } from '../../lib/push'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import { useT } from '../../lib/i18n'
 import Icon from '../../components/ui/Icon'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { SettingsSubHeader, Card, SL, Spinner, Switch } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
+import Button from '../../components/ui/Button'
+import TextField from '../../components/ui/TextField'
 
 export default function SettingsNotificationsPage() {
   usePageView('settings_notifications')
@@ -277,14 +279,7 @@ export default function SettingsNotificationsPage() {
             <div className="flex items-center gap-3">
               <input type="range" min={1} max={90} value={reminderDays} onChange={e => saveReminderDays(parseInt(e.target.value))} className="flex-1 accent-primary" aria-label={t('notifset.reminder.days.aria')} />
               <div className="flex items-center gap-1">
-                <input
-                  type="number" inputMode="numeric" min={1} max={90}
-                  value={daysInput}
-                  onChange={e => handleDaysInputChange(e.target.value)}
-                  onBlur={() => saveReminderDays(parseInt(daysInput) || reminderDays)}
-                  aria-label={t('notifset.reminder.days.aria')}
-                  className="w-16 text-center px-2 py-2 border border-border rounded-xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                />
+                <TextField size="md" className="w-16" inputClassName="text-center text-base" value={daysInput} onValueChange={val => handleDaysInputChange(val)} type="number" inputMode="numeric" min={1} max={90} onBlur={() => saveReminderDays(parseInt(daysInput) || reminderDays)} aria-label={t('notifset.reminder.days.aria')} />
                 <span className="text-sm text-text3">{t('notifset.days')}</span>
               </div>
             </div>
@@ -360,10 +355,10 @@ export default function SettingsNotificationsPage() {
                     <p className="text-xs text-text3">{t('notifset.telegram.link.desc')}</p>
                   </div>
                   {!telegramCode && (
-                    <button onClick={handleGenerateTelegramCode} disabled={telegramLoading} className="text-xs font-medium px-3 py-1.5 bg-bg text-text2 rounded-xl flex items-center gap-1 disabled:opacity-50">
+                    <Button variant="secondary" size="xs" onClick={handleGenerateTelegramCode} disabled={telegramLoading}>
                       {telegramLoading ? <Spinner size={14} color="var(--c-text3)" /> : <Icon name="link" size={14} />}
                       {t('notifset.link.button')}
-                    </button>
+                    </Button>
                   )}
                 </div>
                 {telegramCode && (

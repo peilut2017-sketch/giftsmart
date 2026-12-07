@@ -1,9 +1,13 @@
+import SortMenu from '../components/ui/SortMenu'
+import Select from '../components/ui/Select'
 import { useState, useEffect } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useMarketplace } from '../contexts/MarketplaceContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useVouchers } from '../contexts/VoucherContext'
+import Checkbox from '../components/ui/Checkbox'
+import { GlassTabs } from '../components/liquid-glass'
 import { useT } from '../lib/i18n'
 import type { MarketplaceListing, MarketplacePurchase, WatchlistItem, PaymentMethod } from '../types'
 import { PAYMENT_METHOD_LABELS } from '../types'
@@ -11,7 +15,7 @@ import { supabase } from '../lib/supabase'
 import ChatModal from '../components/ChatModal'
 import ConfirmDialog from '../components/ConfirmDialog'
 import Icon from '../components/ui/Icon'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import PullToRefresh from '../components/PullToRefresh'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
 import { usePageView } from '../hooks/usePageView'
@@ -25,6 +29,8 @@ import MyPurchaseRow from '../components/marketplace/MyPurchaseRow'
 import MarketplaceAccessGate from '../components/marketplace/MarketplaceAccessGate'
 import SellerProfileModal from '../components/marketplace/SellerProfileModal'
 import type { SellerProfileRow } from '../components/marketplace/shared'
+import Button from '../components/ui/Button'
+import TextField from '../components/ui/TextField'
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function MarketplacePage() {
@@ -64,7 +70,6 @@ export default function MarketplacePage() {
   const [search, setSearch] = useState('')
   type MarketSortKey = 'discount' | 'balance' | 'expiry' | 'newest'
   const [sortKey, setSortKey] = useState<MarketSortKey>('newest')
-  const [showSort, setShowSort] = useState(false)
   const [ratingPurchase, setRatingPurchase] = useState<MarketplacePurchase | null>(null)
   const [reportTarget, setReportTarget] = useState<{
     userId: string; name: string; purchaseId?: string; listingId?: string
@@ -283,54 +288,36 @@ export default function MarketplacePage() {
               )}
             </div>
             {tab === 'all' && (
-              <button
-                onClick={() => setShowSort(s => !s)}
-                className={`flex items-center gap-1.5 rounded-[10px] px-3 py-2 border ${
-                  showSort ? 'bg-primary-light border-primary text-primary' : 'bg-bg border-border text-text2'
-                }`}
-              >
-                <Icon name="tune" size={14} />
-                <span className="text-[13px] font-medium">
-                  {sortKey === 'discount' ? t('market.sort.discount') : sortKey === 'balance' ? t('market.sort.balance') : sortKey === 'expiry' ? t('market.sort.expiry') : t('market.sort.newest')}
-                </span>
-              </button>
+              <SortMenu
+                value={sortKey}
+                onChange={setSortKey}
+                ariaLabel={t('sort.menu.aria')}
+                triggerLabel={sortKey === 'discount' ? t('market.sort.discount') : sortKey === 'balance' ? t('market.sort.balance') : sortKey === 'expiry' ? t('market.sort.expiry') : t('market.sort.newest')}
+                options={[
+                  { key: 'newest', label: t('market.sort.newest.full') },
+                  { key: 'discount', label: t('market.sort.discount.full') },
+                  { key: 'balance', label: t('market.sort.balance.full') },
+                  { key: 'expiry', label: t('market.sort.expiry.full') },
+                ] as { key: MarketSortKey; label: string }[]}
+              />
             )}
           </div>
-          {showSort && tab === 'all' && (
-            <div className="flex gap-2 flex-wrap pb-3">
-              {([
-                { key: 'newest',   label: t('market.sort.newest.full') },
-                { key: 'discount', label: t('market.sort.discount.full') },
-                { key: 'balance',  label: t('market.sort.balance.full') },
-                { key: 'expiry',   label: t('market.sort.expiry.full') },
-              ] as { key: MarketSortKey; label: string }[]).map(({ key, label }) => (
-                <button
-                  key={key}
-                  onClick={() => { setSortKey(key); setShowSort(false) }}
-                  className={`text-xs px-3 py-1.5 rounded-full font-medium border ${
-                    sortKey === key ? 'bg-primary-light text-primary border-primary' : 'bg-bg text-text3 border-transparent'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
 
           {/* Tabs */}
-          <div className="flex">
-            {([['all', t('market.tab.market')], ['mine', t('market.tab.mine')], ['purchases', t('market.tab.purchases')], ['watchlist', t('market.tab.watchlist')]] as const).map(([tabKey, label]) => (
-              <button
-                key={tabKey}
-                onClick={() => setTab(tabKey)}
-                className={`flex-1 py-2.5 relative text-sm ${tab === tabKey ? 'font-bold text-primary' : 'font-normal text-text3'}`}
-              >
-                {label}
-                {tab === tabKey && (
-                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-7 h-[3px] rounded-t-[3px] bg-primary" />
-                )}
-              </button>
-            ))}
+          <div className="px-3 pb-3">
+            <GlassTabs
+              aria-label={t('market.tab.market')}
+              size="md"
+              className="w-full"
+              value={tab}
+              onValueChange={(v: string) => setTab(v as typeof tab)}
+              options={[
+                { value: 'all', label: t('market.tab.market') },
+                { value: 'mine', label: t('market.tab.mine') },
+                { value: 'purchases', label: t('market.tab.purchases') },
+                { value: 'watchlist', label: t('market.tab.watchlist') },
+              ]}
+            />
           </div>
         </div>
       </div>
@@ -342,7 +329,7 @@ export default function MarketplacePage() {
             <Icon name="search" size={16} color="var(--c-text3)" />
             <input
               type="text"
-              className="flex-1 h-10 border-none bg-transparent text-[15px] text-text outline-none"
+              className="flex-1 h-10 border-none bg-transparent text-[15px] text-text outline-hidden"
               placeholder={t('market.search.by.store')}
               value={search}
               onChange={e => setSearch(e.target.value)}
@@ -453,12 +440,9 @@ export default function MarketplacePage() {
                   </span>
                 )}
               </button>
-              <button
-                onClick={checkAndPublish}
-                className="flex items-center gap-1.5 px-3 py-2 bg-primary text-white text-sm font-medium rounded-xl"
-              >
+              <Button size="sm" onClick={checkAndPublish}>
                 <Icon name="shopping_bag" size={14} /> {t('market.bulk.publish')}
-              </button>
+              </Button>
             </div>
 
             {/* Payment methods panel */}
@@ -492,30 +476,28 @@ export default function MarketplacePage() {
 
                   {addingPayment && (
                     <div className="space-y-2 border border-primary/20 rounded-xl p-3">
-                      <select
+                      <Select
+                        className="w-full!"
+                        ariaLabel={t('market.payment.type')}
                         value={newPaymentType}
-                        onChange={e => setNewPaymentType(e.target.value as PaymentMethod['type'])}
-                        className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                      >
-                        {(Object.entries(PAYMENT_METHOD_LABELS) as [PaymentMethod['type'], string][]).map(([type, label]) => (
-                          <option key={type} value={type}>{label}</option>
-                        ))}
-                      </select>
+                        onChange={v => setNewPaymentType(v as PaymentMethod['type'])}
+                        options={(Object.entries(PAYMENT_METHOD_LABELS) as [PaymentMethod['type'], string][]).map(([type, label]) => ({ value: type, label }))}
+                      />
                       <input
                         type={newPaymentType === 'paypal' ? 'email' : 'tel'}
                         value={newPaymentValue}
                         onChange={e => setNewPaymentValue(e.target.value)}
                         placeholder={newPaymentType === 'paypal' ? t('market.payment.paypal.placeholder') : t('market.payment.phone.placeholder')}
-                        className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                        className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                         dir="ltr"
                       />
                       <div className="flex gap-2">
-                        <button onClick={addPaymentMethod} disabled={savingPayments} className="flex-1 py-2 bg-primary text-white rounded-xl text-sm font-medium flex items-center justify-center gap-1">
+                        <Button size="sm" className="flex-1" onClick={addPaymentMethod} disabled={savingPayments}>
                           <Icon name="check" size={16} /> {t('app.add')}
-                        </button>
-                        <button onClick={() => { setAddingPayment(false); setNewPaymentValue('') }} className="flex-1 py-2 bg-bg text-text2 rounded-xl text-sm font-medium flex items-center justify-center gap-1">
+                        </Button>
+                        <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setAddingPayment(false); setNewPaymentValue('') }}>
                           <Icon name="close" size={16} /> {t('app.cancel')}
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   )}
@@ -596,55 +578,34 @@ export default function MarketplacePage() {
               <h2 className="font-semibold text-text flex items-center gap-1.5">
                 <Icon name="notifications" size={16} color="var(--c-primary)" /> {t('market.watch.title')}
               </h2>
-              <button
-                onClick={() => setShowAddWatch(v => !v)}
-                className="flex items-center gap-1 px-3 py-1.5 bg-primary text-white text-xs font-medium rounded-xl"
-              >
+              <Button size="xs" onClick={() => setShowAddWatch(v => !v)}>
                 <Icon name="add" size={14} /> {t('app.add')}
-              </button>
+              </Button>
             </div>
 
             {showAddWatch && (
               <div className="bg-surface rounded-card border border-border p-4 space-y-3">
-                <input
-                  type="text"
-                  placeholder={t('market.watch.store.placeholder')}
-                  value={watchForm.store_name}
-                  onChange={e => setWatchForm(f => ({ ...f, store_name: e.target.value }))}
-                  className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                />
+                <TextField size="md" className="w-full" inputClassName="text-sm" value={watchForm.store_name} onValueChange={val => setWatchForm(f => ({ ...f, store_name: val }))} type="text" placeholder={t('market.watch.store.placeholder')} />
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-text2 shrink-0">{t('market.watch.min.discount')}:</label>
-                  <input
-                    type="number" inputMode="numeric" min={0} max={99} value={watchForm.min_discount_pct}
-                    onChange={e => setWatchForm(f => ({ ...f, min_discount_pct: parseInt(e.target.value) || 0 }))}
-                    className="w-20 border border-border rounded-xl px-3 py-1.5 text-sm text-center bg-surface text-text focus:outline-none"
-                  />
+                  <TextField size="sm" className="w-20" inputClassName="text-sm text-center" value={String(watchForm.min_discount_pct)} onValueChange={val => setWatchForm(f => ({ ...f, min_discount_pct: parseInt(val) || 0 }))} type="number" inputMode="numeric" min={0} max={99} />
                   <span className="text-xs text-text3">%</span>
                 </div>
                 <div className="flex gap-4">
-                  <label className="flex items-center gap-1.5 text-xs text-text2 cursor-pointer">
-                    <input type="checkbox" checked={watchForm.notify_push}
-                      onChange={e => setWatchForm(f => ({ ...f, notify_push: e.target.checked }))}
-                      className="rounded" />
-                    {t('market.watch.notify.push')}
-                  </label>
-                  <label className="flex items-center gap-1.5 text-xs text-text2 cursor-pointer">
-                    <input type="checkbox" checked={watchForm.notify_email}
-                      onChange={e => setWatchForm(f => ({ ...f, notify_email: e.target.checked }))}
-                      className="rounded" />
-                    {t('market.watch.notify.email')}
-                  </label>
+                  <Checkbox checked={watchForm.notify_push} onChange={v => setWatchForm(f => ({ ...f, notify_push: v }))}>
+{t('market.watch.notify.push')}
+</Checkbox>
+                  <Checkbox checked={watchForm.notify_email} onChange={v => setWatchForm(f => ({ ...f, notify_email: v }))}>
+{t('market.watch.notify.email')}
+</Checkbox>
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={addWatchItem} disabled={savingWatch}
-                    className="flex-1 py-2 bg-primary text-white rounded-xl text-sm font-medium disabled:opacity-50">
+                  <Button size="sm" className="flex-1" onClick={addWatchItem} disabled={savingWatch}>
                     {savingWatch ? <Icon name="progress_activity" size={16} className="animate-spin mx-auto" /> : t('app.save')}
-                  </button>
-                  <button onClick={() => setShowAddWatch(false)}
-                    className="px-4 py-2 border border-border rounded-xl text-sm text-text3">
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => setShowAddWatch(false)}>
                     {t('app.cancel')}
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}

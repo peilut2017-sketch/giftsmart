@@ -20,12 +20,14 @@ import { useT } from '../lib/i18n'
 // Only ₪ and item-vouchers are selectable: the old $/€ options were never persisted
 // (no currency column), so a "$40" voucher silently displayed and summed as ₪40.
 type AmountUnit = '₪' | '$' | '€' | 'אחר' | 'פריט'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import type { Html5Qrcode } from 'html5-qrcode'
 import { supabase } from '../lib/supabase'
 import { useE2EE } from '../contexts/E2EEContext'
 import { isEncryptedField } from '../lib/e2ee'
 import { haptic } from '../lib/haptics'
+import Button from './ui/Button'
+import TextField from './ui/TextField'
 
 // Wizard step ids (add mode only; edit mode renders everything at once)
 const STEP_STORE = 1
@@ -590,7 +592,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
   // Section visibility helper for the shared render (edit: all; add: gated by step)
   const show = (s: number) => showAll || step === s
 
-  const inputCls = 'w-full px-4 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/40'
+  const inputCls = 'w-full px-4 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/40'
 
   return (
     // Centered on all breakpoints, not just sm:+ — anchoring this to the bottom edge on
@@ -599,7 +601,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
     // keyboard appears from. Centered + a real margin on every side barely moves when the
     // visual viewport shrinks for the keyboard.
     <motion.div
-      className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/50 z-60 flex items-center justify-center p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
@@ -651,9 +653,9 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
         {showScanner && (
           <div className="p-4 bg-gray-900 border-b border-border relative">
             <div id={scannerDivId} className="w-full rounded-xl overflow-hidden" />
-            <button onClick={stopScanner} className="mt-2 w-full bg-error text-white py-2 rounded-xl text-sm font-medium" type="button">
+            <Button size="sm" variant="danger" fullWidth className="mt-2" onClick={stopScanner} type="button">
               {t('app.close')}
-            </button>
+            </Button>
           </div>
         )}
 
@@ -771,12 +773,12 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                       className={`${inputCls} resize-none`}
                     />
                     <div className="flex gap-2">
-                      <button type="button" onClick={applySms} disabled={!smsText.trim()} className="flex-1 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold disabled:opacity-50">
+                      <Button size="sm" className="flex-1" type="button" onClick={applySms} disabled={!smsText.trim()}>
                         {t('form.sms.analyze')}
-                      </button>
-                      <button type="button" onClick={() => { setShowSmsPaste(false); setSmsText('') }} className="px-4 py-2.5 rounded-xl bg-surface border border-border text-text2 text-sm">
+                      </Button>
+                      <Button variant="secondary" size="sm" type="button" onClick={() => { setShowSmsPaste(false); setSmsText('') }}>
                         {t('app.cancel')}
-                      </button>
+                      </Button>
                     </div>
                   </div>
                 )}
@@ -808,7 +810,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                         </button>
                       ))}
                       {filteredStores.length > 5 && (
-                        <div className="sticky bottom-0 pointer-events-none h-6 bg-gradient-to-t from-[var(--c-surface)] to-transparent" />
+                        <div className="sticky bottom-0 pointer-events-none h-6 bg-linear-to-t from-(--c-surface) to-transparent" />
                       )}
                       <button type="button" onClick={handleAddStore} className="w-full text-right px-4 py-2.5 text-sm text-primary hover:bg-primary-light flex items-center gap-2">
                         <Icon name="add" size={16} /> {t('form.store.add.new', { name: storeSearch })}
@@ -939,13 +941,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   {/* inputMode="numeric" so phones open the number pad for DD.MM.YYYY.
                       type stays "text" — a real type="date" here would replace typing
                       with the native picker entirely. */}
-                  <input
-                    id="vf-expiry" type="text" inputMode="numeric"
-                    value={displayDate} onChange={e => handleDateTextChange(e.target.value)}
-                    placeholder="DD.MM.YYYY"
-                    className="flex-1 min-w-0 px-3 py-3 border border-border rounded-2xl text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
-                    dir="ltr"
-                  />
+                  <TextField size="lg" className="flex-1 min-w-0" inputClassName="text-sm" value={displayDate} onValueChange={val => handleDateTextChange(val)} id="vf-expiry" type="text" inputMode="numeric" placeholder="DD.MM.YYYY" dir="ltr" />
                   {/* Calendar trigger: a REAL <input type="date"> laid transparently over
                       the button, instead of an sr-only input fired via showPicker().
                       iOS Safari implements neither reliably — showPicker() doesn't exist
@@ -989,8 +985,8 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                       <p className="text-xs text-text3">{t('form.encrypt.desc')}</p>
                     </div>
                   </div>
-                  <div className={`relative w-10 h-5 rounded-full transition-colors flex-shrink-0 ${e2eeEnabled ? 'bg-primary' : 'bg-border'}`}>
-                    <span className={`absolute top-0.5 start-0.5 w-4 h-4 rounded-full shadow transition-transform ${e2eeEnabled ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} style={{ background: '#fff' }} />
+                  <div className={`relative w-10 h-5 rounded-full transition-colors shrink-0 ${e2eeEnabled ? 'bg-primary' : 'bg-border'}`}>
+                    <span className={`absolute top-0.5 inset-s-0.5 w-4 h-4 rounded-full shadow-sm transition-transform ${e2eeEnabled ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`} style={{ background: '#fff' }} />
                   </div>
                 </button>
 
@@ -1018,7 +1014,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   <div className="relative" ref={operatorPickerRef}>
                     <div className="flex gap-1.5">
                       <input type="url" value={link} onChange={e => setLink(e.target.value)} placeholder="https://..." className={`flex-1 min-w-0 ${inputCls}`} dir="ltr" />
-                      <button type="button" onClick={openOperatorPicker} className="flex-shrink-0 flex items-center gap-1 px-3 py-2 bg-teal-50 border border-teal-200 text-teal-700 rounded-2xl text-xs font-medium whitespace-nowrap">
+                      <button type="button" onClick={openOperatorPicker} className="shrink-0 flex items-center gap-1 px-3 py-2 bg-teal-50 border border-teal-200 text-teal-700 rounded-2xl text-xs font-medium whitespace-nowrap">
                         {t('form.operator')} <Icon name="keyboard_arrow_down" size={12} />
                       </button>
                     </div>
@@ -1069,8 +1065,8 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                       </button>
                       {showCatInput && (
                         <div className="w-full flex gap-2 mt-1">
-                          <input type="text" value={newCatName} onChange={e => setNewCatName(e.target.value)} placeholder={t('form.categories.new.placeholder')} className="flex-1 min-w-0 px-3 py-2 border border-border rounded-xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/40" />
-                          <button type="button" onClick={handleAddCat} className="px-4 py-2 bg-primary text-white rounded-xl text-sm font-medium">{t('app.add')}</button>
+                          <TextField size="md" className="flex-1 min-w-0" inputClassName="text-base" value={newCatName} onValueChange={val => setNewCatName(val)} type="text" placeholder={t('form.categories.new.placeholder')} />
+                          <Button size="sm" type="button" onClick={handleAddCat}>{t('app.add')}</Button>
                         </div>
                       )}
                     </div>
@@ -1093,9 +1089,9 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   {existingTags.length > 0 && currentTagInput === '' && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {existingTags.filter(tg => !addedTagsList.includes(tg)).slice(0, 8).map(tag => (
-                        <button key={tag} type="button" onClick={() => { const current = tags.trim(); setTags(current ? current + ', ' + tag + ', ' : tag + ', ') }} className="text-xs bg-bg text-text2 px-2 py-0.5 rounded-full hover:opacity-80">
+                        <Button variant="secondary" size="xs" key={tag} type="button" onClick={() => { const current = tags.trim(); setTags(current ? current + ', ' + tag + ', ' : tag + ', ') }}>
                           +{tag}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   )}
@@ -1115,15 +1111,15 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                       <span className={`text-sm font-medium ${isLocked ? 'text-warning' : 'text-text2'}`}>{t('checkout.menu.lock')}</span>
                       {isLocked && <span className="text-xs bg-warning/20 text-warning px-2 py-0.5 rounded-full font-medium">{t('checkout.badge.active')}</span>}
                     </div>
-                    <div className={`relative w-10 h-6 rounded-full transition-colors flex-shrink-0 ${isLocked ? 'bg-warning' : 'bg-border'}`}>
-                      <span className={`absolute top-1 start-1 w-4 h-4 rounded-full shadow transition-transform ${isLocked ? 'ltr:translate-x-4 rtl:-translate-x-4' : ''}`} style={{ background: '#fff' }} />
+                    <div className={`relative w-10 h-6 rounded-full transition-colors shrink-0 ${isLocked ? 'bg-warning' : 'bg-border'}`}>
+                      <span className={`absolute top-1 inset-s-1 w-4 h-4 rounded-full shadow-sm transition-transform ${isLocked ? 'ltr:translate-x-4 rtl:-translate-x-4' : ''}`} style={{ background: '#fff' }} />
                     </div>
                   </button>
                   <p className="text-xs text-text3 mt-1 mr-6">{t('form.lock.hint')}</p>
                   {isLocked && (
                     <div className="mt-3">
                       <label className="text-xs font-medium text-warning mb-1 block">{t('checkout.lock.reason.label')}</label>
-                      <textarea value={lockReason} onChange={e => setLockReason(e.target.value)} placeholder={t('form.lock.reason.placeholder')} rows={2} className="w-full px-4 py-3 border border-warning/30 rounded-2xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-warning/40 resize-none" />
+                      <textarea value={lockReason} onChange={e => setLockReason(e.target.value)} placeholder={t('form.lock.reason.placeholder')} rows={2} className="w-full px-4 py-3 border border-warning/30 rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-warning/40 resize-none" />
                     </div>
                   )}
                 </div>
@@ -1136,36 +1132,33 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
         {/* Footer */}
         <div className="p-4 border-t border-border safe-area-bottom">
           {showAll ? (
-            <button onClick={() => handleSubmit()} disabled={loading} className="w-full bg-gradient-to-r from-primary-mid to-primary-dark text-white py-3.5 rounded-2xl font-semibold shadow-fab hover:brightness-105 transition disabled:opacity-70">
+            <Button fullWidth onClick={() => handleSubmit()} disabled={loading}>
               {loading ? t('app.loading') : t('app.save')}
-            </button>
+            </Button>
           ) : step === STEP_SUCCESS ? (
             <div className="space-y-2">
               {savedSummary?.id && (
-                <button
-                  onClick={() => { onClose(); navigate(`/checkout/${savedSummary.id}`) }}
-                  className="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-primary-mid to-primary-dark shadow-fab"
-                >
+                <Button fullWidth onClick={() => { onClose(); navigate(`/checkout/${savedSummary.id}`) }}>
                   {t('form.view.voucher')}
-                </button>
+                </Button>
               )}
               <div className="flex gap-2">
-                <button onClick={resetForm} className="flex-1 py-3.5 rounded-2xl font-bold text-primary border border-primary/40 bg-surface">{t('form.add.another')}</button>
-                <button onClick={onClose} className={`flex-1 py-3.5 rounded-2xl font-bold ${savedSummary?.id ? 'text-text2 bg-bg' : 'text-white bg-gradient-to-r from-primary-mid to-primary-dark shadow-fab'}`}>{t('form.done')}</button>
+                <Button variant="secondary" className="flex-1 text-primary border-primary/40" onClick={resetForm}>{t('form.add.another')}</Button>
+                <button onClick={onClose} className={`flex-1 py-3.5 rounded-2xl font-bold ${savedSummary?.id ? 'text-text2 bg-bg' : 'text-white bg-linear-to-r from-primary-mid to-primary-dark shadow-fab'}`}>{t('form.done')}</button>
               </div>
             </div>
           ) : (
             <div className="space-y-2">
               <div className="flex gap-2">
                 {step !== STEP_STORE && (
-                  <button onClick={goBack} className="px-6 py-3.5 rounded-2xl font-bold text-text2 bg-bg">{t('form.back')}</button>
+                  <Button variant="secondary" onClick={goBack}>{t('form.back')}</Button>
                 )}
                 {step === STEP_DETAILS ? (
-                  <button onClick={() => handleSubmit()} disabled={loading} className="flex-1 bg-gradient-to-r from-primary-mid to-primary-dark text-white py-3.5 rounded-2xl font-semibold shadow-fab disabled:opacity-70">
+                  <Button className="flex-1" onClick={() => handleSubmit()} disabled={loading}>
                     {loading ? t('app.loading') : t('form.add.voucher')}
-                  </button>
+                  </Button>
                 ) : (
-                  <button onClick={goNext} className="flex-1 bg-gradient-to-r from-primary-mid to-primary-dark text-white py-3.5 rounded-2xl font-semibold shadow-fab">{t('form.next')}</button>
+                  <Button className="flex-1" onClick={goNext}>{t('form.next')}</Button>
                 )}
               </div>
               {/* Once the two required fields are in, let the user save immediately

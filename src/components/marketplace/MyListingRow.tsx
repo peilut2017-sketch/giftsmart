@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useT } from '../../lib/i18n'
 import type { MarketplaceListing } from '../../types'
 import Icon from '../ui/Icon'
+import Button from '../ui/Button'
+import TextField from '../ui/TextField'
 
 // ─── My Listing Row (seller view) ────────────────────────────────────────────
 function MyListingRow({
@@ -65,16 +67,13 @@ function MyListingRow({
             </p>
           )}
           <div className="flex gap-2">
-            <button
-              disabled={confirming}
+            <Button size="sm" className="flex-1" disabled={confirming}
               onClick={async () => {
                 setConfirming(true)
                 try { await onConfirm() } finally { setConfirming(false) }
-              }}
-              className="flex-1 py-2 bg-primary text-white rounded-xl text-sm font-semibold disabled:opacity-50"
-            >
+              }}>
               {confirming ? <Icon name="progress_activity" size={16} className="animate-spin mx-auto" /> : t('market.confirm.received')}
-            </button>
+            </Button>
             <button
               onClick={onReport}
               className="p-2 rounded-xl border border-error/30 text-error"
@@ -89,17 +88,8 @@ function MyListingRow({
       {/* Update price inline */}
       {listing.status === 'active' && showPriceInput && (
         <div className="flex gap-2">
-          <input
-            type="number"
-            inputMode="decimal"
-            value={newPriceInput}
-            onChange={e => setNewPriceInput(e.target.value)}
-            placeholder={`${t('market.listing.current.price')}: ₪${listing.asking_price}`}
-            className="flex-1 border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-            autoFocus
-          />
-          <button
-            disabled={updatingPrice || !newPriceInput}
+          <TextField size="md" className="flex-1" inputClassName="text-sm" value={newPriceInput} onValueChange={val => setNewPriceInput(val)} type="number" inputMode="decimal" placeholder={`${t('market.listing.current.price')}: ₪${listing.asking_price}`} autoFocus />
+          <Button size="sm" disabled={updatingPrice || !newPriceInput}
             onClick={async () => {
               const price = parseFloat(newPriceInput)
               if (!price || price <= 0) { return }
@@ -111,17 +101,12 @@ function MyListingRow({
               } finally {
                 setUpdatingPrice(false)
               }
-            }}
-            className="px-3 py-2 bg-primary text-white rounded-xl text-sm font-semibold disabled:opacity-50"
-          >
+            }}>
             {updatingPrice ? <Icon name="progress_activity" size={16} className="animate-spin" /> : t('app.update')}
-          </button>
-          <button
-            onClick={() => { setShowPriceInput(false); setNewPriceInput('') }}
-            className="px-3 py-2 border border-border rounded-xl text-sm text-text3"
-          >
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => { setShowPriceInput(false); setNewPriceInput('') }}>
             {t('app.cancel')}
-          </button>
+          </Button>
         </div>
       )}
 
@@ -145,13 +130,10 @@ function MyListingRow({
 
         {/* Update price button for active listings */}
         {listing.status === 'active' && !showPriceInput && (
-          <button
-            onClick={() => setShowPriceInput(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border text-text2 text-sm"
-          >
+          <Button variant="secondary" size="sm" onClick={() => setShowPriceInput(true)}>
             <Icon name="edit" size={14} />
             {t('market.update.price')}
-          </button>
+          </Button>
         )}
 
         {/* Remove from sale for active listing with no pending purchase */}

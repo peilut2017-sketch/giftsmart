@@ -3,7 +3,7 @@ import { useMarketplace } from '../../contexts/MarketplaceContext'
 import { useT } from '../../lib/i18n'
 import Icon from '../ui/Icon'
 import Button from '../ui/Button'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 
 // ─── Access Request Screen ─────────────────────────────────────────────────────
 function MarketplaceAccessGate() {
@@ -53,7 +53,7 @@ function MarketplaceAccessGate() {
         onChange={e => setMessage(e.target.value)}
         placeholder={t('market.access.message.placeholder')}
         rows={3}
-        className="w-full max-w-xs border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text mb-4 resize-none focus:outline-none focus:ring-2 focus:ring-primary/30"
+        className="w-full max-w-xs border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text mb-4 resize-none focus:outline-hidden focus:ring-2 focus:ring-primary/30"
       />
       <Button onClick={handleRequest} loading={sending}>
         <Icon name="add" size={16} />

@@ -3,7 +3,8 @@ import { AnimatePresence } from 'framer-motion'
 import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import AnimatedRoutes from './components/AnimatedRoutes'
-import toast, { Toaster } from 'react-hot-toast'
+import toast, { appToaster } from './lib/toast'
+import { GlassToaster } from './components/liquid-glass/glass-toast'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { isAppMode, hasExplicitSignOut, markExplicitSignOut } from './lib/appMode'
 import { VoucherProvider, useVouchers } from './contexts/VoucherContext'
@@ -12,7 +13,7 @@ import { MarketplaceProvider } from './contexts/MarketplaceContext'
 import { DiscountsProvider } from './contexts/DiscountsContext'
 import { E2EEProvider } from './contexts/E2EEContext'
 import { ThemeProvider } from './contexts/ThemeContext'
-import { LocaleProvider, useLocale, useT } from './lib/i18n'
+import { LocaleProvider, useT } from './lib/i18n'
 import { useExpiryNotifications } from './hooks/useNotifications'
 import { refreshPushSubscription } from './lib/push'
 import { supabase } from './lib/supabase'
@@ -41,6 +42,7 @@ import { AlertTriangle } from 'lucide-react'
 import { Component, useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { useE2EE } from './contexts/E2EEContext'
 import type { ReactNode } from 'react'
+import Button from './components/ui/Button'
 
 const CheckoutPage     = lazy(() => import('./pages/CheckoutPage'))
 const SearchPage       = lazy(() => import('./pages/SearchPage'))
@@ -122,12 +124,9 @@ class ErrorBoundary extends Component<{ children: ReactNode; compact?: boolean }
             <AlertTriangle className="w-10 h-10 text-amber-500" />
             <h2 className="text-base font-bold">משהו השתבש בעמוד הזה</h2>
             <p className="text-xs text-gray-500">{this.state.message}</p>
-            <button
-              className="mt-1 px-6 py-2.5 bg-green-600 text-white rounded-full text-sm font-medium"
-              onClick={() => { window.location.href = '/' }}
-            >
+            <Button size="sm" className="mt-1" onClick={() => { window.location.href = '/' }}>
               חזרה לדף הבית
-            </button>
+            </Button>
           </div>
         )
       }
@@ -136,12 +135,9 @@ class ErrorBoundary extends Component<{ children: ReactNode; compact?: boolean }
           <AlertTriangle className="w-12 h-12 text-amber-500" />
           <h1 className="text-xl font-bold">משהו השתבש</h1>
           <p className="text-sm text-gray-500">{this.state.message}</p>
-          <button
-            className="mt-2 px-6 py-2 bg-green-600 text-white rounded-full text-sm font-medium"
-            onClick={() => window.location.reload()}
-          >
+          <Button size="sm" className="mt-2" onClick={() => window.location.reload()}>
             רענן את הדף
-          </button>
+          </Button>
         </div>
       )
     }
@@ -430,19 +426,16 @@ function GuestBootstrap() {
       <div className="flex-1 min-h-dvh flex flex-col items-center justify-center gap-3 bg-bg p-8 text-center" dir="rtl">
         <p className="text-lg font-bold text-text">{t('guest.offline.title')}</p>
         <p className="text-sm text-text3 max-w-xs">{t('guest.offline.message')}</p>
-        <button onClick={() => { setFailed(false); attempt() }} className="mt-3 px-8 py-3 rounded-2xl bg-primary text-white font-bold">
+        <Button className="mt-3" onClick={() => { setFailed(false); attempt() }}>
           {t('app.retry')}
-        </button>
+        </Button>
         {/* Escape hatch: guest (anonymous) sign-in can fail for reasons a retry
             won't fix (anonymous auth disabled, project paused, auth rate-limit).
             Normal login/registration is a separate path that still works, so offer
             it instead of trapping the user on a retry-only dead end. */}
-        <button
-          onClick={() => { markExplicitSignOut(); window.location.reload() }}
-          className="mt-1 px-8 py-3 rounded-2xl border border-border text-text2 font-semibold"
-        >
+        <Button variant="secondary" className="mt-1" onClick={() => { markExplicitSignOut(); window.location.reload() }}>
           {t('guest.offline.signin')}
-        </button>
+        </Button>
       </div>
     )
   }
@@ -668,25 +661,17 @@ function AppRoutes() {
 
 
 function ToasterWithLocale() {
-  const { dir } = useLocale()
+  const { t } = useT()
+  // Liquid Glass toasts: one region for the whole app, fed by src/lib/toast.ts.
   return (
-    <Toaster
-      position="top-center"
-      toastOptions={{
-        duration: 2500,
-        style: {
-          fontFamily: 'Heebo, sans-serif',
-          direction: dir,
-          borderRadius: '16px',
-          fontSize: '14px',
-          fontWeight: '500',
-          // Theme-aware: react-hot-toast defaults to a white card, which was a
-          // bright rectangle in dark mode. These tokens follow the app theme.
-          background: 'var(--c-surface)',
-          color: 'var(--c-text)',
-          border: '1px solid var(--c-border)',
-        },
-      }}
+    <GlassToaster
+      toaster={appToaster}
+      side="top"
+      align="center"
+      maxVisible={3}
+      aria-label={t('toast.region')}
+      title={t('toast.region')}
+      labels={{ less: t('toast.less'), clear: t('toast.clear') }}
     />
   )
 }

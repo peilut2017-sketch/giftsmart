@@ -131,7 +131,7 @@ export default function VaultSetupSheet({ open, onClose, onDone, blocking = fals
                   type={showPass ? 'text' : 'password'}
                   value={password}
                   onChange={e => { setPassword(e.target.value); setError('') }}
-                  className="w-full ps-4 pe-11 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/40"
+                  className="w-full ps-4 pe-11 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/40"
                   dir="ltr"
                   autoComplete="current-password"
                   autoFocus
@@ -140,7 +140,7 @@ export default function VaultSetupSheet({ open, onClose, onDone, blocking = fals
                   type="button"
                   onClick={() => setShowPass(v => !v)}
                   aria-label={showPass ? t('auth.hide.password') : t('auth.show.password')}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 text-text3 p-1"
+                  className="absolute inset-e-3 top-1/2 -translate-y-1/2 text-text3 p-1"
                 >
                   <Icon name={showPass ? 'visibility_off' : 'visibility'} size={18} />
                 </button>

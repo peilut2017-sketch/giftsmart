@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from 'react'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { track } from '@vercel/analytics'
 import { phCapture } from '../lib/posthog'
 import { supabase } from '../lib/supabase'

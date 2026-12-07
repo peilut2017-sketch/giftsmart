@@ -235,9 +235,9 @@ export default function VoucherCard({
   // ─── Desktop hover actions ──────────────────────────────────────────────────
   const HoverActions = hovered && !isSelectMode ? (
     <div className="absolute top-2 left-2 flex gap-1 z-10" role="group" aria-label={t('card.actions.for', { name: voucher.store_name })}>
-      <button onClick={e => { e.stopPropagation(); onEdit() }}    aria-label={`${t('card.edit.action')} ${voucher.store_name}`}    className="p-1.5 bg-white rounded-lg shadow text-blue-500 hover:bg-blue-50 transition-colors"><Edit2   className="w-3.5 h-3.5" /></button>
-      <button onClick={e => { e.stopPropagation(); onArchive() }} aria-label={`${t('card.archive.action')} ${voucher.store_name}`} className="p-1.5 bg-white rounded-lg shadow text-gray-500 hover:bg-gray-50 transition-colors"><Archive className="w-3.5 h-3.5" /></button>
-      <button onClick={e => { e.stopPropagation(); onDelete() }}  aria-label={`${t('card.delete.action')} ${voucher.store_name}`}    className="p-1.5 bg-white rounded-lg shadow text-red-500 hover:bg-red-50 transition-colors">  <Trash2  className="w-3.5 h-3.5" /></button>
+      <button onClick={e => { e.stopPropagation(); onEdit() }}    aria-label={`${t('card.edit.action')} ${voucher.store_name}`}    className="p-1.5 bg-white rounded-lg shadow-sm text-blue-500 hover:bg-blue-50 transition-colors"><Edit2   className="w-3.5 h-3.5" /></button>
+      <button onClick={e => { e.stopPropagation(); onArchive() }} aria-label={`${t('card.archive.action')} ${voucher.store_name}`} className="p-1.5 bg-white rounded-lg shadow-sm text-gray-500 hover:bg-gray-50 transition-colors"><Archive className="w-3.5 h-3.5" /></button>
+      <button onClick={e => { e.stopPropagation(); onDelete() }}  aria-label={`${t('card.delete.action')} ${voucher.store_name}`}    className="p-1.5 bg-white rounded-lg shadow-sm text-red-500 hover:bg-red-50 transition-colors">  <Trash2  className="w-3.5 h-3.5" /></button>
     </div>
   ) : null
 
@@ -280,14 +280,14 @@ export default function VoucherCard({
           onKeyDown={handleKeyDown}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+          className="focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
         >
           {/* Color strip (RTL start = right) */}
           <div style={{ width: 5, background: catColor, flexShrink: 0 }} />
 
           <div className="flex items-center gap-3 flex-1 min-w-0 px-3 py-3">
             {isSelectMode && (
-              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors duration-150 ${isSelected ? 'bg-green-500 border-green-500' : 'bg-white border-gray-300'}`}>
+              <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors duration-150 ${isSelected ? 'bg-green-500 border-green-500' : 'bg-white border-gray-300'}`}>
                 {isSelected && <Check className="w-3 h-3 text-white" />}
               </div>
             )}
@@ -297,7 +297,7 @@ export default function VoucherCard({
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                {superVoucherName && <Star className="w-3 h-3 text-amber-400 fill-amber-400 flex-shrink-0" />}
+                {superVoucherName && <Star className="w-3 h-3 text-amber-400 fill-amber-400 shrink-0" />}
                 <span className="font-semibold text-sm truncate" style={{ color: 'var(--c-text)' }}>
                   {superVoucherName || voucher.store_name}
                 </span>
@@ -310,12 +310,12 @@ export default function VoucherCard({
             </div>
 
             {voucher.amount > 0 && (
-              <div className="w-14 h-1.5 rounded-full overflow-hidden flex-shrink-0" style={{ background: 'var(--c-bg)' }}>
+              <div className="w-14 h-1.5 rounded-full overflow-hidden shrink-0" style={{ background: 'var(--c-bg)' }}>
                 <div className="h-full w-full rounded-full origin-right" style={{ transform: `scaleX(${Math.min(100, pct) / 100})`, background: catColor, transition: 'transform 200ms var(--ease-out)' }} />
               </div>
             )}
 
-            <div className="flex items-center gap-2 flex-shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               {StatusIcons}
               {expiryChip && expiryLabel && (
                 <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ color: expiryChip.color, background: expiryChip.bg }}>
@@ -347,9 +347,9 @@ export default function VoucherCard({
 
             {hovered && !isSelectMode && (
               <div className="flex gap-1" role="group">
-                <button onClick={e => { e.stopPropagation(); onEdit() }}    className="p-1.5 bg-white rounded-lg shadow text-blue-500 hover:bg-blue-50"><Edit2   className="w-3.5 h-3.5" /></button>
-                <button onClick={e => { e.stopPropagation(); onArchive() }} className="p-1.5 bg-white rounded-lg shadow text-gray-500 hover:bg-gray-50"><Archive className="w-3.5 h-3.5" /></button>
-                <button onClick={e => { e.stopPropagation(); onDelete() }}  className="p-1.5 bg-white rounded-lg shadow text-red-500 hover:bg-red-50">  <Trash2  className="w-3.5 h-3.5" /></button>
+                <button onClick={e => { e.stopPropagation(); onEdit() }}    className="p-1.5 bg-white rounded-lg shadow-sm text-blue-500 hover:bg-blue-50"><Edit2   className="w-3.5 h-3.5" /></button>
+                <button onClick={e => { e.stopPropagation(); onArchive() }} className="p-1.5 bg-white rounded-lg shadow-sm text-gray-500 hover:bg-gray-50"><Archive className="w-3.5 h-3.5" /></button>
+                <button onClick={e => { e.stopPropagation(); onDelete() }}  className="p-1.5 bg-white rounded-lg shadow-sm text-red-500 hover:bg-red-50">  <Trash2  className="w-3.5 h-3.5" /></button>
               </div>
             )}
           </div>
@@ -379,7 +379,7 @@ export default function VoucherCard({
         onKeyDown={handleKeyDown}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
+        className="focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1"
       >
         {/* Category color strip (RTL → appears on the right, which is the start) */}
         <div style={{ width: 5, background: catColor, flexShrink: 0 }} />
@@ -406,12 +406,12 @@ export default function VoucherCard({
             {/* Name */}
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-1.5">
-                {superVoucherName && <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 flex-shrink-0" />}
+                {superVoucherName && <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 shrink-0" />}
                 <span className="font-bold text-base truncate" style={{ color: 'var(--c-text)' }}>
                   {superVoucherName || voucher.store_name}
                 </span>
                 {voucher.is_locked && voucher.lock_reason === 'for_sale' && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full flex-shrink-0"
+                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full shrink-0"
                     style={{ background: 'var(--c-gold-light)', color: 'var(--c-gold)' }}>
                     {t('card.for.sale')}
                   </span>
@@ -428,7 +428,7 @@ export default function VoucherCard({
             </div>
 
             {/* Balance / Item */}
-            <div className="text-left flex-shrink-0 max-w-[110px]">
+            <div className="text-left shrink-0 max-w-[110px]">
               {itemLabel ? (
                 <div className="text-right">
                   <div style={{ fontSize: 18, lineHeight: 1 }}>📦</div>

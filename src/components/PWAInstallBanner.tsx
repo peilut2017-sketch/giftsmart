@@ -4,6 +4,7 @@ import { Download, X, Share, SquarePlus } from 'lucide-react'
 import { usePWAInstall } from '../hooks/usePWAInstall'
 import { useT } from '../lib/i18n'
 import { SHEET_SPRING, BACKDROP_FADE } from '../lib/motion'
+import Button from './ui/Button'
 
 export default function PWAInstallBanner() {
   const { t } = useT()
@@ -20,7 +21,7 @@ export default function PWAInstallBanner() {
         style={{ background: 'var(--c-primary, #16a34a)' }}
         dir="rtl"
       >
-        <Download className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+        <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span className="flex-1 font-medium">{t('pwa.banner.text')}</span>
         <button
           onClick={() => (isInstallable ? triggerInstall() : setShowIOSGuide(true))}
@@ -40,7 +41,7 @@ export default function PWAInstallBanner() {
       <AnimatePresence>
         {showIOSGuide && (
         <motion.div
-          className="fixed inset-0 bg-black/50 z-[100] flex items-end justify-center"
+          className="fixed inset-0 bg-black/50 z-100 flex items-end justify-center"
           onClick={() => setShowIOSGuide(false)}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -79,12 +80,9 @@ export default function PWAInstallBanner() {
                 <span className="text-sm text-text flex-1">{t('pwa.ios.step3')}</span>
               </li>
             </ol>
-            <button
-              onClick={() => setShowIOSGuide(false)}
-              className="w-full py-3 rounded-2xl bg-primary text-white font-semibold text-sm"
-            >
+            <Button fullWidth onClick={() => setShowIOSGuide(false)}>
               {t('pwa.ios.done')}
-            </button>
+            </Button>
           </motion.div>
         </motion.div>
         )}

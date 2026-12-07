@@ -8,7 +8,8 @@ import Icon from '../components/ui/Icon'
 import Button from '../components/ui/Button'
 import MarketplaceAccessGate from '../components/marketplace/MarketplaceAccessGate'
 import type { Voucher } from '../types'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
+import TextField from '../components/ui/TextField'
 
 interface VoucherEntry {
   voucher: Voucher
@@ -207,13 +208,10 @@ export default function BulkListPage() {
         ) : (
           <>
             {/* Select all bar */}
-            <button
-              onClick={toggleAll}
-              className="w-full flex items-center gap-2 px-4 py-2.5 bg-surface rounded-card border border-border shadow-card text-sm font-medium text-text2"
-            >
+            <Button size="sm" variant="secondary" fullWidth onClick={toggleAll}>
               <Icon name={entries.every(e => e.selected) ? 'check_box' : 'check_box_outline_blank'} size={18} color={entries.every(e => e.selected) ? 'var(--c-primary)' : 'var(--c-text3)'} />
               {entries.every(e => e.selected) ? t('bulk.deselect.all') : t('bulk.select.all')}
-            </button>
+            </Button>
 
             {entries.map(entry => {
               const v = entry.voucher
@@ -240,26 +238,11 @@ export default function BulkListPage() {
                     <div className="space-y-2 pt-1 border-t border-border">
                       <div>
                         <label className="text-xs text-text3 block mb-1">{t('bulk.asking.price')} *</label>
-                        <input
-                          type="number"
-                          inputMode="decimal"
-                          min={1}
-                          max={v.balance}
-                          value={entry.price}
-                          onChange={e => setPrice(v.id, e.target.value)}
-                          placeholder={`${t('bulk.price.up.to')} ₪${v.balance}`}
-                          className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                        />
+                        <TextField size="md" className="w-full" inputClassName="text-base" value={entry.price} onValueChange={val => setPrice(v.id, val)} type="number" inputMode="decimal" min={1} max={v.balance} placeholder={`${t('bulk.price.up.to')} ₪${v.balance}`} />
                       </div>
                       <div>
                         <label className="text-xs text-text3 block mb-1">{t('bulk.description')}</label>
-                        <input
-                          type="text"
-                          value={entry.description}
-                          onChange={e => setDescription(v.id, e.target.value)}
-                          placeholder={t('bulk.description.placeholder')}
-                          className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                        />
+                        <TextField size="md" className="w-full" inputClassName="text-base" value={entry.description} onValueChange={val => setDescription(v.id, val)} type="text" placeholder={t('bulk.description.placeholder')} />
                       </div>
                     </div>
                   )}

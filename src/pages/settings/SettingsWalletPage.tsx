@@ -4,12 +4,13 @@ import { useAuth } from '../../contexts/AuthContext'
 import { useVouchers } from '../../contexts/VoucherContext'
 import { useDiscounts } from '../../contexts/DiscountsContext'
 import { supabase } from '../../lib/supabase'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import { useT } from '../../lib/i18n'
 import Icon from '../../components/ui/Icon'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { SettingsSubHeader, Card, SL, Spinner, Switch } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
+import Button from '../../components/ui/Button'
 
 const APP_URL = import.meta.env.VITE_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '')
 
@@ -143,8 +144,8 @@ export default function SettingsWalletPage() {
               <div className="bg-warning/10 rounded-2xl p-3 space-y-2">
                 <p className="text-sm text-warning">{t('wallet.not.registered.a')} <strong>{pendingInviteEmail}</strong> {t('wallet.not.registered.b')}</p>
                 <div className="flex gap-2">
-                  <button onClick={handleSendNotFoundInvite} className="flex-1 bg-warning text-white py-2 rounded-xl text-sm font-medium">{t('wallet.send.invite')}</button>
-                  <button onClick={() => { setPendingInviteEmail(null); setInviteEmail('') }} className="flex-1 bg-bg text-text2 py-2 rounded-xl text-sm font-medium">{t('app.cancel')}</button>
+                  <Button tone="bg-warning text-white" size="sm" className="flex-1" onClick={handleSendNotFoundInvite}>{t('wallet.send.invite')}</Button>
+                  <Button variant="secondary" size="sm" className="flex-1" onClick={() => { setPendingInviteEmail(null); setInviteEmail('') }}>{t('app.cancel')}</Button>
                 </div>
               </div>
             ) : (
@@ -157,17 +158,14 @@ export default function SettingsWalletPage() {
                     onChange={e => setInviteEmail(e.target.value)}
                     onKeyDown={e => e.key === 'Enter' && handleInvite()}
                     placeholder={t('wallet.invite.placeholder')}
-                    className="w-full min-w-0 pr-9 pl-3 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="w-full min-w-0 pr-9 pl-3 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                     dir="ltr"
                   />
                 </div>
-                <button
-                  onClick={handleInvite}
-                  disabled={inviteLoading || !inviteEmail.trim()}
-                  className="shrink-0 px-4 py-2.5 bg-primary text-white rounded-xl text-sm font-medium disabled:opacity-50 flex items-center gap-1"
-                >
+                <Button size="sm" className="shrink-0" onClick={handleInvite}
+                  disabled={inviteLoading || !inviteEmail.trim()}>
                   {inviteLoading ? <Spinner size={16} color="#fff" /> : t('app.add')}
-                </button>
+                </Button>
               </div>
             )}
           </div>
@@ -265,14 +263,11 @@ export default function SettingsWalletPage() {
                     </div>
                   )}
 
-                  <button
-                    onClick={handleSaveClubs}
-                    disabled={savingClubs}
-                    className="w-full py-2.5 rounded-xl text-sm font-semibold text-white disabled:opacity-50 flex items-center justify-center gap-2 bg-primary"
-                  >
+                  <Button size="sm" fullWidth onClick={handleSaveClubs}
+                    disabled={savingClubs}>
                     {savingClubs ? <Spinner size={16} color="#fff" /> : <Icon name="check" size={16} />}
                     {t('app.save')}
-                  </button>
+                  </Button>
                 </>
               )}
             </div>

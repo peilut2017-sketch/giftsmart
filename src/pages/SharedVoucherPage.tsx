@@ -3,12 +3,14 @@ import { AnimatePresence } from 'framer-motion'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { formatCurrency, formatDate, getExpiryStatus, getExpiryLabel, isAlphanumeric } from '../utils/helpers'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import JsBarcode from 'jsbarcode'
 import QRCode from 'qrcode'
 import { useT } from '../lib/i18n'
 import Icon from '../components/ui/Icon'
 import ConfirmDialog from '../components/ConfirmDialog'
+import Button from '../components/ui/Button'
+import TextField from '../components/ui/TextField'
 
 function isSafeUrl(url: string | undefined | null): boolean {
   if (!url) return false
@@ -166,30 +168,22 @@ export default function SharedVoucherPage() {
     setStoreUsed('')
     setShowUpdateForm(false)
 
-    toast(
-      (toastItem) => (
-        <span className="flex items-center gap-2">
-          <span>{t('shared.toast.balance_updated', { from: formatCurrency(oldBalance), to: formatCurrency(newBalance) })}</span>
-          <button
-            onClick={async () => {
-              toast.dismiss(toastItem.id)
-              const { data: undoData } = await supabase.rpc('update_voucher_balance_by_token', {
-                p_token: token,
-                p_new_balance: oldBalance,
-              })
-              if (undoData?.success) {
-                setVoucher(v => v ? { ...v, balance: oldBalance } : v)
-                toast.success(t('shared.toast.undone'))
-              }
-            }}
-            className="text-primary font-semibold underline text-sm"
-          >
-            {t('shared.btn.cancel')}
-          </button>
-        </span>
-      ),
-      { duration: 5000 }
-    )
+    toast(t('shared.toast.balance_updated', { from: formatCurrency(oldBalance), to: formatCurrency(newBalance) }), {
+      duration: 5000,
+      action: {
+        label: t('shared.btn.cancel'),
+        onAction: async () => {
+          const { data: undoData } = await supabase.rpc('update_voucher_balance_by_token', {
+            p_token: token,
+            p_new_balance: oldBalance,
+          })
+          if (undoData?.success) {
+            setVoucher(v => v ? { ...v, balance: oldBalance } : v)
+            toast.success(t('shared.toast.undone'))
+          }
+        },
+      },
+    })
   }
 
   const expiryStatus = voucher ? getExpiryStatus(voucher.expiry_date ?? undefined) : 'none'
@@ -201,7 +195,7 @@ export default function SharedVoucherPage() {
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, var(--c-primary-light), var(--c-bg) 60%)' }}>
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-primary-mid to-primary-dark rounded-2xl shadow-fab mb-3">
+        <div className="inline-flex items-center justify-center w-14 h-14 bg-linear-to-br from-primary-mid to-primary-dark rounded-2xl shadow-fab mb-3">
           <Icon name="account_balance_wallet" size={28} color="#fff" />
         </div>
         <h1 className="text-lg font-bold text-text2">{t('shared.heading')}</h1>
@@ -343,30 +337,19 @@ export default function SharedVoucherPage() {
                       onChange={e => setUsedAmount(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && setConfirmUpdate(true)}
                       placeholder={t('shared.update.amount.placeholder')}
-                      className="flex-1 text-center text-lg font-bold border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                      className="flex-1 text-center text-lg font-bold border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                       dir="ltr"
                     />
-                    <button
-                      onClick={() => setConfirmUpdate(true)}
-                      disabled={updating || !usedAmount || isNaN(parseFloat(usedAmount)) || parseFloat(usedAmount) <= 0}
-                      className="px-5 py-2.5 bg-primary text-white rounded-2xl font-semibold text-sm disabled:opacity-50 flex items-center gap-1.5"
-                    >
+                    <Button size="sm" onClick={() => setConfirmUpdate(true)}
+                      disabled={updating || !usedAmount || isNaN(parseFloat(usedAmount)) || parseFloat(usedAmount) <= 0}>
                       {updating
                         ? <Icon name="progress_activity" size={16} className="animate-spin" />
                         : <Icon name="check" size={16} />}
                       {t('shared.update.confirm.cta')}
-                    </button>
+                    </Button>
                   </div>
                   {parseFloat(usedAmount) > 0 && parseFloat(usedAmount) <= voucher.balance && (
-                    <input
-                      type="text"
-                      value={storeUsed}
-                      onChange={e => setStoreUsed(e.target.value)}
-                      onKeyDown={e => e.key === 'Enter' && setConfirmUpdate(true)}
-                      placeholder={t('shared.update.store.placeholder')}
-                      className="w-full text-sm border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                      dir="rtl"
-                    />
+                    <TextField size="md" className="w-full" inputClassName="text-sm" value={storeUsed} onValueChange={val => setStoreUsed(val)} type="text" onKeyDown={e => e.key === 'Enter' && setConfirmUpdate(true)} placeholder={t('shared.update.store.placeholder')} dir="rtl" />
                   )}
                   {(() => {
                     const amount = parseFloat(usedAmount)

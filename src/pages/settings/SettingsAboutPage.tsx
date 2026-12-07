@@ -1,15 +1,18 @@
+import Select from '../../components/ui/Select'
 import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { supabase } from '../../lib/supabase'
 import { formatDate } from '../../utils/helpers'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import ActivityLog from '../../components/ActivityLog'
 import { useT } from '../../lib/i18n'
 import Icon from '../../components/ui/Icon'
 import { SettingsSubHeader, Card, SL, MenuItem } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
 import { APP_VERSION } from '../../lib/version'
+import Button from '../../components/ui/Button'
+import TextField from '../../components/ui/TextField'
 // Delete-account / sign-out live in the hub's Danger Zone, not here — About is purely
 // informational (onboarding replay, legal links, admin link).
 
@@ -167,19 +170,25 @@ export default function SettingsAboutPage() {
               {!supportSent ? (
                 <div className="p-4 space-y-3">
                   <div className="flex gap-2">
-                    <input value={supportSubject} onChange={e => setSupportSubject(e.target.value)} placeholder={t('about.subject.placeholder')} className="flex-1 min-w-0 px-3 py-2 border border-border rounded-xl text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30" />
-                    <select value={supportCategory} onChange={e => setSupportCategory(e.target.value)} className="shrink-0 w-28 px-2 py-2 border border-border rounded-xl text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30">
-                      <option value="general">{t('about.cat.general')}</option>
-                      <option value="billing">{t('about.cat.billing')}</option>
-                      <option value="bug">{t('about.cat.bug')}</option>
-                      <option value="feature">{t('about.cat.feature')}</option>
-                    </select>
+                    <TextField size="lg" className="flex-1 min-w-0" inputClassName="text-sm" value={supportSubject} onValueChange={val => setSupportSubject(val)} placeholder={t('about.subject.placeholder')} />
+                    <Select
+                      className="shrink-0 w-32!"
+                      ariaLabel={t('about.cat.general')}
+                      value={supportCategory}
+                      onChange={v => setSupportCategory(v)}
+                      options={[
+                        { value: 'general', label: t('about.cat.general') },
+                        { value: 'billing', label: t('about.cat.billing') },
+                        { value: 'bug', label: t('about.cat.bug') },
+                        { value: 'feature', label: t('about.cat.feature') },
+                      ]}
+                    />
                   </div>
-                  <textarea value={supportBody} onChange={e => setSupportBody(e.target.value)} placeholder={t('about.body.placeholder')} rows={3} className="w-full px-3 py-2 border border-border rounded-xl text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none" />
-                  <button onClick={sendSupportMessage} disabled={sendingSupport} className="w-full bg-primary text-white py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 disabled:opacity-50">
+                  <textarea value={supportBody} onChange={e => setSupportBody(e.target.value)} placeholder={t('about.body.placeholder')} rows={3} className="w-full px-3 py-2 border border-border rounded-xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none" />
+                  <Button size="sm" fullWidth onClick={sendSupportMessage} disabled={sendingSupport}>
                     <Icon name="send" size={16} />
                     {sendingSupport ? t('about.sending') : t('about.send.message')}
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <div className="p-4 flex flex-col items-center gap-2 text-center">
@@ -194,7 +203,7 @@ export default function SettingsAboutPage() {
                   {myMessages.length === 0 ? (
                     <p className="text-center text-xs text-text3 py-4">{t('about.no.messages')}</p>
                   ) : (
-                    <div className="divide-y divide-border max-h-[28rem] overflow-y-auto">
+                    <div className="divide-y divide-border max-h-112 overflow-y-auto">
                       {myMessages.map(m => {
                         const isExpanded = expandedMessageId === m.id
                         const hasReplies = (m.replies?.length ?? 0) > 0
@@ -204,7 +213,7 @@ export default function SettingsAboutPage() {
                             <button className="w-full text-right" onClick={() => { setExpandedMessageId(isExpanded ? null : m.id); if (!isExpanded) { void supabase.rpc('user_mark_message_read', { p_message_id: m.id }) } }}>
                               <div className="flex items-start justify-between gap-2">
                                 <p className="text-sm font-medium text-text">{m.subject}</p>
-                                <div className="flex items-center gap-1.5 flex-shrink-0">
+                                <div className="flex items-center gap-1.5 shrink-0">
                                   {hasAdminReply && <span className="text-[10px] bg-primary-light text-primary px-1.5 py-0.5 rounded-full font-medium">{t('about.status.replied')}</span>}
                                   {!hasAdminReply && <span className="text-[10px] bg-bg text-text3 px-1.5 py-0.5 rounded-full">{t('about.status.pending')}</span>}
                                   <span className="text-xs text-text3 flex items-center gap-0.5"><Icon name="schedule" size={12} />{formatDate(m.created_at)}</span>
@@ -241,8 +250,8 @@ export default function SettingsAboutPage() {
                                 ) : null}
                                 {hasAdminReply && (
                                   <div className="flex gap-1.5 mt-1">
-                                    <input value={replyTexts[m.id] || ''} onChange={e => setReplyTexts(prev => ({ ...prev, [m.id]: e.target.value }))} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendUserReply(m.id) } }} placeholder={t('about.reply.placeholder')} className="flex-1 px-3 py-2 border border-border rounded-xl text-xs bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30" />
-                                    <button onClick={() => sendUserReply(m.id)} disabled={sendingUserReply === m.id || !replyTexts[m.id]?.trim()} className="px-3 py-2 bg-primary text-white rounded-xl text-xs disabled:opacity-40 flex items-center gap-1"><Icon name="send" size={12} /></button>
+                                    <TextField size="md" className="flex-1" inputClassName="text-xs" value={replyTexts[m.id] || ''} onValueChange={val => setReplyTexts(prev => ({ ...prev, [m.id]: val }))} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendUserReply(m.id) } }} placeholder={t('about.reply.placeholder')} />
+                                    <Button size="sm" onClick={() => sendUserReply(m.id)} disabled={sendingUserReply === m.id || !replyTexts[m.id]?.trim()}><Icon name="send" size={12} /></Button>
                                   </div>
                                 )}
                               </div>
@@ -284,7 +293,7 @@ export default function SettingsAboutPage() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <p className={`text-sm font-medium ${isNew ? 'text-text' : 'text-text2'}`}>{b.subject}</p>
-                      <span className="text-xs text-text3 flex-shrink-0">{formatDate(b.created_at)}</span>
+                      <span className="text-xs text-text3 shrink-0">{formatDate(b.created_at)}</span>
                     </div>
                     <p className="text-xs text-text3 mt-0.5">{b.body}</p>
                   </div>

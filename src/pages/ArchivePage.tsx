@@ -1,3 +1,4 @@
+import SortMenu from '../components/ui/SortMenu'
 import { useState, useMemo } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { EASE_OUT } from '../lib/motion'
@@ -5,7 +6,7 @@ import { useVouchers } from '../contexts/VoucherContext'
 import { useNavigate } from 'react-router-dom'
 import { formatCurrency, formatDate, getStoreInitials, voucherMatchesQuery } from '../utils/helpers'
 import Icon from '../components/ui/Icon'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import PullToRefresh from '../components/PullToRefresh'
 import { useViewTransitionNavigate } from '../hooks/useViewTransitionNavigate'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -26,7 +27,6 @@ export default function ArchivePage() {
   usePageView('archive')
   const [search, setSearch] = useState('')
   const [sortKey, setSortKey] = useState<SortKey>('added')
-  const [showSort, setShowSort] = useState(false)
   const [restoringIds, setRestoringIds] = useState<Set<string>>(new Set())
 
   type Confirm = { title: string; message?: string; onConfirm: () => void }
@@ -110,36 +110,20 @@ export default function ArchivePage() {
             <h1 className="text-[22px] font-extrabold text-text">{t('nav.archive')}</h1>
             <div className="text-[13px] text-text3 mt-0.5">{t('archive.subtitle')}</div>
           </div>
-          <button
-            onClick={() => setShowSort(!showSort)}
-            aria-expanded={showSort}
-            className={`flex items-center gap-1 text-xs px-3 py-2 rounded-full font-medium ${showSort ? 'bg-primary-light text-primary' : 'bg-bg text-text3'}`}
-          >
-            <Icon name="tune" size={14} /> {sortLabels[sortKey]}
-          </button>
+          <SortMenu
+            value={sortKey}
+            onChange={setSortKey}
+            ariaLabel={t('sort.menu.aria')}
+            options={(Object.keys(sortLabels) as SortKey[]).map(key => ({ key, label: sortLabels[key] }))}
+          />
         </div>
-
-        {showSort && (
-          <div className="flex flex-wrap gap-2 mb-3">
-            {(Object.keys(sortLabels) as SortKey[]).map(key => (
-              <button
-                key={key}
-                onClick={() => { setSortKey(key); setShowSort(false) }}
-                aria-pressed={sortKey === key}
-                className={`text-xs px-3 py-2 rounded-full font-medium border ${sortKey === key ? 'bg-primary-light text-primary border-primary' : 'bg-bg text-text3 border-transparent'}`}
-              >
-                {sortLabels[key]}
-              </button>
-            ))}
-          </div>
-        )}
 
         <div className="flex items-center gap-2 bg-bg rounded-full px-3.5 mt-3">
           <Icon name="archive" size={16} color="var(--c-text3)" />
           <input
             type="search" value={search} onChange={e => setSearch(e.target.value)}
             placeholder={t('archive.search.placeholder')}
-            className="flex-1 h-10 bg-transparent border-none outline-none text-base text-text"
+            className="flex-1 h-10 bg-transparent border-none outline-hidden text-base text-text"
           />
         </div>
       </div>
@@ -176,7 +160,7 @@ export default function ArchivePage() {
                 transition={{ duration: 0.18, ease: EASE_OUT }}
                 className="flex overflow-hidden rounded-card shadow-card bg-surface"
               >
-                <div className="w-1.5 flex-shrink-0 bg-text3" />
+                <div className="w-1.5 shrink-0 bg-text3" />
                 <div className="flex items-center flex-1 gap-3 py-3 pe-2.5 ps-3">
                   {/* Own <button>, not a role="button" on the whole row — the row also
                       holds the restore/delete buttons, and nesting a real button inside
@@ -184,9 +168,9 @@ export default function ArchivePage() {
                   <button
                     type="button"
                     onClick={() => goTo(`/checkout/${v.id}`, { id: `v:${v.id}` })}
-                    className="flex items-center flex-1 min-w-0 gap-3 text-start rounded-lg -m-1 p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    className="flex items-center flex-1 min-w-0 gap-3 text-start rounded-lg -m-1 p-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
                   >
-                    <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-bg text-text3 font-extrabold">
+                    <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 bg-bg text-text3 font-extrabold">
                       {getStoreInitials(v.store_name)}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -211,7 +195,7 @@ export default function ArchivePage() {
                       {v.expiry_date && <div className="text-[11px] text-text3 mt-0.5">{t('archive.expiry.prefix')}: {formatDate(v.expiry_date)}</div>}
                     </div>
                   </button>
-                  <div className="flex items-center gap-2.5 flex-shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0">
                     <div className="text-sm font-bold text-text3">{formatCurrency(v.balance)}</div>
                     <button
                       onClick={e => { e.stopPropagation(); handleRestore(v.id) }}

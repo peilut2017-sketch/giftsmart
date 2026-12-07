@@ -6,12 +6,14 @@ import { clearExplicitSignOut } from '../../lib/appMode'
 import { useVouchers } from '../../contexts/VoucherContext'
 import { useE2EE } from '../../contexts/E2EEContext'
 import { supabase } from '../../lib/supabase'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import { useT } from '../../lib/i18n'
 import Icon from '../../components/ui/Icon'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import { SettingsSubHeader, Card, Spinner, MenuItem, SL } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
+import Button from '../../components/ui/Button'
+import TextField from '../../components/ui/TextField'
 
 // Phone had zero validation before this — anything, including "123", saved
 // straight through. Only checks shape (digit count after stripping separators),
@@ -212,22 +214,22 @@ export default function SettingsAccountPage() {
               </div>
             ) : (
               <div className="flex flex-col gap-2">
-                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('auth.name.placeholder')} className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-none focus:ring-2 focus:ring-primary/30" />
+                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('auth.name.placeholder')} className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-hidden focus:ring-2 focus:ring-primary/30" />
                 {!isAnonymous && (
                   <>
-                    <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('auth.email.placeholder')} dir="ltr" autoComplete="email" className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-none focus:ring-2 focus:ring-primary/30" />
+                    <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('auth.email.placeholder')} dir="ltr" autoComplete="email" className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-hidden focus:ring-2 focus:ring-primary/30" />
                     {email.trim().toLowerCase() !== (user?.email || '').toLowerCase() && (
                       <p className="text-[11px] text-text3 px-1">{t('account.email.change.note')}</p>
                     )}
                   </>
                 )}
-                <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('seller.profile.phone')} dir="ltr" className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-none focus:ring-2 focus:ring-primary/30" />
+                <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('seller.profile.phone')} dir="ltr" className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-hidden focus:ring-2 focus:ring-primary/30" />
                 <div className="flex gap-2">
-                  <button onClick={saveProfile} disabled={savingProfile} className="flex-1 h-11 rounded-xl bg-primary text-white text-sm font-semibold disabled:opacity-60 flex items-center justify-center gap-2">
+                  <Button className="flex-1" onClick={saveProfile} disabled={savingProfile}>
                     {savingProfile && <Spinner size={15} color="#fff" />}
                     {t('app.save')}
-                  </button>
-                  <button onClick={() => setEditName(false)} className="flex-1 h-11 rounded-xl bg-bg text-text2 text-sm font-semibold">{t('app.cancel')}</button>
+                  </Button>
+                  <Button variant="secondary" className="flex-1" onClick={() => setEditName(false)}>{t('app.cancel')}</Button>
                 </div>
               </div>
             )}
@@ -243,7 +245,7 @@ export default function SettingsAccountPage() {
             <div className="p-4 space-y-3">
               {isUnifiedVault && (
                 <div className="bg-primary-light/50 border border-primary/15 rounded-xl p-3 text-xs text-text2 flex items-start gap-2">
-                  <Icon name="shield" size={14} color="var(--c-primary)" className="flex-shrink-0 mt-0.5" />
+                  <Icon name="shield" size={14} color="var(--c-primary)" className="shrink-0 mt-0.5" />
                   <p>{t('account.vault.note.a')} <strong>{t('account.vault.note.b')}</strong>{t('account.vault.note.c')}</p>
                 </div>
               )}
@@ -255,7 +257,7 @@ export default function SettingsAccountPage() {
                   value={currentPass}
                   onChange={e => setCurrentPass(e.target.value)}
                   placeholder={t('account.pass.current.placeholder')}
-                  className="w-full pr-10 pl-10 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full pr-10 pl-10 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                   dir="ltr"
                   autoFocus
                 />
@@ -272,7 +274,7 @@ export default function SettingsAccountPage() {
                     value={newPass}
                     onChange={e => { setNewPass(e.target.value); setShowPassStrength(true) }}
                     placeholder={t('account.pass.new.placeholder')}
-                    className="w-full pr-10 pl-10 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                    className="w-full pr-10 pl-10 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                     dir="ltr"
                   />
                   <button type="button" onClick={() => setShowNewPass(v => !v)} className="absolute left-3 top-1/2 -translate-y-1/2 text-text3">
@@ -293,7 +295,7 @@ export default function SettingsAccountPage() {
                     <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
                       {pwStrength.checks.map(c => (
                         <div key={c.label} className={`flex items-center gap-1 text-xs ${c.ok ? 'text-primary' : 'text-text3'}`}>
-                          <Icon name="check" size={12} className="flex-shrink-0" color={c.ok ? 'var(--c-primary)' : 'var(--c-border)'} />
+                          <Icon name="check" size={12} className="shrink-0" color={c.ok ? 'var(--c-primary)' : 'var(--c-border)'} />
                           {c.label}
                         </div>
                       ))}
@@ -309,7 +311,7 @@ export default function SettingsAccountPage() {
                   value={newPass2}
                   onChange={e => setNewPass2(e.target.value)}
                   placeholder={t('account.pass.confirm.placeholder')}
-                  className="w-full pr-10 pl-10 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full pr-10 pl-10 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
                   dir="ltr"
                 />
                 <button type="button" onClick={() => setShowNewPass2(v => !v)} className="absolute left-3 top-1/2 -translate-y-1/2 text-text3">
@@ -318,24 +320,18 @@ export default function SettingsAccountPage() {
               </div>
 
               <div className="flex gap-2">
-                <button
-                  onClick={changePassword}
-                  disabled={passwordChanging || !currentPass || !newPass || !newPass2}
-                  className="flex-1 bg-primary text-white py-2.5 rounded-xl text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-2"
-                >
+                <Button size="sm" className="flex-1" onClick={changePassword}
+                  disabled={passwordChanging || !currentPass || !newPass || !newPass2}>
                   {passwordChanging && <Spinner size={16} color="#fff" />}
                   {passwordChanging ? t('account.changing') : isUnifiedVault ? t('account.change.pass.vault') : t('account.change.pass.button')}
-                </button>
-                <button
-                  onClick={() => {
+                </Button>
+                <Button variant="secondary" size="sm" className="flex-1" onClick={() => {
                     setEditPass(false)
                     setCurrentPass(''); setNewPass(''); setNewPass2('')
                     setShowCurrentPass(false); setShowNewPass(false); setShowNewPass2(false); setShowPassStrength(false)
-                  }}
-                  className="flex-1 bg-bg text-text2 py-2.5 rounded-xl text-sm font-medium"
-                >
+                  }}>
                   {t('app.cancel')}
-                </button>
+                </Button>
               </div>
             </div>
           )}
@@ -412,13 +408,7 @@ export default function SettingsAccountPage() {
           }}
           onCancel={() => setShowDeleteDialog(false)}
         >
-          <input
-            value={deleteConfirmText}
-            onChange={e => setDeleteConfirmText(e.target.value)}
-            placeholder={t('privacy.reset.placeholder')}
-            className="w-full border border-border rounded-xl px-3 py-2.5 text-base bg-surface text-text focus:outline-none focus:ring-2 focus:ring-error/40"
-            dir="rtl"
-          />
+          <TextField size="md" className="w-full" inputClassName="text-base" value={deleteConfirmText} onValueChange={val => setDeleteConfirmText(val)} placeholder={t('privacy.reset.placeholder')} dir="rtl" />
         </ConfirmDialog>
       )}
       </AnimatePresence>

@@ -5,7 +5,7 @@ import { phCapture } from '../lib/posthog'
 import { supabase } from '../lib/supabase'
 import { useAuth } from './AuthContext'
 import type { MarketplaceListing, MarketplacePurchase, MarketplaceMessage, ListingConversation, MarketplaceMode, MarketplaceAccessStatus } from '../types'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { translate } from '../lib/i18n'
 
 interface MarketplaceContextValue {

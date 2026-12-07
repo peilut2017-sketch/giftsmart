@@ -1,6 +1,7 @@
 import { useT } from '../../lib/i18n'
 import type { MarketplacePurchase } from '../../types'
 import Icon from '../ui/Icon'
+import Button from '../ui/Button'
 
 // ─── My Purchase Row (buyer view) ────────────────────────────────────────────
 function MyPurchaseRow({
@@ -97,12 +98,9 @@ function MyPurchaseRow({
           </button>
         )}
         {purchase.status === 'buyer_confirmed' && (
-          <button
-            onClick={onCancel}
-            className="px-3 py-2 border border-border text-text3 rounded-xl text-sm"
-          >
+          <Button variant="secondary" size="sm" onClick={onCancel}>
             {t('market.cancel')}
-          </button>
+          </Button>
         )}
       </div>
     </div>

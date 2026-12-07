@@ -4,7 +4,7 @@ import { useSubscription } from '../contexts/SubscriptionContext'
 import { supabase } from '../lib/supabase'
 import { History, Plus, Edit2, Archive, ArchiveRestore, Trash2, CreditCard, RefreshCw, AlertTriangle, ChevronDown, ChevronUp, Undo2, Zap, Gift, Link2, Mail, Share2, ShoppingBag, XCircle, KeyRound, Fingerprint, MessageSquare, Users, CreditCard as CardIcon, ShoppingCart } from 'lucide-react'
 import { formatCurrency } from '../utils/helpers'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { useT } from '../lib/i18n'
 
 const ACTION_META: Record<ActivityLogEntry['action'], { labelKey: string; Icon: any; color: string; bg: string }> = {
@@ -216,7 +216,7 @@ export default function ActivityLog() {
   }
 
   return (
-    <div className="bg-surface rounded-3xl shadow-sm overflow-hidden">
+    <div className="bg-surface rounded-3xl shadow-xs overflow-hidden">
       {/* Collapsible header */}
       <button
         className="w-full flex items-center gap-3 px-4 py-4 hover:bg-bg transition-colors"
@@ -232,8 +232,8 @@ export default function ActivityLog() {
           </p>
         </div>
         {expanded
-          ? <ChevronUp className="w-4 h-4 text-text3 flex-shrink-0" />
-          : <ChevronDown className="w-4 h-4 text-text3 flex-shrink-0" />
+          ? <ChevronUp className="w-4 h-4 text-text3 shrink-0" />
+          : <ChevronDown className="w-4 h-4 text-text3 shrink-0" />
         }
       </button>
 
@@ -287,13 +287,13 @@ export default function ActivityLog() {
                   const canUndo = UNDOABLE.includes(entry.action) && !!entry.voucher_id
                   return (
                     <div key={entry.id} className="flex items-center gap-3 px-4 py-3">
-                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${meta.bg}`}>
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${meta.bg}`}>
                         <meta.Icon className={`w-4 h-4 ${meta.color}`} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline justify-between gap-2">
                           <span className="text-sm font-medium text-text truncate">{entry.voucher_name}</span>
-                          <span className="text-xs text-text3 flex-shrink-0 whitespace-nowrap">{timeAgo(entry.created_at, t)}</span>
+                          <span className="text-xs text-text3 shrink-0 whitespace-nowrap">{timeAgo(entry.created_at, t)}</span>
                         </div>
                         <div className="flex items-center gap-1 mt-0.5">
                           <span className={`text-xs font-medium ${meta.color}`}>{meta.labelKey ? t(meta.labelKey) : entry.action}</span>
@@ -304,7 +304,7 @@ export default function ActivityLog() {
                         <button
                           onClick={() => handleUndo(entry)}
                           disabled={undoingId === entry.id}
-                          className="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-text3 hover:bg-bg hover:text-primary disabled:opacity-40 transition-colors"
+                          className="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg text-xs text-text3 hover:bg-bg hover:text-primary disabled:opacity-40 transition-colors"
                           aria-label={t('log.undo.aria', { action: meta.labelKey ? t(meta.labelKey) : entry.action })}
                         >
                           <Undo2 className={`w-3.5 h-3.5 ${undoingId === entry.id ? 'animate-spin' : ''}`} />

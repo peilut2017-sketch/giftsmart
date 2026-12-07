@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { User, Session } from '@supabase/supabase-js'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import { supabase } from '../lib/supabase'
 import type { Profile } from '../types'
 import { identifyUser, resetPostHog, phCapture } from '../lib/posthog'

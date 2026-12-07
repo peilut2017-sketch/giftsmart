@@ -1,3 +1,5 @@
+import Select from '../components/ui/Select'
+import { GlassTabs } from '../components/liquid-glass'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useDiscounts } from '../contexts/DiscountsContext'
@@ -5,11 +7,12 @@ import { useAuth } from '../contexts/AuthContext'
 import { useT } from '../lib/i18n'
 import DealCard from '../components/DealCard'
 import { supabase } from '../lib/supabase'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 import Icon from '../components/ui/Icon'
 import Button from '../components/ui/Button'
 import BottomSheet from '../components/ui/BottomSheet'
 import { usePageView } from '../hooks/usePageView'
+import TextField from '../components/ui/TextField'
 
 const ALL_TAGS = [
   'מסעדות', 'קפה', 'קניות', 'אופנה', 'סופר', 'בריאות',
@@ -100,32 +103,17 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
 
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">{t('discounts.submit.club')} *</label>
-            <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-              placeholder={t('deals.submit.club.ph')}
-              value={form.club_name}
-              onChange={e => setForm(f => ({ ...f, club_name: e.target.value }))}
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={form.club_name} onValueChange={val => setForm(f => ({ ...f, club_name: val }))} placeholder={t('deals.submit.club.ph')} />
           </div>
 
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">{t('discounts.submit.business')} *</label>
-            <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-              placeholder={t('deals.submit.business.ph')}
-              value={form.business_name}
-              onChange={e => setForm(f => ({ ...f, business_name: e.target.value }))}
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={form.business_name} onValueChange={val => setForm(f => ({ ...f, business_name: val }))} placeholder={t('deals.submit.business.ph')} />
           </div>
 
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">{t('deals.submit.deal_title')} *</label>
-            <input
-              className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-              placeholder={t('deals.submit.deal_title.ph')}
-              value={form.title}
-              onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-            />
+            <TextField size="md" className="w-full" inputClassName="text-sm" value={form.title} onValueChange={val => setForm(f => ({ ...f, title: val }))} placeholder={t('deals.submit.deal_title.ph')} />
           </div>
 
           {/* min-w-0 on the flex/grid children throughout this form: form controls
@@ -134,34 +122,19 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
               min-width:auto — so without this they refuse to shrink and push the whole
               sheet wider than the viewport. */}
           <div className="flex gap-2">
-            <select
-              className="flex-1 min-w-0 border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
+            <Select
+              className="flex-1! min-w-0 w-auto!"
+              ariaLabel={t('discounts.type.label')}
               value={form.discount_type}
-              onChange={e => setForm(f => ({ ...f, discount_type: e.target.value as typeof form.discount_type }))}
-            >
-              {DISCOUNT_TYPES.map(dt => (
-                <option key={dt.value} value={dt.value}>{t(dt.labelKey)}</option>
-              ))}
-            </select>
+              onChange={v => setForm(f => ({ ...f, discount_type: v as typeof form.discount_type }))}
+              options={DISCOUNT_TYPES.map(dt => ({ value: dt.value, label: t(dt.labelKey) }))}
+            />
             {(form.discount_type === 'percent' || form.discount_type === 'fixed') && (
-              <input
-                type="number" inputMode="decimal" min="0"
-                className="w-24 shrink-0 border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                placeholder={form.discount_type === 'percent' ? '%' : '₪'}
-                value={form.discount_value}
-                onChange={e => setForm(f => ({ ...f, discount_value: e.target.value }))}
-                dir="ltr"
-              />
+              <TextField size="md" className="w-24 shrink-0" inputClassName="text-sm" value={form.discount_value} onValueChange={val => setForm(f => ({ ...f, discount_value: val }))} type="number" inputMode="decimal" min="0" placeholder={form.discount_type === 'percent' ? '%' : '₪'} dir="ltr" />
             )}
           </div>
 
-          <input
-            className="w-full border border-border rounded-xl px-3 py-2.5 text-sm font-mono tracking-widest bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-            placeholder={t('deals.submit.promo.ph')}
-            value={form.promo_code}
-            onChange={e => setForm(f => ({ ...f, promo_code: e.target.value }))}
-            dir="ltr"
-          />
+          <TextField size="md" className="w-full" inputClassName="text-sm font-mono tracking-widest" value={form.promo_code} onValueChange={val => setForm(f => ({ ...f, promo_code: val }))} placeholder={t('deals.submit.promo.ph')} dir="ltr" />
 
           <div>
             <label className="text-xs font-semibold text-text2 mb-1 block">
@@ -174,7 +147,7 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
                   <button
                     type="button"
                     onClick={e => { e.preventDefault(); setImageFile(null); setImagePreview(null) }}
-                    className="absolute top-1 left-1 bg-surface rounded-full p-1 shadow text-text3"
+                    className="absolute top-1 left-1 bg-surface rounded-full p-1 shadow-sm text-text3"
                   >
                     <Icon name="close" size={14} />
                   </button>
@@ -217,24 +190,13 @@ function SubmitDealModal({ onClose }: { onClose: () => void }) {
           {showAdvanced && (
             <div className="space-y-3 pt-1">
               <textarea
-                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30 resize-none h-20"
+                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30 resize-none h-20"
                 placeholder={t('deals.submit.desc.ph')}
                 value={form.description}
                 onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
               />
-              <input
-                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                placeholder={t('deals.submit.link.ph')}
-                value={form.external_link}
-                onChange={e => setForm(f => ({ ...f, external_link: e.target.value }))}
-                dir="ltr"
-              />
-              <input
-                className="w-full border border-border rounded-xl px-3 py-2.5 text-sm bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/30"
-                placeholder={t('deals.submit.tags.ph')}
-                value={form.tags}
-                onChange={e => setForm(f => ({ ...f, tags: e.target.value }))}
-              />
+              <TextField size="md" className="w-full" inputClassName="text-sm" value={form.external_link} onValueChange={val => setForm(f => ({ ...f, external_link: val }))} placeholder={t('deals.submit.link.ph')} dir="ltr" />
+              <TextField size="md" className="w-full" inputClassName="text-sm" value={form.tags} onValueChange={val => setForm(f => ({ ...f, tags: val }))} placeholder={t('deals.submit.tags.ph')} />
               <div className="grid grid-cols-2 gap-2">
                 <div className="min-w-0">
                   <label className="text-xs text-text3 mb-1 block">{t('discounts.start.date')}</label>
@@ -375,7 +337,7 @@ export default function DiscountsPage() {
             value={localSearch}
             onChange={e => handleSearch(e.target.value)}
             placeholder={t('discounts.search.placeholder')}
-            className="flex-1 h-10 bg-transparent border-none outline-none text-[15px] text-text placeholder:text-text3"
+            className="flex-1 h-10 bg-transparent border-none outline-hidden text-[15px] text-text placeholder:text-text3"
           />
           {localSearch && (
             <button onClick={clearSearch} className="text-text3">
@@ -418,28 +380,18 @@ export default function DiscountsPage() {
       )}
 
       {/* Tabs */}
-      <div className="px-4 mb-4 flex gap-1 bg-surface rounded-2xl p-1 border border-border">
-        <button
-          onClick={() => switchTab(false)}
-          className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-colors ${
-            !myOnly ? 'bg-bg text-text shadow-card' : 'text-text3'
-          }`}
-        >
-          {t('discounts.all_tab')}
-        </button>
-        <button
-          onClick={() => switchTab(true)}
-          className={`flex-1 py-2 text-sm font-semibold rounded-xl transition-colors ${
-            myOnly ? 'bg-bg text-text shadow-card' : 'text-text3'
-          }`}
-        >
-          {t('discounts.my_tab')}
-          {userClubIds.length > 0 && (
-            <span className="ms-1.5 inline-flex items-center justify-center w-4 h-4 bg-primary text-white text-[9px] font-bold rounded-full">
-              ✓
-            </span>
-          )}
-        </button>
+      <div className="px-4 mb-4">
+        <GlassTabs
+          aria-label={t('discounts.all_tab')}
+          size="lg"
+          className="w-full"
+          value={myOnly ? 'mine' : 'all'}
+          onValueChange={(v: string) => switchTab(v === 'mine')}
+          options={[
+            { value: 'all', label: t('discounts.all_tab') },
+            { value: 'mine', label: <>{t('discounts.my_tab')}{userClubIds.length > 0 && <span className="ms-1.5 inline-flex items-center justify-center w-4 h-4 bg-primary text-white text-[9px] font-bold rounded-full">✓</span>}</> },
+          ]}
+        />
       </div>
 
       {/* Content */}

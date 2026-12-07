@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
-import toast from 'react-hot-toast'
+import toast from '../lib/toast'
 
 const UNDO_MS = 5000
 
@@ -73,30 +73,22 @@ export function useUndoableDelete(
       timers.set(id, setTimeout(() => finishOne(id), UNDO_MS))
     })
 
-    toast(
-      tst => (
-        <span>
-          {toastText}{' '}
-          <button
-            onClick={() => {
-              ids.forEach(id => {
-                const timer = timers.get(id)
-                if (timer) clearTimeout(timer)
-                timers.delete(id)
-                pending.delete(id)
-                finishers.delete(id)
-              })
-              setHiddenIds(prev => { const s = new Set(prev); ids.forEach(id => s.delete(id)); return s })
-              toast.dismiss(tst.id)
-            }}
-            className="font-bold underline ms-1"
-          >
-            {undo}
-          </button>
-        </span>
-      ),
-      { duration: UNDO_MS },
-    )
+    toast(toastText, {
+      duration: UNDO_MS,
+      action: {
+        label: undo,
+        onAction: () => {
+          ids.forEach(id => {
+            const timer = timers.get(id)
+            if (timer) clearTimeout(timer)
+            timers.delete(id)
+            pending.delete(id)
+            finishers.delete(id)
+          })
+          setHiddenIds(prev => { const s = new Set(prev); ids.forEach(id => s.delete(id)); return s })
+        },
+      },
+    })
   }, [onDelete, undo, failed])
 
   const requestDelete = useCallback((id: string) => scheduleIds([id], message), [scheduleIds, message])

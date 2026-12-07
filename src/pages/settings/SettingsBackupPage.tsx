@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useVouchers } from '../../contexts/VoucherContext'
 import { supabase } from '../../lib/supabase'
-import toast from 'react-hot-toast'
+import toast from '../../lib/toast'
 import { SettingsSubHeader, Card, Spinner } from '../../components/settings/SettingsUI'
 import Icon from '../../components/ui/Icon'
 import { usePageView } from '../../hooks/usePageView'

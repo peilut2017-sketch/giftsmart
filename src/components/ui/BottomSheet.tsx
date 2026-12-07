@@ -5,6 +5,7 @@ import { useBodyScrollLock } from '../../hooks/useBodyScrollLock'
 import { useModalHistory } from '../../hooks/useModalHistory'
 import { BACKDROP_FADE, SHEET_SPRING } from '../../lib/motion'
 import Icon from './Icon'
+import { followGlass } from '../liquid-glass/glass-layer'
 
 /** Single shared z-index for every sheet/modal in the redesigned UI — avoids the ad-hoc z-40/z-[80]/z-[90] scattering in the legacy components. */
 export const SHEET_Z_INDEX = 100
@@ -75,7 +76,7 @@ export default function BottomSheet({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 bg-black/50"
+          className="fixed inset-0 bg-black/35 backdrop-blur-[3px]"
           style={{ zIndex: SHEET_Z_INDEX }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -88,15 +89,18 @@ export default function BottomSheet({
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? 'sheet-title' : undefined}
-            className={`absolute bottom-0 inset-x-0 bg-surface rounded-t-[28px] max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)] ${className}`}
+            className={`absolute bottom-0 inset-x-0 bg-surface rounded-t-[32px] border border-b-0 border-(--glass-rim) shadow-[var(--glass-edge),0_-12px_40px_rgba(0,0,0,0.18)] max-h-[92dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)] ${className}`}
             // Reduced motion keeps the comprehension fade but drops the slide.
             initial={reduceMotion ? { opacity: 0 } : { y: '100%' }}
             animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { y: '100%' }}
             transition={reduceMotion ? { duration: 0.15 } : SHEET_SPRING}
+            // The sheet slides in: tell the glass controls inside it to follow the move,
+            // otherwise they are measured mid-slide and stay drawn off-position.
+            onAnimationStart={() => { if (panelRef.current) followGlass(panelRef.current) }}
             onClick={e => e.stopPropagation()}
           >
-            <div className="w-10 h-1.5 bg-border rounded-full mx-auto mt-2.5 mb-1" />
+            <div className="w-10 h-1.5 bg-text3/35 rounded-full mx-auto mt-2.5 mb-1" />
             {(title || dismissible) && (
               <div className="flex items-center justify-between px-5 pt-2 pb-1">
                 {title ? <h2 id="sheet-title" className="text-lg font-extrabold text-text">{title}</h2> : <span />}
@@ -104,7 +108,7 @@ export default function BottomSheet({
                   <button
                     onClick={onClose}
                     aria-label="סגור"
-                    className="w-9 h-9 rounded-full flex items-center justify-center bg-bg text-text2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                    className="w-9 h-9 rounded-full flex items-center justify-center bg-text/8 text-text2 transition-transform active:scale-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
                   >
                     <Icon name="close" size={20} />
                   </button>
