@@ -13,6 +13,7 @@ import { useT } from '../lib/i18n'
 import Icon from './ui/Icon'
 import VaultUnlockSheet from './VaultUnlockSheet'
 import ConfirmDialog from './ConfirmDialog'
+import Button from './ui/Button'
 
 interface Props {
   vouchers: Voucher[]
@@ -213,9 +214,9 @@ export default function InStoreMode({ vouchers, superVouchers, onUpdate, onNavig
             <h2 className="text-lg font-bold text-white">{t('instore.title')}</h2>
             <p className="text-xs text-white/70">{t('instore.subtitle')}</p>
           </div>
-          <button onClick={handleClose} aria-label={t('app.close')} className="p-2.5 rounded-full bg-white/10">
-            <Icon name="close" size={22} color="#fff" />
-          </button>
+          <Button variant="secondary" size="sm" className="w-10 px-0! shrink-0" onClick={handleClose} aria-label={t('app.close')}>
+            <Icon name="close" size={20} />
+          </Button>
         </div>
 
         {/* Totals */}
