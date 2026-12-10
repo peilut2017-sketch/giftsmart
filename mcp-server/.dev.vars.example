@@ -1,0 +1,9 @@
+# Copy to .dev.vars (git-ignored). Local development only.
+SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+SUPABASE_ANON_KEY=your-anon-key
+APP_URL=https://your-app.vercel.app
+# Dev-only escape hatch so basic-host (which has no OAuth) can call the server:
+# a real access token (JWT) of a TEST user. Never set these in production.
+ALLOW_DEV_TOKEN=true
+DEV_JWT=
+CORS_ORIGINS=http://localhost:8080

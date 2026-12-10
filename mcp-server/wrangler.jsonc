@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "giftsmart-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true }
+  // Secrets / vars (set with `wrangler secret put` or the dashboard, never committed):
+  //   SUPABASE_URL, SUPABASE_ANON_KEY, APP_URL
+  // Optional: MCP_UI_DOMAIN (see README) and CORS_ORIGINS.
+  // ALLOW_DEV_TOKEN / DEV_JWT exist for local .dev.vars only.
+}

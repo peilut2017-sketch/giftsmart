@@ -1,0 +1,39 @@
+{
+  "name": "giftsmart-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GiftSmart MCP App server (Cloudflare Workers): wallet data + interactive UI inside Claude",
+  "scripts": {
+    "build:ui": "vite build",
+    "dev": "npm run build:ui && wrangler dev",
+    "typecheck": "tsc -p tsconfig.worker.json && tsc -p tsconfig.ui.json",
+    "test": "vitest run",
+    "deploy": "npm run build:ui && wrangler deploy"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "^2.5.0",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "@modelcontextprotocol/server": "^2.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "cross-env": "^10.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.0"
+  }
+}
