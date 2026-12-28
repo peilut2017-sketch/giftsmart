@@ -1,3 +1,4 @@
+import Switch from './ui/Switch'
 import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
@@ -202,24 +203,13 @@ export default function AccessibilityWidget() {
                 { key: 'grayscale', label: 'גווני אפור',       icon: Minus },
                 { key: 'noMotion',  label: 'עצור אנימציות',    icon: Minus },
               ] as const).map(({ key, label, icon: Icon }) => (
-                <label key={key} className="flex items-center justify-between cursor-pointer">
+                <div key={key} className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Icon className="w-4 h-4 text-gray-500" aria-hidden="true" />
                     <span className="text-sm text-gray-700">{label}</span>
                   </div>
-                  <button
-                    role="switch"
-                    aria-checked={prefs[key]}
-                    onClick={() => update(key, !prefs[key])}
-                    className={`relative w-10 h-5 rounded-full transition-colors ${prefs[key] ? 'bg-blue-600' : 'bg-gray-200'}`}
-                    aria-label={label}
-                  >
-                    <span
-                      className={`absolute top-0.5 inset-s-0.5 w-4 h-4 rounded-full shadow-sm transition-transform ${prefs[key] ? 'ltr:translate-x-5 rtl:-translate-x-5' : ''}`}
-                      style={{ background: '#fff' }}
-                    />
-                  </button>
-                </label>
+                  <Switch checked={prefs[key]} onChange={v => update(key, v)} ariaLabel={label} />
+                </div>
               ))}
             </div>
 

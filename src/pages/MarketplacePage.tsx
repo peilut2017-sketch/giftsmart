@@ -325,21 +325,7 @@ export default function MarketplacePage() {
       {/* Search */}
       {tab === 'all' && (
         <div className="px-4 py-3 bg-surface border-b border-border">
-          <div className="flex items-center gap-2.5 bg-bg rounded-xl px-3">
-            <Icon name="search" size={16} color="var(--c-text3)" />
-            <input
-              type="text"
-              className="flex-1 h-10 border-none bg-transparent text-[15px] text-text outline-hidden"
-              placeholder={t('market.search.by.store')}
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-            />
-            {search && (
-              <button onClick={() => setSearch('')} className="p-0.5">
-                <Icon name="close" size={15} color="var(--c-text3)" />
-              </button>
-            )}
-          </div>
+          <TextField clearLabel={t('search.clear')} size="md" className="w-full" start={<Icon name="search" size={16} color="var(--c-text3)" />} clearable value={search} onValueChange={v => setSearch(v)} type="text" placeholder={t('market.search.by.store')} />
         </div>
       )}
 
@@ -483,14 +469,7 @@ export default function MarketplacePage() {
                         onChange={v => setNewPaymentType(v as PaymentMethod['type'])}
                         options={(Object.entries(PAYMENT_METHOD_LABELS) as [PaymentMethod['type'], string][]).map(([type, label]) => ({ value: type, label }))}
                       />
-                      <input
-                        type={newPaymentType === 'paypal' ? 'email' : 'tel'}
-                        value={newPaymentValue}
-                        onChange={e => setNewPaymentValue(e.target.value)}
-                        placeholder={newPaymentType === 'paypal' ? t('market.payment.paypal.placeholder') : t('market.payment.phone.placeholder')}
-                        className="w-full border border-border rounded-xl px-3 py-2 text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                        dir="ltr"
-                      />
+                      <TextField size="md" className="w-full" value={newPaymentValue} onValueChange={v => setNewPaymentValue(v)} type={newPaymentType === 'paypal' ? 'email' : 'tel'} placeholder={newPaymentType === 'paypal' ? t('market.payment.paypal.placeholder') : t('market.payment.phone.placeholder')} dir="ltr" />
                       <div className="flex gap-2">
                         <Button size="sm" className="flex-1" onClick={addPaymentMethod} disabled={savingPayments}>
                           <Icon name="check" size={16} /> {t('app.add')}

@@ -349,17 +349,7 @@ export default function GiftPage() {
                   <div className="p-4 space-y-3 bg-primary-light">
                     <p className="text-sm font-semibold text-text2 text-center">{t('gift.update_balance_title')}</p>
                     <div className="flex gap-2">
-                      <input
-                        ref={usedInputRef}
-                        type="number"
-                        inputMode="decimal"
-                        value={usedAmount}
-                        onChange={e => setUsedAmount(e.target.value)}
-                        onKeyDown={e => e.key === 'Enter' && handleUpdateBalance()}
-                        placeholder={t('gift.placeholder.used_amount')}
-                        className="flex-1 text-center text-lg font-bold border border-border rounded-2xl px-4 py-2.5 bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                        dir="ltr"
-                      />
+                      <TextField size="lg" className="flex-1" inputClassName="text-center text-lg font-bold" value={usedAmount} onValueChange={v => setUsedAmount(v)} ref={usedInputRef} type="number" inputMode="decimal" onKeyDown={e => e.key === 'Enter' && handleUpdateBalance()} placeholder={t('gift.placeholder.used_amount')} dir="ltr" />
                       <Button size="sm" onClick={handleUpdateBalance}
                         disabled={updating || !usedAmount || isNaN(parseFloat(usedAmount)) || parseFloat(usedAmount) <= 0}>
                         {updating

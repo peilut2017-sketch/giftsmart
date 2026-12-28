@@ -3,7 +3,7 @@ import { useSwipeable } from 'react-swipeable'
 import { animate } from 'framer-motion'
 import type { AnimationPlaybackControls } from 'framer-motion'
 import type { Voucher } from '../types'
-import { formatCurrency, getExpiryStatus, getExpiryLabel } from '../utils/helpers'
+import { formatCurrency, getExpiryStatus, getExpiryLabel, getItemLabel } from '../utils/helpers'
 import { Edit2, Trash2, Archive, Star, Check, ExternalLink, Gift, Lock, ShoppingBag, Shield } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import { useT } from '../lib/i18n'
@@ -110,8 +110,7 @@ export default function VoucherCard({
   const catColor = getCatColor(voucher.categories)
 
   // Detect item-mode: new item_name column takes priority; fallback to legacy "📦 " notes prefix
-  const itemLabel = voucher.item_name ||
-    (voucher.notes?.startsWith('📦 ') ? voucher.notes.split('\n')[0].slice('📦 '.length) : null)
+  const itemLabel = getItemLabel(voucher)
 
   // Expiry chip colours — shown for every voucher that has a date
   const expiryChip = (() => {

@@ -14,6 +14,7 @@ import { SettingsSubHeader, Card, Spinner, MenuItem, SL } from '../../components
 import { usePageView } from '../../hooks/usePageView'
 import Button from '../../components/ui/Button'
 import TextField from '../../components/ui/TextField'
+import PasswordField from '../../components/ui/PasswordField'
 
 // Phone had zero validation before this — anything, including "123", saved
 // straight through. Only checks shape (digit count after stripping separators),
@@ -214,16 +215,16 @@ export default function SettingsAccountPage() {
               </div>
             ) : (
               <div className="flex flex-col gap-2">
-                <input type="text" value={name} onChange={e => setName(e.target.value)} placeholder={t('auth.name.placeholder')} className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-hidden focus:ring-2 focus:ring-primary/30" />
+                <TextField size="md" className="w-full" value={name} onValueChange={v => setName(v)} type="text" placeholder={t('auth.name.placeholder')} />
                 {!isAnonymous && (
                   <>
-                    <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder={t('auth.email.placeholder')} dir="ltr" autoComplete="email" className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-hidden focus:ring-2 focus:ring-primary/30" />
+                    <TextField size="md" className="w-full" value={email} onValueChange={v => setEmail(v)} type="email" placeholder={t('auth.email.placeholder')} dir="ltr" autoComplete="email" />
                     {email.trim().toLowerCase() !== (user?.email || '').toLowerCase() && (
                       <p className="text-[11px] text-text3 px-1">{t('account.email.change.note')}</p>
                     )}
                   </>
                 )}
-                <input type="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder={t('seller.profile.phone')} dir="ltr" className="h-11 rounded-xl border border-border bg-surface text-text text-base px-3 outline-hidden focus:ring-2 focus:ring-primary/30" />
+                <TextField size="md" className="w-full" value={phone} onValueChange={v => setPhone(v)} type="tel" placeholder={t('seller.profile.phone')} dir="ltr" />
                 <div className="flex gap-2">
                   <Button className="flex-1" onClick={saveProfile} disabled={savingProfile}>
                     {savingProfile && <Spinner size={15} color="#fff" />}
@@ -250,37 +251,10 @@ export default function SettingsAccountPage() {
                 </div>
               )}
 
-              <div className="relative">
-                <Icon name="lock" size={16} color="var(--c-text3)" className="absolute right-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showCurrentPass ? 'text' : 'password'}
-                  value={currentPass}
-                  onChange={e => setCurrentPass(e.target.value)}
-                  placeholder={t('account.pass.current.placeholder')}
-                  className="w-full pr-10 pl-10 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                  dir="ltr"
-                  autoFocus
-                />
-                <button type="button" onClick={() => setShowCurrentPass(v => !v)} className="absolute left-3 top-1/2 -translate-y-1/2 text-text3">
-                  <Icon name={showCurrentPass ? 'visibility_off' : 'visibility'} size={16} />
-                </button>
-              </div>
+              <PasswordField size="md" className="w-full" start={<Icon name="lock" size={16} color="var(--c-text3)" />} show={showCurrentPass} onToggle={() => setShowCurrentPass(v => !v)} value={currentPass} onValueChange={v => setCurrentPass(v)} placeholder={t('account.pass.current.placeholder')} dir="ltr" autoFocus />
 
               <div>
-                <div className="relative">
-                  <Icon name="lock" size={16} color="var(--c-text3)" className="absolute right-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type={showNewPass ? 'text' : 'password'}
-                    value={newPass}
-                    onChange={e => { setNewPass(e.target.value); setShowPassStrength(true) }}
-                    placeholder={t('account.pass.new.placeholder')}
-                    className="w-full pr-10 pl-10 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                    dir="ltr"
-                  />
-                  <button type="button" onClick={() => setShowNewPass(v => !v)} className="absolute left-3 top-1/2 -translate-y-1/2 text-text3">
-                    <Icon name={showNewPass ? 'visibility_off' : 'visibility'} size={16} />
-                  </button>
-                </div>
+                <PasswordField size="md" className="w-full" start={<Icon name="lock" size={16} color="var(--c-text3)" />} show={showNewPass} onToggle={() => setShowNewPass(v => !v)} value={newPass} onValueChange={v => { setNewPass(v); setShowPassStrength(true) }} placeholder={t('account.pass.new.placeholder')} dir="ltr" />
                 {showPassStrength && newPass.length > 0 && (
                   <div className="mt-2 space-y-1.5">
                     <div className="flex gap-1">
@@ -304,20 +278,7 @@ export default function SettingsAccountPage() {
                 )}
               </div>
 
-              <div className="relative">
-                <Icon name="lock" size={16} color="var(--c-text3)" className="absolute right-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type={showNewPass2 ? 'text' : 'password'}
-                  value={newPass2}
-                  onChange={e => setNewPass2(e.target.value)}
-                  placeholder={t('account.pass.confirm.placeholder')}
-                  className="w-full pr-10 pl-10 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                  dir="ltr"
-                />
-                <button type="button" onClick={() => setShowNewPass2(v => !v)} className="absolute left-3 top-1/2 -translate-y-1/2 text-text3">
-                  <Icon name={showNewPass2 ? 'visibility_off' : 'visibility'} size={16} />
-                </button>
-              </div>
+              <PasswordField size="md" className="w-full" start={<Icon name="lock" size={16} color="var(--c-text3)" />} show={showNewPass2} onToggle={() => setShowNewPass2(v => !v)} value={newPass2} onValueChange={v => setNewPass2(v)} placeholder={t('account.pass.confirm.placeholder')} dir="ltr" />
 
               <div className="flex gap-2">
                 <Button size="sm" className="flex-1" onClick={changePassword}

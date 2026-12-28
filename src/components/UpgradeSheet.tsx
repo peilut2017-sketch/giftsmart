@@ -133,13 +133,15 @@ export default function UpgradeSheet() {
           {timeSuccess ? successContent : (<>
           {/* Header */}
           <div className="relative bg-linear-to-br from-gold-mid to-gold rounded-t-[28px] px-6 pt-6 pb-8 text-white text-center">
-            <button
+            <Button
+              variant="secondary"
+              size="xs"
+              className="absolute top-4 left-4 w-8 px-0!"
               onClick={closeUpgradeSheet}
-              className="absolute top-4 left-4 p-1.5 rounded-full bg-white/20"
               aria-label={t('app.close')}
             >
-              <Icon name="close" size={16} color="#fff" />
-            </button>
+              <Icon name="close" size={16} />
+            </Button>
             <div className="inline-flex items-center justify-center w-14 h-14 bg-white/20 rounded-2xl mb-3">
               <Icon name="bolt" size={28} filled color="#fff" />
             </div>

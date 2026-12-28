@@ -1,3 +1,4 @@
+import Slider from '../../components/ui/Slider'
 import { useState } from 'react'
 import { useTheme } from '../../contexts/ThemeContext'
 import { useLocale, useT } from '../../lib/i18n'
@@ -63,13 +64,7 @@ export default function SettingsAppearancePage() {
               </div>
               <span className="text-xs font-bold text-text3 tabular-nums">{Math.round(navGlassOpacity * 100)}%</span>
             </div>
-            <input
-              type="range" min={0.15} max={1} step={0.05}
-              value={navGlassOpacity}
-              onChange={e => handleNavGlassChange(parseFloat(e.target.value))}
-              className="w-full accent-primary"
-              aria-label={t('settings.nav.glass')}
-            />
+            <Slider min={0.15} max={1} step={0.05} value={navGlassOpacity} onChange={handleNavGlassChange} ariaLabel={t('settings.nav.glass')} />
           </div>
         </Card>
       </div>

@@ -281,13 +281,15 @@ export default function ChatModal({
               <p className="font-semibold text-text truncate">{otherDisplayName}</p>
               <p className="text-xs text-text3 truncate">{storeName} · {t('chat.current.price')}: ₪{currentAskingPrice}</p>
             </div>
-            <button
+            <Button
+              variant="secondary"
+              size="sm"
+              className="w-10 px-0! shrink-0"
               onClick={() => { if (text.trim()) setShowDiscardConfirm(true); else onClose() }}
               aria-label={t('app.close')}
-              className="p-2.5 rounded-full bg-bg text-text2 shrink-0"
             >
               <Icon name="close" size={20} />
-            </button>
+            </Button>
           </div>
 
           {/* ── Messages ── */}

@@ -6,6 +6,7 @@ import { useModalHistory } from '../../hooks/useModalHistory'
 import { BACKDROP_FADE, SHEET_SPRING } from '../../lib/motion'
 import Icon from './Icon'
 import { followGlass } from '../liquid-glass/glass-layer'
+import Button from './Button'
 
 /** Single shared z-index for every sheet/modal in the redesigned UI — avoids the ad-hoc z-40/z-[80]/z-[90] scattering in the legacy components. */
 export const SHEET_Z_INDEX = 100
@@ -105,13 +106,9 @@ export default function BottomSheet({
               <div className="flex items-center justify-between px-5 pt-2 pb-1">
                 {title ? <h2 id="sheet-title" className="text-lg font-extrabold text-text">{title}</h2> : <span />}
                 {dismissible && (
-                  <button
-                    onClick={onClose}
-                    aria-label="סגור"
-                    className="w-9 h-9 rounded-full flex items-center justify-center bg-text/8 text-text2 transition-transform active:scale-90 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary/50"
-                  >
+                  <Button variant="secondary" size="sm" className="w-10 px-0!" onClick={onClose} aria-label="סגור">
                     <Icon name="close" size={20} />
-                  </button>
+                  </Button>
                 )}
               </div>
             )}

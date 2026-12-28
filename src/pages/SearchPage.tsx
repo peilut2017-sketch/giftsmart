@@ -9,7 +9,7 @@ import { useMarketplace } from '../contexts/MarketplaceContext'
 import { useE2EE } from '../contexts/E2EEContext'
 import { useT } from '../lib/i18n'
 import { supabase } from '../lib/supabase'
-import { formatCurrency, formatDate, getDaysUntilExpiry, voucherMatchesQuery, catalogCaveatKey } from '../utils/helpers'
+import { formatCurrency, formatDate, getDaysUntilExpiry, voucherMatchesQuery, catalogCaveatKey, getItemLabel } from '../utils/helpers'
 import VoucherCard from '../components/VoucherCard'
 import VoucherForm from '../components/VoucherForm'
 import InStoreMode from '../components/InStoreMode'
@@ -379,23 +379,19 @@ export default function SearchPage() {
           keyboard every time. */}
       <div className="sticky top-0 z-30 bg-surface border-b border-border">
         <div className="px-5 pt-2 pb-2">
-          <div className="flex items-center gap-2.5 bg-bg rounded-2xl px-3.5">
-            <Icon name="search" size={20} color="var(--c-text3)" />
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder={t('search.placeholder')}
-              className="flex-1 h-11 border-none bg-transparent text-base text-text outline-hidden"
-              dir="rtl"
-            />
-            {search && (
-              <button onClick={() => setSearch('')} aria-label={t('search.clear')} className="p-2 -m-1">
-                <Icon name="close" size={18} color="var(--c-text3)" />
-              </button>
-            )}
-          </div>
+          <TextField
+            size="md"
+            className="w-full"
+            clearable
+            clearLabel={t('search.clear')}
+            start={<Icon name="search" size={20} color="var(--c-text3)" />}
+            ref={searchInputRef}
+            type="search"
+            value={search}
+            onValueChange={v => setSearch(v)}
+            placeholder={t('search.placeholder')}
+            dir="rtl"
+          />
         </div>
         {!isSelectMode ? (
           <div className="flex items-center px-4 py-2 gap-2 overflow-x-auto no-scrollbar">
@@ -405,26 +401,27 @@ export default function SearchPage() {
               { key: 'shared',         label: t('home.tab.shared') },
               { key: 'shared_with_me', label: `${t('home.shared.with.me')}${sharedWithMe.length > 0 ? ` (${sharedWithMe.length})` : ''}` },
             ] as { key: FilterTab; label: string }[]).map(({ key, label }) => (
-              <button
+              <Button
                 key={key}
+                size="xs"
+                variant={filterTab === key ? 'primary' : 'secondary'}
                 onClick={() => setFilterTab(key)}
-                className={`text-xs px-3 py-1.5 rounded-full font-medium whitespace-nowrap shrink-0 transition ${
-                  filterTab === key ? 'bg-primary-light text-primary-dark' : 'bg-bg text-text2'
-                }`}
+                className="whitespace-nowrap shrink-0"
               >
                 {label}
-              </button>
+              </Button>
             ))}
             <div className="flex-1" />
             {/* Visible label — the onboarding points users to an "אני בחנות" button,
                 so it must actually read that, not be an unlabeled icon. */}
-            <button
+            <Button
+              size="sm"
               onClick={() => setShowInStoreMode(true)}
-              className="flex items-center gap-1.5 text-xs px-3 py-2 rounded-full font-semibold bg-primary-light text-primary-dark shrink-0"
+              className="shrink-0"
               title={t('instore.title')}
             >
               <Icon name="storefront" size={17} /> {t('instore.title')}
-            </button>
+            </Button>
             <Button variant="secondary" size="sm" className="shrink-0" onClick={() => setIsSelectMode(true)}
               
               aria-label={t('home.select.all')}
@@ -436,16 +433,16 @@ export default function SearchPage() {
               aria-label={viewMode === 'grid' ? t('search.view.rows') : t('search.view.grid')}>
               <Icon name={viewMode === 'grid' ? 'view_list' : 'grid_view'} size={17} />
             </Button>
-            <button
+            <Button
+              size="xs"
+              variant={showFilters || filterCats.length > 0 ? 'primary' : 'secondary'}
               onClick={() => setShowFilters(!showFilters)}
-              className={`flex items-center gap-1 text-xs px-3 py-1.5 rounded-full font-medium shrink-0 ${
-                showFilters || filterCats.length > 0 ? 'bg-primary-light text-primary-dark' : 'bg-bg text-text2'
-              }`}
+              className="shrink-0"
             >
               <Icon name="tune" size={15} />
               {t('home.filter')}
               {filterCats.length > 0 && <span className="bg-primary text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px]">{filterCats.length}</span>}
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="flex items-center px-4 py-2 gap-2">
@@ -498,20 +495,19 @@ export default function SearchPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               {allCategories.map(cat => (
-                <button
+                <Button
                   key={cat}
+                  size="xs"
+                  variant={filterCats.includes(cat) ? 'primary' : 'secondary'}
                   onClick={() => setFilterCats(prev => prev.includes(cat) ? prev.filter(c => c !== cat) : [...prev, cat])}
-                  className={`text-xs px-3 py-1 rounded-full border transition ${
-                    filterCats.includes(cat) ? 'bg-primary-light text-primary-dark border-primary' : 'bg-surface text-text2 border-border'
-                  }`}
                 >
                   {cat}
-                </button>
+                </Button>
               ))}
               {filterCats.length > 0 && (
-                <button onClick={() => setFilterCats([])} className="text-xs px-3 py-1 rounded-full bg-error/10 text-error">
+                <Button size="xs" variant="ghost" onClick={() => setFilterCats([])} className="text-error">
                   {t('search.clear')}
-                </button>
+                </Button>
               )}
             </div>
           </div>
@@ -555,12 +551,13 @@ export default function SearchPage() {
             <Icon name="redeem" size={56} color="var(--c-border)" />
             <p className="text-text2 font-medium mt-4">{isFiltered ? t('search.empty.filtered') : t('search.empty.default')}</p>
             {isFiltered && (
-              <button
+              <Button
+                variant="secondary"
+                className="mt-4"
                 onClick={() => { setSearch(''); setFilterTab('all'); setFilterCats([]) }}
-                className="mt-4 px-5 py-2.5 rounded-2xl bg-primary-light text-primary-dark text-sm font-bold"
               >
                 {t('search.clear.filters')}
-              </button>
+              </Button>
             )}
           </div>
         ) : (
@@ -629,7 +626,7 @@ export default function SearchPage() {
                         {v.categories?.[0] && <p className="text-xs truncate text-text3">{v.categories[0]}</p>}
                       </div>
                       <div className="text-left shrink-0">
-                        <div className="text-sm font-bold text-text2">{formatCurrency(v.balance)}</div>
+                        <div className="max-w-[110px] truncate text-sm font-bold text-text2">{getItemLabel(v) ? `📦 ${getItemLabel(v)}` : formatCurrency(v.balance)}</div>
                         {v.expiry_date && <div className="text-xs text-text3">{formatDate(v.expiry_date)}</div>}
                       </div>
                     </button>

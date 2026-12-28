@@ -5,6 +5,7 @@ import { useMarketplace } from '../contexts/MarketplaceContext'
 import { useAuth } from '../contexts/AuthContext'
 import { useT } from '../lib/i18n'
 import Icon from '../components/ui/Icon'
+import Checkbox from '../components/ui/Checkbox'
 import Button from '../components/ui/Button'
 import MarketplaceAccessGate from '../components/marketplace/MarketplaceAccessGate'
 import type { Voucher } from '../types'
@@ -224,9 +225,7 @@ export default function BulkListPage() {
                 >
                   {/* Voucher header with checkbox */}
                   <div className="flex items-start gap-3">
-                    <button onClick={() => toggle(v.id)} role="checkbox" aria-checked={entry.selected} aria-label={v.store_name} className="shrink-0 p-2 -m-1.5">
-                      <Icon name={entry.selected ? 'check_box' : 'check_box_outline_blank'} size={22} color={entry.selected ? 'var(--c-primary)' : 'var(--c-text3)'} />
-                    </button>
+                    <Checkbox checked={entry.selected} onChange={() => toggle(v.id)} ariaLabel={v.store_name} />
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-text truncate">{v.store_name}</p>
                       <p className="text-xs text-text3 mt-0.5">{t('bulk.balance')}: ₪{v.balance}</p>

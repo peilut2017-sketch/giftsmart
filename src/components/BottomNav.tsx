@@ -14,7 +14,34 @@ import { GlassButton, GlassCard, GlassLens } from './liquid-glass'
  * The Add button is a DOM sibling of the tab row (not a tab), so it never competes with
  * the row's selection logic.
  */
+const MODAL_SELECTOR = '[role="dialog"][aria-modal="true"], dialog[open]'
+
+/**
+ * True while a modal/sheet is up: `useBodyScrollLock` mirrors that on <html data-modal-open>,
+ * but several overlays (add-voucher, welcome, upgrade…) are plain `role="dialog"` markup, so
+ * the DOM is watched for those too.
+ */
+function useModalOpen() {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    const el = document.documentElement
+    let raf = 0
+    const sync = () => {
+      raf = 0
+      setOpen(el.hasAttribute('data-modal-open') || !!document.querySelector(MODAL_SELECTOR))
+    }
+    const schedule = () => { if (!raf) raf = requestAnimationFrame(sync) }
+    sync()
+    const mo = new MutationObserver(schedule)
+    mo.observe(document.body, { childList: true, subtree: true })
+    mo.observe(el, { attributes: true, attributeFilter: ['data-modal-open'] })
+    return () => { mo.disconnect(); if (raf) cancelAnimationFrame(raf) }
+  }, [])
+  return open
+}
+
 export default function BottomNav() {
+  const modalOpen = useModalOpen()
   const navigate = useNavigate()
   const location = useLocation()
   const { t } = useT()
@@ -89,6 +116,11 @@ export default function BottomNav() {
       </button>
     )
   }
+
+  // The nav's glass is drawn on the engine's shared surface, so merely hiding the element let
+  // the add button's glass bleed through the sheet above it (a bump on its footer button).
+  // Unmount it while a modal is up; it rebuilds when the modal closes.
+  if (modalOpen) return null
 
   return (
     <nav className="bottom-nav" aria-label={t('nav.primary.aria')} data-scrolled={scrolledDown}>

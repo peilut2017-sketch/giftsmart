@@ -9,5 +9,8 @@ type TextFieldProps = ComponentProps<typeof GlassInput>
  * file and range inputs stay native (they get the CSS glass-field look from index.css).
  */
 export default function TextField({ clearable = false, className = 'w-full', size = 'md', ...rest }: TextFieldProps) {
-  return <GlassInput clearable={clearable} size={size} className={className} {...rest} />
+  // The kit's field never shrinks, so `w-full` beside a ₪ sign or a button in a row pushed past
+  // the edge and made the whole form slide sideways.
+  const fit = /(^|\s)w-full(\s|$)/.test(className) ? `${className} shrink! min-w-0` : className
+  return <GlassInput clearable={clearable} size={size} className={fit} {...rest} />
 }

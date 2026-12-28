@@ -9,6 +9,7 @@ import { translate } from '../lib/i18n'
 import { markExplicitSignOut } from '../lib/appMode'
 import { parkGuestVaultKeyForMerge, storeResealIds } from '../lib/e2eeMerge'
 import { wipeVaultSessionKeys } from '../lib/vaultBundle'
+import { sameAuthUser } from '../lib/sameAuthUser'
 
 /** Single source of truth for "who is this" — UI must branch on this, not on
     scattered provider/metadata checks. */
@@ -75,6 +76,9 @@ function evictProfileCache() {
   } catch {}
 }
 
+/** A foreground return re-reads the profile (plan, admin flag) at most this often. */
+const PROFILE_TTL_MS = 5 * 60_000
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [session, setSession] = useState<Session | null>(null)
@@ -86,6 +90,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // generation is still current, so a fetch for user A can't repopulate the
   // profile (or its cache) after a sign-out / switch to user B already cleared it.
   const authGenRef = useRef(0)
+  // Who the last auth event was about, and when their profile was last requested.
+  const authUserIdRef = useRef<string | null>(null)
+  const profileFetchedAtRef = useRef(0)
 
   // Welcome email — sent exactly once per account. should_send_welcome_email()
   // atomically flips a profile flag server-side and returns true only for
@@ -112,7 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession()
       .then(({ data: { session } }) => {
         setSession(session)
-        setUser(session?.user ?? null)
+        setUser(prev => (sameAuthUser(prev, session?.user ?? null) ? prev : session?.user ?? null))
         if (session?.user) {
           // Hydrate from cache synchronously so isAdmin is immediately correct
           const cached = readCachedProfile(session.user.id)
@@ -128,23 +135,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false)
       })
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    // NOTE: supabase-js runs this callback INSIDE its auth lock and awaits it. Awaiting
+    // another supabase call here (fetchProfile → getSession → same lock) deadlocks until
+    // the library force-releases the lock ~5 s later — which is what held the splash
+    // screen on every cold start. So the callback only sets state synchronously and
+    // defers every network call to the next macrotask, after the lock is released.
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (_event === 'PASSWORD_RECOVERY') {
         setPasswordRecovery(true)
         return
       }
+      // SIGNED_IN also fires each time the app returns to the foreground, and
+      // TOKEN_REFRESHED hourly — both for the user we already have. Keep the same `user`
+      // object then: everything keyed on it (wallet, stores, marketplace, realtime
+      // channels) would otherwise reset and download again.
+      const switched = authUserIdRef.current !== (session?.user?.id ?? null)
+      authUserIdRef.current = session?.user?.id ?? null
       // New auth generation — invalidates any in-flight fetchProfile from before
-      authGenRef.current += 1
+      if (switched) authGenRef.current += 1
       setSession(session)
-      setUser(session?.user ?? null)
+      setUser(prev => (sameAuthUser(prev, session?.user ?? null) ? prev : session?.user ?? null))
       if (session?.user) {
-        identifyUser(session.user.id, session.user.email)
-        const cached = readCachedProfile(session.user.id)
-        if (cached) setProfile(cached)
-        await fetchProfile(session.user.id)
-        // A registered sign-in with a parked merge ticket = a guest logged into
-        // an existing account. Claim the ticket so the guest vouchers join it.
-        if (!session.user.is_anonymous) await claimPendingMergeTicket(session.user.id)
+        const sessionUser = session.user
+        if (switched) {
+          identifyUser(sessionUser.id, sessionUser.email)
+          const cached = readCachedProfile(sessionUser.id)
+          if (cached) setProfile(cached)
+        }
+        const profileStale = switched || _event === 'USER_UPDATED' || Date.now() - profileFetchedAtRef.current > PROFILE_TTL_MS
+        setTimeout(() => {
+          void (async () => {
+            if (profileStale) await fetchProfile(sessionUser.id)
+            // A registered sign-in with a parked merge ticket = a guest logged into
+            // an existing account. Claim the ticket so the guest vouchers join it.
+            if (!sessionUser.is_anonymous) await claimPendingMergeTicket(sessionUser.id)
+          })()
+        }, 0)
       } else {
         resetPostHog()
         setProfile(null)
@@ -160,6 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function fetchProfile(userId: string) {
     const gen = authGenRef.current
+    profileFetchedAtRef.current = Date.now()
     try {
       const timeout = new Promise<null>(resolve => setTimeout(() => resolve(null), 5000))
       const query = Promise.resolve(supabase.from('profiles').select('*').eq('id', userId).limit(1))

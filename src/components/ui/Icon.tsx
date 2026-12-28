@@ -176,6 +176,8 @@ const rawIcons = import.meta.glob<string>(
   '../../../node_modules/@material-symbols/svg-400/rounded/visibility_off-fill.svg',
   '../../../node_modules/@material-symbols/svg-400/rounded/warning.svg',
   '../../../node_modules/@material-symbols/svg-400/rounded/warning-fill.svg',
+  '../../../node_modules/@material-symbols/svg-400/rounded/refresh.svg',
+  '../../../node_modules/@material-symbols/svg-400/rounded/refresh-fill.svg',
   '../../../node_modules/@material-symbols/svg-400/rounded/wifi_off.svg',
   '../../../node_modules/@material-symbols/svg-400/rounded/wifi_off-fill.svg',
   '../../../node_modules/@material-symbols/svg-400/rounded/workspace_premium.svg',

@@ -9,6 +9,7 @@ import toast from '../lib/toast'
 import Icon from './ui/Icon'
 import Button from './ui/Button'
 import TextField from './ui/TextField'
+import PasswordField from './ui/PasswordField'
 
 const SESSION_KEY_V2    = 'gs_e2ee_key_v2'
 const CHECK_KEY         = 'gs_e2ee_chk'
@@ -188,26 +189,7 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
           {t('gate.vault.subtitle')}
         </p>
 
-        <div className="relative mb-3">
-          <Icon name="lock" size={16} color="var(--c-text3)" className="absolute right-3 top-1/2 -translate-y-1/2" />
-          <input
-            type={showVaultPass ? 'text' : 'password'}
-            placeholder={t('gate.vault.placeholder')}
-            value={vaultPass}
-            onChange={e => setVaultPass(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleVaultUnlock()}
-            className="w-full pr-10 pl-10 py-3 border border-border rounded-2xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-            dir="ltr"
-            autoFocus
-          />
-          <button
-            type="button"
-            onClick={() => setShowVaultPass(v => !v)}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-text3"
-          >
-            <Icon name={showVaultPass ? 'visibility_off' : 'visibility'} size={16} />
-          </button>
-        </div>
+        <PasswordField size="md" className="w-full mb-3" start={<Icon name="lock" size={16} color="var(--c-text3)" />} show={showVaultPass} onToggle={() => setShowVaultPass(v => !v)} value={vaultPass} onValueChange={v => setVaultPass(v)} placeholder={t('gate.vault.placeholder')} onKeyDown={e => e.key === 'Enter' && handleVaultUnlock()} dir="ltr" autoFocus />
 
         {vaultError && <p className="text-xs text-error mb-3 text-right leading-relaxed">{vaultError}</p>}
 
@@ -237,26 +219,7 @@ export default function BiometricGate({ onUnlock, onSignOut }: Props) {
 
         <div className="space-y-3 mb-4">
           <TextField size="lg" className="w-full" inputClassName="text-sm" value={fallbackEmail} onValueChange={val => setFallbackEmail(val)} type="email" placeholder={t('auth.email')} dir="ltr" autoComplete="email" />
-          <div className="relative">
-            <input
-              type={showFallbackPass ? 'text' : 'password'}
-              placeholder={t('auth.password.placeholder')}
-              value={fallbackPassword}
-              onChange={e => setFallbackPassword(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && handlePasswordFallback()}
-              className="w-full px-4 py-3 pl-10 border border-border rounded-2xl text-sm bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-              dir="ltr"
-              autoComplete="current-password"
-              autoFocus
-            />
-            <button
-              type="button"
-              onClick={() => setShowFallbackPass(v => !v)}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-text3"
-            >
-              <Icon name={showFallbackPass ? 'visibility_off' : 'visibility'} size={16} />
-            </button>
-          </div>
+          <PasswordField size="md" className="w-full" show={showFallbackPass} onToggle={() => setShowFallbackPass(v => !v)} value={fallbackPassword} onValueChange={v => setFallbackPassword(v)} placeholder={t('auth.password.placeholder')} onKeyDown={e => e.key === 'Enter' && handlePasswordFallback()} dir="ltr" autoComplete="current-password" autoFocus />
         </div>
 
         {fallbackError && <p className="text-xs text-error mb-3">{fallbackError}</p>}

@@ -11,6 +11,7 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 import { SettingsSubHeader, Card, SL, Spinner, Switch } from '../../components/settings/SettingsUI'
 import { usePageView } from '../../hooks/usePageView'
 import Button from '../../components/ui/Button'
+import TextField from '../../components/ui/TextField'
 
 const APP_URL = import.meta.env.VITE_APP_URL || (typeof window !== 'undefined' ? window.location.origin : '')
 
@@ -150,18 +151,7 @@ export default function SettingsWalletPage() {
               </div>
             ) : (
               <div className="flex gap-2">
-                <div className="relative flex-1 min-w-0">
-                  <Icon name="person_add" size={16} color="var(--c-text3)" className="absolute right-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="email"
-                    value={inviteEmail}
-                    onChange={e => setInviteEmail(e.target.value)}
-                    onKeyDown={e => e.key === 'Enter' && handleInvite()}
-                    placeholder={t('wallet.invite.placeholder')}
-                    className="w-full min-w-0 pr-9 pl-3 py-2.5 border border-border rounded-xl text-base bg-surface text-text focus:outline-hidden focus:ring-2 focus:ring-primary/30"
-                    dir="ltr"
-                  />
-                </div>
+                <TextField size="md" className="w-full flex-1 min-w-0" start={<Icon name="person_add" size={16} color="var(--c-text3)" />} value={inviteEmail} onValueChange={v => setInviteEmail(v)} type="email" onKeyDown={e => e.key === 'Enter' && handleInvite()} placeholder={t('wallet.invite.placeholder')} dir="ltr" />
                 <Button size="sm" className="shrink-0" onClick={handleInvite}
                   disabled={inviteLoading || !inviteEmail.trim()}>
                   {inviteLoading ? <Spinner size={16} color="#fff" /> : t('app.add')}
@@ -225,14 +215,15 @@ export default function SettingsWalletPage() {
                         {clubs.filter(c => c.type === 'credit_card').map(club => {
                           const selected = localClubIds.includes(club.id)
                           return (
-                            <button
+                            <Button
                               key={club.id}
+                              size="xs"
+                              variant={selected ? 'primary' : 'secondary'}
                               onClick={() => setLocalClubIds(prev => selected ? prev.filter(id => id !== club.id) : [...prev, club.id])}
-                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-colors duration-150 ${selected ? 'border-primary bg-primary-light text-primary' : 'border-border bg-surface text-text2'}`}
                             >
                               {selected && <Icon name="check" size={12} />}
                               {club.name}
-                            </button>
+                            </Button>
                           )
                         })}
                       </div>
@@ -249,14 +240,15 @@ export default function SettingsWalletPage() {
                         {clubs.filter(c => c.type === 'loyalty_club').map(club => {
                           const selected = localClubIds.includes(club.id)
                           return (
-                            <button
+                            <Button
                               key={club.id}
+                              size="xs"
+                              variant={selected ? 'primary' : 'secondary'}
                               onClick={() => setLocalClubIds(prev => selected ? prev.filter(id => id !== club.id) : [...prev, club.id])}
-                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-colors duration-150 ${selected ? 'border-primary bg-primary-light text-primary' : 'border-border bg-surface text-text2'}`}
                             >
                               {selected && <Icon name="check" size={12} />}
                               {club.name}
-                            </button>
+                            </Button>
                           )
                         })}
                       </div>

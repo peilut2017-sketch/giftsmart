@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { EASE_OUT } from '../lib/motion'
 import { useVouchers } from '../contexts/VoucherContext'
 import { useNavigate } from 'react-router-dom'
-import { formatCurrency, formatDate, getStoreInitials, voucherMatchesQuery } from '../utils/helpers'
+import { formatCurrency, formatDate, getStoreInitials, voucherMatchesQuery, getItemLabel } from '../utils/helpers'
 import Icon from '../components/ui/Icon'
 import toast from '../lib/toast'
 import PullToRefresh from '../components/PullToRefresh'
@@ -15,6 +15,8 @@ import { isEncryptedField } from '../lib/e2ee'
 import { useT } from '../lib/i18n'
 import { usePageView } from '../hooks/usePageView'
 import { useUndoableDelete } from '../hooks/useUndoableDelete'
+import TextField from '../components/ui/TextField'
+import Button from '../components/ui/Button'
 
 type SortKey = 'added' | 'store' | 'balance' | 'expiry'
 
@@ -118,14 +120,7 @@ export default function ArchivePage() {
           />
         </div>
 
-        <div className="flex items-center gap-2 bg-bg rounded-full px-3.5 mt-3">
-          <Icon name="archive" size={16} color="var(--c-text3)" />
-          <input
-            type="search" value={search} onChange={e => setSearch(e.target.value)}
-            placeholder={t('archive.search.placeholder')}
-            className="flex-1 h-10 bg-transparent border-none outline-hidden text-base text-text"
-          />
-        </div>
+        <TextField clearLabel={t('search.clear')} size="md" className="w-full" start={<Icon name="archive" size={16} color="var(--c-text3)" />} clearable value={search} onValueChange={v => setSearch(v)} type="search" placeholder={t('archive.search.placeholder')} />
       </div>
 
       <div className="p-4 pb-8">
@@ -136,12 +131,9 @@ export default function ArchivePage() {
             <Icon name="inventory_2" size={56} color="var(--c-border)" />
             <p className="text-text2 mt-3">{search ? t('archive.empty.search') : t('archive.empty')}</p>
             {!search && (
-              <button
-                onClick={() => navigate('/search')}
-                className="mt-4 px-5 py-2.5 rounded-2xl bg-primary-light text-primary-dark text-sm font-bold"
-              >
+              <Button variant="secondary" className="mt-4" onClick={() => navigate('/search')}>
                 {t('archive.empty.cta')}
-              </button>
+              </Button>
             )}
           </div>
         ) : (
@@ -196,24 +188,28 @@ export default function ArchivePage() {
                     </div>
                   </button>
                   <div className="flex items-center gap-2.5 shrink-0">
-                    <div className="text-sm font-bold text-text3">{formatCurrency(v.balance)}</div>
-                    <button
+                    <div className="max-w-[110px] truncate text-sm font-bold text-text3">{getItemLabel(v) ? `📦 ${getItemLabel(v)}` : formatCurrency(v.balance)}</div>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={e => { e.stopPropagation(); handleRestore(v.id) }}
                       disabled={restoringIds.has(v.id)}
-                      className="w-11 h-11 rounded-xl bg-primary/10 text-primary flex items-center justify-center disabled:opacity-50"
+                      className="w-11 px-0 text-primary"
                       aria-label={t('archive.restore')}
                       title={t('archive.restore')}
                     >
                       <Icon name={restoringIds.has(v.id) ? 'progress_activity' : 'restore_from_trash'} size={18} className={restoringIds.has(v.id) ? 'animate-spin' : undefined} />
-                    </button>
-                    <button
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       onClick={e => { e.stopPropagation(); requestDelete(v.id) }}
-                      className="w-11 h-11 rounded-xl bg-error/10 text-error flex items-center justify-center"
+                      className="w-11 px-0 text-error"
                       aria-label={t('app.delete')}
                       title={t('app.delete')}
                     >
                       <Icon name="delete" size={18} />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </motion.div>
