@@ -4,11 +4,13 @@ import { isNetworkError, requestTimeoutMs, withTimeout } from '../net'
 import { sameAuthUser } from '../sameAuthUser'
 
 describe('isNetworkError', () => {
-  it('retries lost connections, never a database rejection', () => {
+  it('retries lost connections and an overloaded database, never a rejection', () => {
     expect(isNetworkError({ message: 'AbortError: signal is aborted' })).toBe(true)
     expect(isNetworkError({ message: 'TypeError: Load failed' })).toBe(true)
     expect(isNetworkError({ message: 'Query timeout after 12000ms' })).toBe(true)
-    expect(isNetworkError({ message: 'canceling statement due to statement timeout', code: '57014' })).toBe(false)
+    expect(isNetworkError({ message: 'canceling statement due to statement timeout', code: '57014' })).toBe(true)
+    expect(isNetworkError({ message: 'Timed out acquiring connection from connection pool.', code: 'PGRST003' })).toBe(true)
+    expect(isNetworkError({ message: 'duplicate key', code: '23505' })).toBe(false)
     expect(isNetworkError({ message: 'new row violates row-level security', code: '42501' })).toBe(false)
     expect(isNetworkError(null)).toBe(false)
   })

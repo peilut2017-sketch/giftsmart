@@ -1,18 +1,20 @@
 import { useVouchers } from '../contexts/VoucherContext'
+import { useT } from '../lib/i18n'
 import { useState } from 'react'
 
 export default function OfflineBanner() {
   const { isOnline, pendingOpsCount } = useVouchers()
   const [expanded, setExpanded] = useState(false)
+  const { t } = useT()
 
   if (isOnline && pendingOpsCount === 0) return null
 
-  // Just came back online and syncing
+  // Saved on the device, not confirmed by the server yet
   if (isOnline && pendingOpsCount > 0) {
     return (
       <div className="bg-blue-500 text-white text-sm px-4 py-2 flex items-center justify-center gap-2" dir="rtl">
         <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin shrink-0" />
-        <span>מסנכרן {pendingOpsCount} פעולות שהמתינו...</span>
+        <span>{t('sync.waiting', { count: pendingOpsCount })}</span>
       </div>
     )
   }

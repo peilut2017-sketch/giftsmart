@@ -10,13 +10,21 @@ export function withTimeout<T>(thenable: PromiseLike<T>, ms: number): Promise<T>
 }
 
 /**
+ * Codes that mean "not right now", not "no": Postgres connection, resource, shutdown and statement
+ * timeout errors (an overloaded database), PostgREST failing to reach it, and an access token that
+ * expired on the way.
+ */
+const TRANSIENT_CODE = /^(08|53|57|40001$|40P01$|55P03$|PGRST00\d$|PGRST30[13]$|5\d\d$|408$|429$)/
+
+/**
  * True when a Supabase error means the request never got an answer (timeout, abort, lost
- * connection) or the server was briefly unavailable, so trying again makes sense. A Postgres /
- * PostgREST rejection carries a `code` and is final.
+ * connection) or the server was briefly unable to give one, so trying again makes sense. Any other
+ * Postgres / PostgREST rejection carries a `code` and is final.
  */
 export function isNetworkError(error: { message?: string; code?: string } | null | undefined): boolean {
-  if (!error || error.code) return false
-  return /timeout|timed out|abort|failed to fetch|load failed|network|fetch failed|upstream|connection|gateway|unavailable/i.test(error.message ?? '')
+  if (!error) return false
+  if (error.code) return TRANSIENT_CODE.test(error.code)
+  return /timeout|timed out|abort|failed to fetch|load failed|network|fetch failed|upstream|connection|gateway|unavailable|overloaded|too many requests/i.test(error.message ?? '')
 }
 
 /** How long a request to `url` may take, or null for no limit (file uploads, AI functions). */
