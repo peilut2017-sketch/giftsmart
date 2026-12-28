@@ -11,6 +11,7 @@ import { sendInviteEmail } from '../lib/emailService'
 import { getExpiryStatus } from '../utils/helpers'
 import { findSuperVoucherByName } from '../lib/superVoucherMatch'
 import { isNetworkError, withTimeout } from '../lib/net'
+import { VoucherQueue, type LogEntry, type PendingOp, type QueueDeps, type VoucherRow } from '../lib/voucherQueue'
 import { useIntroHold } from '../lib/intro'
 
 export interface VoucherShare {
@@ -104,7 +105,6 @@ export interface ActivityLogEntry {
 const VoucherContext = createContext<VoucherContextType | undefined>(undefined)
 
 const CACHE_KEY_PREFIX = 'vouchers_cache_'
-const PENDING_OPS_KEY_PREFIX = 'pending_ops_'
 const VOUCHERS_VIEW = 'vouchers'
 // Must start with CACHE_KEY_PREFIX: logout clears every key with that prefix.
 const META_KEY_PREFIX = 'vouchers_cache_meta_'
@@ -139,13 +139,9 @@ function writeMeta(userId: string, patch: WalletMeta) {
   } catch { /* storage full or unavailable */ }
 }
 
-type PendingOp =
-  | { type: 'update'; id: string; data: Partial<Voucher>; storeUsed?: string | null; voucherName?: string; previousBalance?: number }
-  | { type: 'delete'; id: string; voucherName?: string; balance?: number }
-  | { type: 'archive'; id: string; voucherName?: string; balance?: number }
-  | { type: 'unarchive'; id: string; voucherName?: string; balance?: number }
-
-type QueryResult = { data: any; error?: any }
+type QueryResult = { data: any; error?: any; status?: number }
+/** Pauses before the store list is tried again by itself. */
+const CATALOG_RETRY_MS = [3_000, 8_000, 20_000, 60_000]
 
 /**
  * Runs a query with a deadline and, when the connection (not the database) failed, again after a
@@ -157,6 +153,8 @@ async function runQuery(make: () => PromiseLike<any>, { ms = QUERY_TIMEOUT_MS, t
   for (let attempt = 0; attempt < tries; attempt++) {
     if (attempt > 0) await new Promise(r => setTimeout(r, 600 * attempt))
     last = await withTimeout<QueryResult>(make(), ms).catch(e => ({ data: null, error: { message: String(e?.message ?? e) } }))
+    // A 5xx without a database code (gateway, proxy) is an outage, not an answer
+    if (last.error && !last.error.code && (last.status ?? 0) >= 500) last = { ...last, error: { message: last.error.message, code: String(last.status) } }
     if (!isNetworkError(last.error)) return last
   }
   return last
@@ -180,6 +178,11 @@ function normalizeVouchers(rows: any[] | null | undefined): Voucher[] {
   return Array.isArray(rows) ? rows.map(normalizeVoucher) : []
 }
 
+/** What a voucher that isn't on the server yet looks like in the lists. */
+function rowToVoucher(row: VoucherRow, createdAt: string): Voucher {
+  return normalizeVoucher({ wallet_id: 'local', created_at: createdAt, updated_at: createdAt, ...row })
+}
+
 export function VoucherProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const [vouchers, setVouchers] = useState<Voucher[]>([])
@@ -200,8 +203,24 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
   const [answeredFor, setAnsweredFor] = useState<string | null>(null)
   useIntroHold(!!user && answeredFor !== user.id && vouchers.length === 0, 3000)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
-  const [pendingOps, setPendingOps] = useState<PendingOp[]>([])
-  const pendingOpsRef = useRef<PendingOp[]>([])
+  const [queuedCount, setQueuedCount] = useState(0)
+  const queueHandlersRef = useRef<Omit<QueueDeps, 'online' | 'storage' | 'onChange'> | null>(null)
+  // One queue for the provider's lifetime; the handlers below it always see the current state.
+  const [queue] = useState(() => {
+    const later = { error: { message: 'connection not ready' } }
+    const q: VoucherQueue = new VoucherQueue({
+      insert: row => queueHandlersRef.current?.insert(row) ?? Promise.resolve(later),
+      read: id => queueHandlersRef.current?.read(id) ?? Promise.resolve(later),
+      apply: op => queueHandlersRef.current?.apply(op) ?? Promise.resolve(later),
+      onAdded: (data, row) => queueHandlersRef.current?.onAdded(data, row),
+      onApplied: op => queueHandlersRef.current?.onApplied(op),
+      onRejected: (name, error, kind) => queueHandlersRef.current?.onRejected(name, error, kind),
+      online: () => navigator.onLine,
+      storage: localStorage,
+      onChange: () => setQueuedCount(q.waiting),
+    })
+    return q
+  })
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const catalogAtRef = useRef(0)
   const lastFetchAtRef = useRef(0)
@@ -239,9 +258,9 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     details: Record<string, any> = {}
   ) => {
     if (!user) return
-    // voucher_id is a UUID column — offline "local-…" ids would make the whole
-    // insert silently fail, which is how entries used to go missing.
-    const safeVoucherId = voucherId && !voucherId.startsWith('local-') ? voucherId : null
+    // voucher_id references the vouchers table: one the server doesn't have yet would make the
+    // whole insert silently fail, which is how entries used to go missing.
+    const safeVoucherId = voucherId && !queue.isPendingAdd(voucherId) ? voucherId : null
     // Fire and forget — don't block the main operation on logging
     Promise.resolve(supabase.from('activity_log').insert({
       user_id: user.id,
@@ -251,18 +270,7 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
       voucher_name: voucherName,
       details,
     })).then(() => {}).catch(() => {})
-  }, [user])
-
-  const loadFromCache = useCallback((userId: string) => {
-    try {
-      const cached = localStorage.getItem(CACHE_KEY_PREFIX + userId)
-      if (cached) {
-        const data = JSON.parse(cached)
-        setVouchers(normalizeVouchers(data.active))
-        setArchivedVouchers(normalizeVouchers(data.archived))
-      }
-    } catch {}
-  }, [])
+  }, [user, queue])
 
   const saveToCache = useCallback((userId: string, active: Voucher[], archived: Voucher[]) => {
     try {
@@ -283,97 +291,25 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     if (user) saveToCache(user.id, nextActive, nextArchived)
   }, [user, saveToCache])
 
-  const loadPendingOps = useCallback((userId: string) => {
+  const loadFromCache = useCallback((userId: string) => {
     try {
-      const saved = localStorage.getItem(PENDING_OPS_KEY_PREFIX + userId)
-      if (saved) {
-        const ops: PendingOp[] = JSON.parse(saved)
-        pendingOpsRef.current = ops
-        setPendingOps(ops)
+      const data = JSON.parse(localStorage.getItem(CACHE_KEY_PREFIX + userId) || '{}')
+      const rows = [...normalizeVouchers(data.active), ...normalizeVouchers(data.archived)]
+      // Vouchers added offline by an older version: hand them to the queue
+      for (const v of rows.filter(x => x.id.startsWith('local-'))) {
+        const row: VoucherRow = { ...v, id: crypto.randomUUID() }
+        delete row.created_at
+        delete row.updated_at
+        if (row.wallet_id === 'local') delete row.wallet_id
+        queue.adopt(row, v.created_at)
       }
+      const all = queue.overlay(rows.filter(v => !v.id.startsWith('local-') && !queue.isPendingAdd(v.id)), rowToVoucher)
+      if (all.length === 0) return
+      // Written back so an adopted voucher isn't adopted again on the next start
+      commitVoucherState(all.filter(v => !v.is_archived), all.filter(v => v.is_archived))
     } catch {}
-  }, [])
+  }, [queue, commitVoucherState])
 
-  const savePendingOps = useCallback((userId: string, ops: PendingOp[]) => {
-    try {
-      localStorage.setItem(PENDING_OPS_KEY_PREFIX + userId, JSON.stringify(ops))
-    } catch {}
-  }, [])
-
-  const enqueuePendingOp = useCallback((op: PendingOp, userId: string) => {
-    const newOps = [...pendingOpsRef.current, op]
-    pendingOpsRef.current = newOps
-    setPendingOps(newOps)
-    savePendingOps(userId, newOps)
-  }, [savePendingOps])
-
-  const flushPendingOps = useCallback(async (userId: string) => {
-    const ops = [...pendingOpsRef.current]
-    if (ops.length === 0) return
-    const failed: PendingOp[] = []
-    for (const op of ops) {
-      try {
-        // supabase-js RESOLVES with { error } instead of throwing, so a rejected
-        // write used to look like success and get dropped from the queue. Inspect
-        // the returned error and re-queue on failure so offline edits survive a
-        // transient reconnect error instead of vanishing.
-        let opError: unknown = null
-        if (op.type === 'update') {
-          opError = (await supabase.from(VOUCHERS_VIEW).update(op.data).eq('id', op.id)).error
-        } else if (op.type === 'delete') {
-          opError = (await supabase.from('vouchers').delete().eq('id', op.id)).error
-        } else if (op.type === 'archive') {
-          opError = (await supabase.from('vouchers').update({ is_archived: true }).eq('id', op.id)).error
-        } else if (op.type === 'unarchive') {
-          opError = (await supabase.from('vouchers').update({ is_archived: false }).eq('id', op.id)).error
-        }
-        if (opError) { failed.push(op); continue }
-        // Log the action to activity_log now that we're online
-        if (op.voucherName) {
-          let action: ActivityLogEntry['action']
-          const details: Record<string, any> = {}
-          if (op.type === 'update') {
-            const keys = Object.keys(op.data).filter(k => k !== 'updated_at')
-            if (keys.includes('balance')) {
-              action = 'balance_update'
-              // previousBalance can be unknown when the voucher wasn't in local
-              // state at enqueue time — record what we DO know instead of writing
-              // an entry the renderers show as empty.
-              if (op.previousBalance !== undefined) {
-                details.from = op.previousBalance
-                details.used = Math.max(0, (op.previousBalance ?? 0) - (op.data.balance ?? 0))
-              }
-              details.to = op.data.balance
-              if (op.storeUsed) details.store_used = op.storeUsed
-            } else {
-              action = 'edit'
-              const SENSITIVE = new Set(['code', 'cvv'])
-              keys.filter(k => !SENSITIVE.has(k)).forEach(k => { details[k] = { to: (op.data as any)[k] } })
-              if (keys.some(k => SENSITIVE.has(k))) details['_sensitive_updated'] = true
-            }
-          } else {
-            action = op.type
-            if ((op as any).balance !== undefined) details.balance = (op as any).balance
-          }
-          void Promise.resolve(supabase.from('activity_log').insert({
-            user_id: userId,
-            wallet_id: walletIdRef.current,
-            action,
-            voucher_id: op.id.startsWith('local-') ? null : op.id,
-            voucher_name: op.voucherName,
-            details,
-          })).then(() => {}).catch(() => {})
-        }
-      } catch {
-        failed.push(op)
-      }
-    }
-    pendingOpsRef.current = failed
-    setPendingOps(failed)
-    savePendingOps(userId, failed)
-  }, [savePendingOps])
-
-  // Asks the server which wallet this user owns, creating one for a brand-new account.
   const resolveWallet = useCallback(async (): Promise<string | null> => {
     if (!user) return null
     // ── Step 1: try the SECURITY DEFINER RPC (atomic get-or-create) ──
@@ -435,13 +371,18 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
 
   // Stores, products and categories: what the add-voucher form suggests. Each list is applied as
   // it arrives, and one that fails leaves the list on screen (from the last visit) untouched.
+  const fetchStores = useCallback(async (): Promise<QueryResult> => {
+    const res = await runQuery(() => supabase.from('stores').select('id,name,logo_url,website').order('name').limit(500), { tries: 3 })
+    if (res.data && user && activeUserIdRef.current === user.id) setStores(res.data)
+    return res
+  }, [user])
+
   const fetchCatalog = useCallback(async (wId: string) => {
     if (!user) return
     const isCurrent = () => activeUserIdRef.current === user.id
     setCatalogStatus('loading')
     const [storeRes, svRes, catRes] = await Promise.all([
-      runQuery(() => supabase.from('stores').select('id,name,logo_url,website').order('name').limit(500), { tries: 3 })
-        .then(r => { if (r.data && isCurrent()) setStores(r.data); return r }),
+      fetchStores(),
       runQuery(async () => {
         const res = await (supabase.from('super_vouchers').select('*').or(`wallet_id.eq.${wId},is_global.eq.true`).limit(100) as any)
         if (res.error?.code === '42703') {
@@ -465,7 +406,7 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     })
     if (ok) catalogAtRef.current = Date.now()
     setCatalogStatus(ok ? 'ready' : 'error')
-  }, [user])
+  }, [user, fetchStores])
 
   const loadData = useCallback(async (force: boolean) => {
     if (!user) {
@@ -499,7 +440,9 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     try {
       let wId = walletIdRef.current
       if (!wId) {
+        void fetchStores() // needs no wallet, so a slow one doesn't hold up the store list
         wId = await resolveWallet()
+        if (!wId) setCatalogStatus('error')
         if (!wId || activeUserIdRef.current !== user.id) return
         walletIdRef.current = wId
         setWalletId(wId)
@@ -530,14 +473,11 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
 
       const applyVouchers = async (vData: any[] | null, vErr: any) => {
         if (vData) {
-          const rows = normalizeVouchers(vData)
+          // With the changes the server doesn't have yet laid over its answer
+          const rows = queue.overlay(normalizeVouchers(vData), rowToVoucher)
           const active = rows.filter((v) => !v.is_archived)
           const archived = rows.filter((v) => v.is_archived)
-          // Preserve any local (offline-created) vouchers that haven't been synced yet
-          setVouchers(prev => {
-            const localUnsynced = prev.filter(v => v.id.startsWith('local-'))
-            return [...active, ...localUnsynced]
-          })
+          setVouchers(active)
           setArchivedVouchers(archived)
           saveToCache(user.id, active, archived)
 
@@ -552,13 +492,10 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
               .order('expiry_date', { ascending: true })
               .limit(1000)).catch(() => ({ data: null }))
             if (byUserId && byUserId.length > 0) {
-              const rows2 = normalizeVouchers(byUserId)
+              const rows2 = queue.overlay(normalizeVouchers(byUserId), rowToVoucher)
               const active2 = rows2.filter((v) => !v.is_archived)
               const archived2 = rows2.filter((v) => v.is_archived)
-              setVouchers(prev => {
-                const localUnsynced = prev.filter(v => v.id.startsWith('local-'))
-                return [...active2, ...localUnsynced]
-              })
+              setVouchers(active2)
               setArchivedVouchers(archived2)
               saveToCache(user.id, active2, archived2)
             }
@@ -590,9 +527,11 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
       await applyVouchers(vRes.data, vRes.error)
     } catch (err: any) {
       console.error('Fetch error:', err)
+      // Stopped before the catalog was even requested: say so, which also schedules a retry
+      if (!catalogAtRef.current && !walletIdRef.current) setCatalogStatus('error')
       setWalletError(translate('ctx.load.error', { msg: err?.message || translate('ctx.unknown') }))
     }
-  }, [user, loadFromCache, saveToCache, resolveWallet, fetchCatalog])
+  }, [user, queue, loadFromCache, saveToCache, resolveWallet, fetchCatalog, fetchStores])
 
   // One load at a time: the start-up fetch, a pull-to-refresh and a save that needs the wallet
   // all share the request already on its way.
@@ -611,16 +550,27 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     else void fetchData(true)
   }, [fetchCatalog, fetchData])
 
+  // A store list that failed to load is tried again by itself, with growing pauses
+  const catalogRetryRef = useRef(0)
+  useEffect(() => {
+    if (catalogStatus === 'ready') catalogRetryRef.current = 0
+    if (catalogStatus !== 'error' || !user || !isOnline) return
+    const delay = CATALOG_RETRY_MS[Math.min(catalogRetryRef.current++, CATALOG_RETRY_MS.length - 1)]
+    const timer = setTimeout(reloadCatalog, delay)
+    return () => clearTimeout(timer)
+  }, [catalogStatus, user, isOnline, reloadCatalog])
+
   // Realtime misses whatever happened while the phone had the app suspended, so re-read the
   // vouchers on return — quietly, over what is already on screen.
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState !== 'visible' || !user) return
+      void queue.resume()
       if (Date.now() - lastFetchAtRef.current > FOREGROUND_REFRESH_MS) void fetchData()
     }
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
-  }, [user, fetchData])
+  }, [user, queue, fetchData])
 
   // Fetch a single voucher row from the view (decrypts code/cvv) and merge into state
   const mergeSingleVoucher = useCallback(async (id: string) => {
@@ -628,7 +578,8 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     try {
       const { data: raw } = await supabase.from(VOUCHERS_VIEW).select('*').eq('id', id).single() as any
       if (!raw) return
-      const data = normalizeVoucher(raw)
+      const data = queue.overlay([normalizeVoucher(raw)], rowToVoucher).find(v => v.id === id)
+      if (!data) return
       if (data.is_archived) {
         setArchivedVouchers(prev => {
           const exists = prev.some((v: any) => v.id === id)
@@ -647,22 +598,82 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     } catch (err) {
       console.error('mergeSingleVoucher error:', err)
     }
-  }, [user])
+  }, [user, queue])
 
-  const syncToCloud = useCallback(async () => {
-    if (!user || !walletIdRef.current) return
-    // Read from ref to get the post-fetchData vouchers, not a stale closure snapshot
-    const localVouchers = vouchersRef.current.filter(v => v.id.startsWith('local-'))
-    for (const v of localVouchers) {
-      const { id, ...rest } = v
-      const { data: raw } = await supabase.from(VOUCHERS_VIEW).insert({ ...rest, user_id: user.id, wallet_id: walletIdRef.current }).select().single()
-      if (raw) {
-        const data = normalizeVoucher(raw)
-        setVouchers(prev => prev.map(pv => pv.id === id ? data : pv))
-        logAction('add', data.store_name, data.id, { amount: data.amount, balance: data.balance })
-      }
+  const syncToCloud = useCallback(() => queue.resume(), [queue])
+
+  // How the queue talks to the server and reports back. Refreshed after every render.
+  useEffect(() => {
+    if (!user) { queueHandlersRef.current = null; return }
+    const reason = (error: { message?: string; code?: string }) => isNetworkError(error) ? translate('ctx.save.slow') : error.message || translate('ctx.unknown')
+    queueHandlersRef.current = {
+      insert: async row => {
+        const payload: Record<string, any> = { ...row, user_id: user.id }
+        const send = async () => {
+          if (!payload.wallet_id) {
+            const wId = walletIdRef.current ?? await resolveWallet().catch(() => null)
+            // Nothing is known to be wrong with the voucher itself, so this one waits
+            if (!wId) return { data: null, error: { message: translate('ctx.connection.slow'), code: '503' } } as QueryResult
+            walletIdRef.current = wId
+            payload.wallet_id = wId
+          }
+          return runQuery(() => supabase.from(VOUCHERS_VIEW).insert(payload).select().single(), { ms: SAVE_TIMEOUT_MS, tries: 1 })
+        }
+        let res = await send()
+        // A column this database doesn't have yet: save without it
+        const column = /schema cache/.test(res.error?.message ?? '') && /column[s]?\s+"?'?(\w+)|'(\w+)' column/i.exec(res.error.message)
+        if (column) {
+          delete payload[column[1] ?? column[2]]
+          res = await send()
+        }
+        // An RLS rejection usually means the wallet was deleted (e.g. admin reset): get the current one
+        if (res.error?.code === '42501' || res.error?.message?.includes('row-level security')) {
+          walletIdRef.current = null
+          delete payload.wallet_id
+          writeMeta(user.id, { walletId: undefined })
+          res = await send()
+          if (walletIdRef.current) setWalletId(walletIdRef.current)
+        }
+        return res
+      },
+      read: id => runQuery(() => supabase.from(VOUCHERS_VIEW).select('*').eq('id', id).maybeSingle(), { tries: 1 }),
+      apply: op => {
+        const change = op.type === 'update' ? op.data : { is_archived: op.type === 'archive' }
+        return runQuery(
+          () => op.type === 'delete'
+            ? supabase.from('vouchers').delete().eq('id', op.id)
+            // Update through the view so pgsodium re-encrypts code/cvv if they changed
+            : supabase.from(VOUCHERS_VIEW).update(change).eq('id', op.id),
+          { ms: SAVE_TIMEOUT_MS, tries: 1 },
+        )
+      },
+      onAdded: raw => {
+        const saved = normalizeVoucher(raw)
+        // Realtime may have delivered the new row before the insert's own answer
+        commitVoucherState(
+          [...vouchersRef.current.filter(x => x.id !== saved.id), ...(saved.is_archived ? [] : [saved])],
+          [...archivedVouchersRef.current.filter(x => x.id !== saved.id), ...(saved.is_archived ? [saved] : [])],
+        )
+        logAction('add', saved.store_name, saved.id, { amount: saved.amount, balance: saved.balance })
+      },
+      onApplied: op => {
+        // A list requested before this change was written must not be laid over it
+        mutationSeqRef.current++
+        if (op.type === 'update' && op.logs) {
+          for (const l of op.logs) logAction(l.action as ActivityLogEntry['action'], op.voucherName ?? '', op.id, l.details)
+        } else if (op.voucherName && op.type !== 'update') {
+          logAction(op.type, op.voucherName, op.type === 'delete' ? undefined : op.id, op.balance !== undefined ? { balance: op.balance } : {})
+        } else if (op.voucherName && op.type === 'update') {
+          // Queued by an older version, without its log entries
+          logAction('balance' in op.data ? 'balance_update' : 'edit', op.voucherName, op.id, 'balance' in op.data ? { from: op.previousBalance, to: op.data.balance } : {})
+        }
+      },
+      onRejected: (name, error, kind) => {
+        toast.error(translate(kind === 'add' ? 'ctx.queue.add.rejected' : 'ctx.queue.change.rejected', { name, msg: reason(error) }), { duration: 10_000 })
+        if (kind === 'change') void fetchData(true) // back to what the server has
+      },
     }
-  }, [user, logAction])
+  })
 
   // Auto-sync when coming back online
   useEffect(() => {
@@ -671,13 +682,10 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     prevIsOnlineRef.current = isOnline
     if (!justCameOnline) return
     ;(async () => {
-      // fetchData first: sets walletIdRef.current (needed by syncToCloud) and preserves local vouchers in state
-      await fetchData()
       await syncToCloud()
-      await flushPendingOps(user.id)
-      fetchData()
+      await fetchData()
     })().catch(console.error)
-  }, [isOnline, user, fetchData, syncToCloud, flushPendingOps])
+  }, [isOnline, user, fetchData, syncToCloud])
 
   useEffect(() => {
     if (user) {
@@ -697,10 +705,12 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
       setSharedWithMe([])
       setWalletId(null)
       walletIdRef.current = null
-      loadPendingOps(user.id)
+      queue.load(user.id) // before fetchData: the cached list is completed from it
       fetchData()
+      void queue.resume()
     } else {
       activeUserIdRef.current = null
+      queue.load(null)
       // Clear all cached voucher data from localStorage on logout to prevent data leakage
       try {
         Object.keys(localStorage)
@@ -717,7 +727,7 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
       setWalletName('ארנק השוברים שלי')
       setLoading(false)
     }
-  }, [user, fetchData])
+  }, [user, queue, fetchData])
 
   // Realtime subscription — smart single-row merge to avoid full re-fetches
   useEffect(() => {
@@ -756,95 +766,37 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     return () => { supabase.removeChannel(channel) }
   }, [walletId, user, mergeSingleVoucher])
 
+  /**
+   * Written to the device first and sent from the queue. Answers as soon as the server does, or
+   * after a moment without one: the voucher is safe either way and keeps being sent until it is in.
+   */
   async function addVoucher(v: NewVoucher): Promise<Voucher | null> {
     if (!user) throw new Error(translate('ctx.not.logged.in'))
 
-    // Offline: create a local voucher that will sync when back online
-    if (!navigator.onLine) {
-      const localId = `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
-      const localVoucher: Voucher = {
-        ...(v as any),
-        id: localId,
-        user_id: user.id,
-        wallet_id: walletIdRef.current || 'local',
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      }
-      commitVoucherState([...vouchersRef.current, localVoucher], archivedVouchersRef.current)
-      return localVoucher
-    }
-
-    // If walletId not loaded yet, try to get it now
-    let wId = walletId ?? walletIdRef.current
-    if (!wId) {
-      await fetchData()
-      wId = walletIdRef.current
-      if (!wId) throw new Error(translate('ctx.save.slow'))
-    }
-
-    // Check for super voucher match
-    let superVoucherId: string | undefined
-    const matchingSV = findSuperVoucherByName(superVouchers, v.store_name)
-    if (matchingSV) superVoucherId = matchingSV.id
-
-    const payload: Record<string, any> = {
+    const row: VoucherRow = {
       ...v,
+      id: v.id ?? crypto.randomUUID(),
       user_id: user.id,
-      wallet_id: wId,
-      super_voucher_id: superVoucherId,
+      wallet_id: walletIdRef.current ?? undefined,
+      super_voucher_id: findSuperVoucherByName(superVouchers, v.store_name)?.id,
     }
     // Remove undefined values to avoid sending null for columns that may not exist
-    Object.keys(payload).forEach(k => payload[k] === undefined && delete payload[k])
+    Object.keys(row).forEach(k => row[k] === undefined && delete row[k])
 
-    const insert = () => runQuery(
-      () => supabase.from(VOUCHERS_VIEW).insert(payload).select().single(),
-      // Without an id of its own a repeated insert could write the voucher twice
-      { ms: SAVE_TIMEOUT_MS, tries: payload.id ? 2 : 1 },
-    )
-    let { data, error } = await insert()
+    const createdAt = new Date().toISOString()
+    const local = rowToVoucher(row, createdAt)
+    const answer = queue.add(row, createdAt)
+    commitVoucherState([...vouchersRef.current.filter(x => x.id !== local.id), local], archivedVouchersRef.current)
 
-    // If schema cache error for a specific column, retry without it
-    if (error?.message?.includes("column") && error.message.includes("schema cache")) {
-      const colMatch = error.message.match(/column[s]?\s+"?(\w+)"?/i)
-      if (colMatch) {
-        delete payload[colMatch[1]]
-        ;({ data, error } = await insert())
-      }
+    const outcome = await answer
+    if (outcome.status === 'failed') {
+      console.error('Add voucher error:', outcome.error)
+      commitVoucherState(vouchersRef.current.filter(x => x.id !== local.id), archivedVouchersRef.current)
+      throw new Error(isNetworkError(outcome.error) ? translate('ctx.save.slow') : outcome.error.message)
     }
-
-    // The id already exists: an earlier attempt did get through and only its answer was lost.
-    // Write what the form holds now over that row.
-    if (error?.code === '23505' && payload.id) {
-      const { id, ...rest } = payload
-      const existing = await runQuery(
-        () => supabase.from(VOUCHERS_VIEW).update(rest).eq('id', id).select().maybeSingle(),
-        { ms: SAVE_TIMEOUT_MS },
-      )
-      if (existing.data) { data = existing.data; error = null }
-    }
-
-    if (error) {
-      console.error('Add voucher error:', error)
-      // RLS rejection usually means the wallet was deleted (e.g. admin reset).
-      // Clear wallet state so fetchData() re-creates it on next attempt.
-      if (error.code === '42501' || error.message?.includes('row-level security')) {
-        walletIdRef.current = null
-        setWalletId(null)
-        writeMeta(user.id, { walletId: undefined })
-        void fetchData(true)
-        throw new Error(translate('ctx.wallet.reset.retry'))
-      }
-      if (isNetworkError(error)) throw new Error(translate('ctx.save.slow'))
-      throw new Error(error.message)
-    }
-
-    const saved = normalizeVoucher(data)
-    // Realtime may have delivered the new row before the insert's own answer
-    commitVoucherState([...vouchersRef.current.filter(x => x.id !== saved.id), saved], archivedVouchersRef.current)
-    logAction('add', saved.store_name, saved.id, { amount: saved.amount, balance: saved.balance })
-    track('voucher_added', { store_name: saved.store_name, amount: saved.amount })
-    phCapture('voucher_added', { store_name: saved.store_name, amount: saved.amount })
-    return saved
+    track('voucher_added', { store_name: local.store_name, amount: local.amount })
+    phCapture('voucher_added', { store_name: local.store_name, amount: local.amount })
+    return outcome.status === 'saved' && outcome.data ? normalizeVoucher(outcome.data) : local
   }
 
   async function updateVoucher(id: string, vData: Partial<Voucher>, storeUsed?: string | null) {
@@ -855,42 +807,22 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     const applyPatch = (list: Voucher[]) => list.map(v => v.id === id ? { ...v, ...updated } : v)
     commitVoucherState(applyPatch(vouchersRef.current), applyPatch(archivedVouchersRef.current))
 
-    if (!id.startsWith('local-')) {
-      if (!navigator.onLine) {
-        if (!user) return
-        // Queue for later sync — optimistic update already applied above
-        enqueuePendingOp({ type: 'update', id, data: updated, storeUsed, voucherName: existing?.store_name, previousBalance: existing?.balance }, user.id)
-      } else {
-        // Update through the view so pgsodium re-encrypts code/cvv if they changed
-        const { error } = await runQuery(() => supabase.from(VOUCHERS_VIEW).update(updated).eq('id', id), { ms: SAVE_TIMEOUT_MS })
-        if (error) {
-          // Roll back the optimistic update — the UI must never show a value the
-          // server rejected (the user would believe it was saved).
-          if (existing) {
-            const restore = (list: Voucher[]) => list.map(v => v.id === id ? existing : v)
-            commitVoucherState(restore(vouchersRef.current), restore(archivedVouchersRef.current))
-          }
-          toast.error(translate(isNetworkError(error) ? 'ctx.save.slow' : 'ctx.update.failed'))
-          throw new Error(error.message)
-        }
-      }
+    if (queue.isPendingAdd(id)) {
+      queue.patchAdd(id, updated)
+      return
     }
 
+    const logs: LogEntry[] = []
     if (existing) {
       const keys = Object.keys(vData)
       // A balance change ALWAYS gets its own balance_update entry (with the used
       // amount and the store), even when other fields were edited in the same
       // save — previously any multi-field save silently dropped the store and
       // logged the usage as a generic "edit".
-      const balanceChanged = 'balance' in vData && vData.balance !== existing.balance
-      if (balanceChanged) {
+      if ('balance' in vData && vData.balance !== existing.balance) {
         const from = existing.balance
         const to = vData.balance as number
-        logAction('balance_update', existing.store_name, id, {
-          from, to,
-          used: Math.max(0, from - to),
-          ...(storeUsed ? { store_used: storeUsed } : {}),
-        })
+        logs.push({ action: 'balance_update', details: { from, to, used: Math.max(0, from - to), ...(storeUsed ? { store_used: storeUsed } : {}) } })
       }
       const SENSITIVE = new Set(['code', 'cvv'])
       const changed: Record<string, unknown> = {}
@@ -902,8 +834,34 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
         .forEach(k => { changed[k] = { from: exRec[k], to: vdRec[k] } })
       if (Object.keys(changed).length > 0 || keys.some(k => SENSITIVE.has(k))) {
         if (keys.some(k => SENSITIVE.has(k))) changed['_sensitive_updated'] = true
-        logAction('edit', existing.store_name, id, changed)
+        logs.push({ action: 'edit', details: changed })
       }
+    }
+    const op: PendingOp = { type: 'update', id, data: updated, voucherName: existing?.store_name, logs }
+
+    // Changing a code (an edit, or re-encrypting the vault) is only done once the server has it:
+    // the vault's key is replaced on the strength of this answer.
+    const needsAnswer = 'code' in vData || 'cvv' in vData || 'is_e2ee' in vData
+    let error: { message?: string; code?: string } | null | undefined
+    if (needsAnswer && navigator.onLine) {
+      if (queue.hasChanges(id)) await withTimeout(queue.kick(), 3000).catch(() => {})
+      const undo = queue.supersede(id, Object.keys(updated))
+      error = (await runQuery(() => supabase.from(VOUCHERS_VIEW).update(updated).eq('id', id), { ms: SAVE_TIMEOUT_MS })).error
+      if (error) undo()
+      else for (const l of logs) logAction(l.action as ActivityLogEntry['action'], existing?.store_name ?? '', id, l.details)
+    } else {
+      const outcome = await queue.submit(op)
+      if (outcome.status === 'failed') error = outcome.error
+    }
+    if (error) {
+      // Roll back the optimistic update — the UI must never show a value the
+      // server rejected (the user would believe it was saved).
+      if (existing) {
+        const restore = (list: Voucher[]) => list.map(v => v.id === id ? existing : v)
+        commitVoucherState(restore(vouchersRef.current), restore(archivedVouchersRef.current))
+      }
+      toast.error(translate(isNetworkError(error) ? 'ctx.save.slow' : 'ctx.update.failed'))
+      throw new Error(error.message)
     }
   }
 
@@ -913,10 +871,12 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
       vouchersRef.current.filter(v => v.id !== id),
       archivedVouchersRef.current.filter(v => v.id !== id),
     )
-    if (!id.startsWith('local-')) {
+    if (queue.isPendingAdd(id)) {
+      queue.removeAdd(id)
+    } else {
       if (!navigator.onLine) {
         if (!user) return
-        enqueuePendingOp({ type: 'delete', id, voucherName: target?.store_name, balance: target?.balance }, user.id)
+        queue.push({ type: 'delete', id, voucherName: target?.store_name, balance: target?.balance })
       } else {
         const { error } = await supabase.from('vouchers').delete().eq('id', id)
         if (error) {
@@ -942,10 +902,12 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
       vouchersRef.current.filter(v => v.id !== id),
       [...archivedVouchersRef.current, archived],
     )
-    if (!id.startsWith('local-')) {
+    if (queue.isPendingAdd(id)) {
+      queue.patchAdd(id, { is_archived: true, archive_reason: archiveReason })
+    } else {
       if (!navigator.onLine) {
         if (!user) return
-        enqueuePendingOp({ type: 'archive', id, voucherName: voucher.store_name, balance: voucher.balance }, user.id)
+        queue.push({ type: 'archive', id, voucherName: voucher.store_name, balance: voucher.balance })
       } else {
         const { error } = await supabase.from('vouchers').update({ is_archived: true, archive_reason: archiveReason }).eq('id', id)
         if (error) {
@@ -969,10 +931,12 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
       [...vouchersRef.current, unarchived],
       archivedVouchersRef.current.filter(v => v.id !== id),
     )
-    if (!id.startsWith('local-')) {
+    if (queue.isPendingAdd(id)) {
+      queue.patchAdd(id, { is_archived: false })
+    } else {
       if (!navigator.onLine) {
         if (!user) return
-        enqueuePendingOp({ type: 'unarchive', id, voucherName: voucher.store_name, balance: voucher.balance }, user.id)
+        queue.push({ type: 'unarchive', id, voucherName: voucher.store_name, balance: voucher.balance })
       } else {
         const { error } = await supabase.from('vouchers').update({ is_archived: false }).eq('id', id)
         if (error) {
@@ -995,14 +959,15 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     const expired = vouchersRef.current.filter(v => getExpiryStatus(v.expiry_date) === 'expired')
     if (expired.length === 0) return
     const ids = expired.map(v => v.id)
-    const serverIds = ids.filter(id => !id.startsWith('local-'))
+    const serverIds = ids.filter(id => !queue.isPendingAdd(id))
+    ids.filter(id => queue.isPendingAdd(id)).forEach(id => queue.patchAdd(id, { is_archived: true }))
     if (navigator.onLine && serverIds.length > 0) {
       const { error } = await supabase.from('vouchers').update({ is_archived: true }).in('id', serverIds)
       if (error) { toast.error(translate('ctx.update.failed')); throw new Error(error.message) }
     } else if (!navigator.onLine && user) {
       for (const v of expired) {
-        if (v.id.startsWith('local-')) continue
-        enqueuePendingOp({ type: 'archive', id: v.id, voucherName: v.store_name, balance: v.balance }, user.id)
+        if (queue.isPendingAdd(v.id)) continue
+        queue.push({ type: 'archive', id: v.id, voucherName: v.store_name, balance: v.balance })
       }
     }
     commitVoucherState(
@@ -1371,7 +1336,7 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     <VoucherContext.Provider value={{
       vouchers, archivedVouchers, superVouchers, categories, stores, sharedWithMe,
       walletId, walletName, walletError, loading, catalogStatus, reloadCatalog, isOnline,
-      pendingOpsCount: pendingOps.length + vouchers.filter(v => v.id.startsWith('local-')).length,
+      pendingOpsCount: queuedCount,
       addVoucher, updateVoucher, deleteVoucher, archiveVoucher, unarchiveVoucher,
       archiveExpired, syncToCloud, addStore, addSuperVoucher, updateSuperVoucher,
       deleteSuperVoucher, previewCatalogLink, linkCatalogProduct, unlinkCatalogProduct,

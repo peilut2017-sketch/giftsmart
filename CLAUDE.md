@@ -156,8 +156,11 @@ The UI's material is the open-source **Liquid Glass UI** kit (bilalgursen/liquid
 
 - supabase-js announces `SIGNED_IN` with a new user object on **every return to the foreground**. `AuthContext` keeps the old `user` reference when nothing changed (`sameAuthUser`); never call `setUser(session.user)` directly, or every effect keyed on `user` resets and downloads everything again.
 - The Supabase client uses `fetchWithDeadline`: auth and REST calls are cut off (10–20 s) so one dead socket can't hold the auth lock and hang the app. Functions and storage have no limit.
-- `runQuery()` in `VoucherContext` adds a timeout and a retry for lost connections. Use it only for calls that are safe to repeat. `addVoucher` is safe because the form picks the voucher's `id` once (`draftIdRef`) and reuses it on every attempt.
-- The wallet id, stores, products and custom categories are cached per user (`vouchers_cache_meta_<uid>`, cleared on logout) and shown immediately; they are re-read after 10 minutes, and vouchers on returning to the app after a minute. `catalogStatus` / `reloadCatalog` drive the form's "list didn't load, tap to retry" row.
+- `runQuery()` in `VoucherContext` adds a timeout and a retry. Use it only for calls that are safe to repeat. `isNetworkError()` decides what is worth retrying: lost connections **and** an overloaded database (statement timeout `57014`, pool timeout `PGRST003`, 5xx…), which do carry a `code`.
+- **Saving is device-first** (`src/lib/voucherQueue.ts`, tested): new vouchers and changes to them go to `localStorage` (`pending_adds_<uid>`, `pending_ops_<uid>`) and are sent by one worker, in order, until the server confirms, across restarts. `addVoucher` / `updateVoucher` wait 1.5 s for the answer, then report success anyway; a refusal within that time still reaches the form. New vouchers always carry a client-made UUID (`draftIdRef`), so sending one twice is harmless. There are no `local-…` voucher ids any more: use `queue.isPendingAdd(id)`.
+- A list read from the server must go through `queue.overlay()` before it is shown, or unsent changes disappear from the screen. Never pass it cached rows of a pending voucher: being listed counts as proof of arrival.
+- Changes to `code` / `cvv` / `is_e2ee` skip the queue and wait for the server, because re-keying the vault relies on that answer.
+- The wallet id, stores, products and custom categories are cached per user (`vouchers_cache_meta_<uid>`, cleared on logout) and shown immediately; they are re-read after 10 minutes, and vouchers on returning to the app after a minute. `catalogStatus` / `reloadCatalog` drive the form's "list didn't load, tap to retry" row; a failed list is also retried by itself.
 
 ### Subscription / limits
 
