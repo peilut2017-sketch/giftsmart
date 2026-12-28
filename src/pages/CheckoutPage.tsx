@@ -937,7 +937,7 @@ export default function CheckoutPage() {
         {createPortal(
           <>
           <header
-            className={`fixed top-0 inset-x-0 z-30 transition-colors duration-200 ${headerScrolled ? 'bg-surface/95 backdrop-blur-xl shadow-xs border-b border-border' : ''}`}
+            className={`fixed top-0 inset-x-0 z-30 overflow-x-clip transition-colors duration-200 ${headerScrolled ? 'bg-surface/95 backdrop-blur-xl shadow-xs border-b border-border' : ''}`}
             style={{ height: 64 }}
           >
           {/* Inner row mirrors the app column (max-w-2xl) so on desktop the back/menu

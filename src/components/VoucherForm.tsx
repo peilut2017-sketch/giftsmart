@@ -93,8 +93,10 @@ interface Props {
   onSave: (v: any) => void
 }
 
+const newDraftId = () => crypto.randomUUID?.()
+
 export default function VoucherForm({ voucher, onClose, onSave }: Props) {
-  const { categories, stores, superVouchers, addStore, addCategory, vouchers, archivedVouchers } = useVouchers()
+  const { categories, stores, superVouchers, catalogStatus, reloadCatalog, addStore, addCategory, vouchers, archivedVouchers } = useVouchers()
   const { isPro } = useSubscription()
   const { hasVault, isVaultUnlocked, encrypt, decrypt, decryptedMap } = useE2EE()
   const { t } = useT()
@@ -115,6 +117,8 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
   const [storeName, setStoreName] = useState(voucher?.store_name || '')
   const [storeSearch, setStoreSearch] = useState(voucher?.store_name || '')
   const [showStoreDropdown, setShowStoreDropdown] = useState(false)
+  // One id for all attempts to save this voucher, so a retry can never create it twice
+  const draftIdRef = useRef(newDraftId())
   const storeFieldRef = useRef<HTMLDivElement>(null)
   const [amount, setAmount] = useState(voucher?.amount?.toString() || '')
   const [balance] = useState(voucher?.balance?.toString() || '')
@@ -339,11 +343,13 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
     handleSubmit()
   }, [isVaultUnlocked]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function handleAddStore() {
-    if (!storeSearch.trim()) return
-    const newStore = await addStore(storeSearch.trim())
-    setStoreName(newStore.name)
+  function handleAddStore() {
+    const name = storeSearch.trim()
+    if (!name) return
+    // The voucher only needs the name — filing it in the store list can happen behind the scenes
+    setStoreName(name)
     setShowStoreDropdown(false)
+    void addStore(name).catch(() => {})
   }
 
   // Fill the form from an extracted voucher; returns how many fields were set.
@@ -454,6 +460,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
   }
 
   function resetForm() {
+    draftIdRef.current = newDraftId()
     setSavedSummary(null)
     setStep(STEP_STORE)
     setStoreName(''); setStoreSearch(''); setAmount(''); setItemName(''); setUsageAmount('')
@@ -501,8 +508,14 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
       let finalCode = code.trim()
       let finalCvv  = cvv.trim() || undefined
       if (effectiveE2EE) {
-        if (!isEncryptedField(finalCode)) finalCode = await encrypt(finalCode)
-        if (finalCvv && !isEncryptedField(finalCvv)) finalCvv = await encrypt(finalCvv)
+        try {
+          if (!isEncryptedField(finalCode)) finalCode = await encrypt(finalCode)
+          if (finalCvv && !isEncryptedField(finalCvv)) finalCvv = await encrypt(finalCvv)
+        } catch {
+          // onSave was never reached, so nobody else reports this one
+          toast.error(t('voucher.save.error'))
+          return
+        }
       } else if (isEncryptedField(finalCode) || (finalCvv && isEncryptedField(finalCvv))) {
         // Saving as plaintext, but the field is still ciphertext — this only
         // happens when editing an E2EE voucher whose vault is locked (the input
@@ -535,7 +548,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
         // Only set on CREATE. On edit these were unconditionally written false,
         // silently clearing is_shared (who can spend this voucher) and is_archived
         // on every unrelated edit.
-        ...(isEdit ? {} : { is_archived: false, is_shared: false }),
+        ...(isEdit ? {} : { id: draftIdRef.current, is_archived: false, is_shared: false }),
         is_locked: isLocked,
         lock_reason: isLocked ? lockReason.trim() || undefined : undefined,
         is_e2ee: effectiveE2EE,
@@ -773,6 +786,14 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                           {s.name}
                         </button>
                       ))}
+                      {catalogStatus === 'loading' && filteredStores.length === 0 && (
+                        <p role="status" className="px-3.5 py-2.5 text-sm text-text3">{t('form.stores.loading')}</p>
+                      )}
+                      {catalogStatus === 'error' && (
+                        <button type="button" onClick={reloadCatalog} className="w-full rounded-2xl text-right px-3.5 py-2.5 text-sm text-warning hover:bg-black/5 dark:hover:bg-white/10 flex items-center gap-2">
+                          <Icon name="refresh" size={16} /> {t('form.stores.error')}
+                        </button>
+                      )}
                       <button type="button" onClick={handleAddStore} className="w-full rounded-2xl text-right px-3.5 py-2.5 text-sm font-semibold text-primary hover:bg-primary-light/60 flex items-center gap-2">
                         <Icon name="add" size={16} /> {t('form.store.add.new', { name: storeSearch })}
                       </button>
@@ -1042,7 +1063,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
         <div className="p-4 border-t border-border safe-area-bottom">
           {showAll ? (
             <Button fullWidth onClick={() => handleSubmit()} disabled={loading}>
-              {loading ? t('app.loading') : t('app.save')}
+              {loading ? t('app.saving') : t('app.save')}
             </Button>
           ) : step === STEP_SUCCESS ? (
             <div className="space-y-2">
@@ -1064,7 +1085,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                 )}
                 {step === STEP_DETAILS ? (
                   <Button key="submit" className="flex-1" onClick={() => handleSubmit()} disabled={loading}>
-                    {loading ? t('app.loading') : t('form.add.voucher')}
+                    {loading ? t('app.saving') : t('form.add.voucher')}
                   </Button>
                 ) : (
                   <Button key="next" className="flex-1" onClick={goNext}>{t('form.next')}</Button>
@@ -1074,7 +1095,7 @@ export default function VoucherForm({ voucher, onClose, onSave }: Props) {
                   instead of tapping through the remaining optional steps. */}
               {!isEdit && step !== STEP_DETAILS && storeName.trim() && code.trim() && (
                 <Button variant="secondary" fullWidth onClick={() => { if (validateStep(step)) handleSubmit() }} disabled={loading}>
-                  {t('form.save.now')}
+                  {loading ? t('app.saving') : t('form.save.now')}
                 </Button>
               )}
             </div>

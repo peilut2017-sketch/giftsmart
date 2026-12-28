@@ -592,9 +592,24 @@ button:not(:disabled):active { transition-duration: 90ms; }
 :is(input, textarea, select)::placeholder { color: var(--c-text3); opacity: .8; }
 input[type=checkbox], input[type=radio], input[type=range] { accent-color: var(--c-primary); }
 
-html, body {
+html {
   overflow-x: hidden;
-  touch-action: manipulation;
+}
+/* The app only ever scrolls vertically. iOS still lets a finger drag a page sideways when
+   something sticks out of it, and the glass canvases do: they are larger than their control, to
+   hold its shadow. `clip` (unlike `hidden`) leaves nothing to pan, and `pan-y` never starts a
+   sideways drag. Rows that scroll horizontally on purpose are their own scrollers and keep working. */
+body {
+  overflow-x: hidden;
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
+}
+/* `hidden` can still be scrolled by focus or scrollIntoView, which slid a dialog's own header out
+   of view (again because glass canvases stick out below its last button). */
+[role="dialog"].overflow-hidden { overflow: clip; }
+/* `overflow-y: auto` alone turns the other axis into `auto` as well. */
+.overflow-y-auto:not([class*="overflow-x-"]), .overflow-y-scroll:not([class*="overflow-x-"]) {
+  overflow-x: hidden;
 }
 
 /* ── App-like touch behaviour ─────────────────────────────────────

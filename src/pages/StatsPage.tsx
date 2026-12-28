@@ -305,7 +305,7 @@ export default function StatsPage() {
   return (
     <div className="flex-1 bg-bg">
       <div className="bg-surface border-b border-border px-5 pt-5 pb-4">
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap gap-y-2 justify-between items-center">
           <div>
             <h1 className="text-[22px] font-extrabold text-text">{t('stats.title')}</h1>
             <div className="text-[13px] text-text3 mt-0.5">{t('stats.subtitle')}</div>
