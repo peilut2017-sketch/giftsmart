@@ -111,6 +111,13 @@ shareTokens.map(tok => <div>{tok.token}</div>)
 
 RTL-aware tab sliding via Framer Motion. Tab order is defined in `TAB_ORDER` (index 0 = rightmost in RTL). Routes not in `TAB_ORDER` (e.g. `/checkout/:id`) are treated as deep pushes and get a subtle scale/fade instead of a slide.
 
+### Opening animation (`src/intro/intro.html`, `public/intro.js`, `src/lib/intro.ts`)
+
+- The logo draws itself in plain SVG + CSS, inlined into `index.html` by a small plugin in `vite.config.ts`, so it plays before the bundle has loaded. The shapes are traced from `public/logo.png`.
+- `public/intro.js` runs before the first paint (a separate file because the CSP forbids inline scripts), applies the saved theme and sets `<html data-intro>`: `full` (first time on the device, or returning from a sign-in), `quick`, `done` (reload within 10 s) or `still` (reduced motion). Signed-out web visitors and `/s/`, `/gift/` get none.
+- It leaves when the drawing is finished **and** nothing holds it. A state that should keep it up calls `useIntroHold(active, maxMs?)`; `GiftSmartSplash`, `PageSpinner` and the first voucher load do. There is no loading bar: while held, light runs along the logo's lines.
+- `showIntro('full')` replays it when someone signs in inside the running app.
+
 ### Voucher-photo scanning
 
 Two independent OCR paths behind the "scan photo" button in `VoucherForm.tsx`, gated on `isPro` from `useSubscription()`:

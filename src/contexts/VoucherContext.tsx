@@ -11,6 +11,7 @@ import { sendInviteEmail } from '../lib/emailService'
 import { getExpiryStatus } from '../utils/helpers'
 import { findSuperVoucherByName } from '../lib/superVoucherMatch'
 import { isNetworkError, withTimeout } from '../lib/net'
+import { useIntroHold } from '../lib/intro'
 
 export interface VoucherShare {
   id: string
@@ -194,6 +195,10 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
   const [walletName, setWalletName] = useState('ארנק השוברים שלי')
   const [walletError, setWalletError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
+  // On a device with nothing cached the opening animation stays until the vouchers are here,
+  // so the wallet doesn't open on "no vouchers yet" and then fill up.
+  const [answeredFor, setAnsweredFor] = useState<string | null>(null)
+  useIntroHold(!!user && answeredFor !== user.id && vouchers.length === 0, 3000)
   const [isOnline, setIsOnline] = useState(navigator.onLine)
   const [pendingOps, setPendingOps] = useState<PendingOp[]>([])
   const pendingOpsRef = useRef<PendingOp[]>([])
@@ -595,6 +600,7 @@ export function VoucherProvider({ children }: { children: ReactNode }) {
     if (inFlightRef.current && inFlightRef.current.user === user && (!force || inFlightRef.current.force)) return inFlightRef.current.promise
     const promise = loadData(force).finally(() => {
       if (inFlightRef.current?.promise === promise) inFlightRef.current = null
+      setAnsweredFor(user?.id ?? null)
     })
     inFlightRef.current = { promise, force, user }
     return promise
