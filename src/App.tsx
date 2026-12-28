@@ -38,9 +38,10 @@ import { readParkedGuestKey, readResealIds, clearMergeArtifacts } from './lib/e2
 import { importVaultKey, decryptField, isEncryptedField } from './lib/e2ee'
 import { fetchVaultBundle } from './lib/vaultBundle'
 import { GiftSmartSplash } from './components/GiftSmartLogo'
+import { hideIntro, showIntro, useIntroBoot, useIntroHold } from './lib/intro'
 import OnboardingGuide from './components/OnboardingGuide'
 import { AlertTriangle } from 'lucide-react'
-import { Component, useState, useEffect, useRef, lazy, Suspense } from 'react'
+import { Component, useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react'
 import { useE2EE } from './contexts/E2EEContext'
 import type { ReactNode } from 'react'
 import Button from './components/ui/Button'
@@ -90,6 +91,7 @@ function VoucherRedirect() {
 }
 
 function PageSpinner() {
+  useIntroHold(true)
   return (
     <div className="flex-1 flex items-center justify-center min-h-[200px]">
       <LoadingDots />
@@ -116,6 +118,7 @@ class ErrorBoundary extends Component<{ children: ReactNode; compact?: boolean }
   }
   componentDidCatch(err: unknown, info: unknown) {
     console.error('[ErrorBoundary]', err, info)
+    hideIntro() // never leave the message under the logo
   }
   render() {
     if (this.state.hasError) {
@@ -464,6 +467,16 @@ function AppRoutes() {
   const [banners, setBanners] = useState<BannerData[]>([])
   const [bannerIndex, setBannerIndex] = useState(0)
 
+  // Signing in inside the running app plays the full opening. Layout effect: it has to cover the
+  // wallet before the first frame of it is painted.
+  const wasSignedOutRef = useRef(false)
+  useLayoutEffect(() => {
+    if (loading) return
+    if (!user) { wasSignedOutRef.current = true; return }
+    if (wasSignedOutRef.current && !user.is_anonymous && !passwordRecovery && !sessionStorage.getItem('gift_return')) showIntro('full')
+    wasSignedOutRef.current = false
+  }, [user, loading, passwordRecovery])
+
   // After login: redirect back to gift page if user came from one
   useEffect(() => {
     if (!user) return
@@ -683,6 +696,7 @@ function ToasterWithLocale() {
 }
 
 export default function App() {
+  useIntroBoot()
   return (
     <ErrorBoundary>
     <ThemeProvider>
